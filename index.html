@@ -362,6 +362,108 @@ a.ag-row:hover{border-color:rgba(255,46,77,.45);transform:translateX(2px)}
   .modal{max-height:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
   input,select,textarea{font-size:16px}
 }
+/* ===== nav icons (all sizes) ===== */
+nav.views button{display:inline-flex;align-items:center;gap:7px}
+nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbl-s,.m-only{display:none}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet-list{display:flex;flex-direction:column;gap:8px}
+.sheet-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;transition:.15s}
+.sheet-item b{font-family:var(--display);font-size:15px}
+.sheet-item span{color:var(--muted);font-size:12.5px}
+.sheet-item:active{transform:scale(.98);border-color:rgba(255,46,77,.5)}
+
+/* ===== phone layout ===== */
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+  .app{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));
+       padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+  /* compact top bar */
+  header{flex-wrap:nowrap;gap:6px;margin:0 0 12px;padding:8px 8px 8px 12px;border-radius:16px;top:max(6px,env(safe-area-inset-top,0px))}
+  .brand{font-size:17px;margin-right:auto}
+  .brand::before{width:22px;height:22px;border-radius:7px}
+  header .spacer,#newCard,#helpBtn,#exportBtn,#importBtn{display:none}
+  .m-only{display:inline-flex}
+  .icon-btn{width:38px;height:38px;padding:0;align-items:center;justify-content:center;border-radius:12px}
+  header .search{display:none!important}
+  header.searching .brand{display:none}
+  header.searching .search{display:block!important;flex:1;min-width:0;padding:9px 12px}
+  body[data-view="goals"] #searchToggle,body[data-view="finance"] #searchToggle{display:none}
+
+  /* bottom tab bar, like a native app */
+  nav.views{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;overflow:visible;display:grid;grid-template-columns:repeat(6,1fr);
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(6px,env(safe-area-inset-left,0px));
+    background:rgba(12,8,10,.88);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:0;border-top:1px solid var(--line);border-radius:0}
+  nav.views button{flex-direction:column;gap:3px;padding:6px 0 4px;border-radius:12px;font-size:10.5px;font-weight:500;color:var(--muted);background:transparent!important;box-shadow:none!important;transition:color .2s,transform .15s}
+  nav.views button svg{width:23px;height:23px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+  nav.views button.active{color:#ff5068;font-weight:600}
+  nav.views button.active svg{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 0 8px rgba(255,46,77,.6))}
+  nav.views button:active{transform:scale(.92)}
+  .lbl-l{display:none}.lbl-s{display:block}
+
+  /* floating add button */
+  .fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:41;
+    width:56px;height:56px;border-radius:18px;border:0;background:var(--grad);color:#fff;font-size:30px;font-weight:300;line-height:1;
+    align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(255,46,77,.45),0 0 0 1px rgba(255,255,255,.08) inset;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+  .fab:active{transform:scale(.9) rotate(90deg)}
+
+  /* tag chips: one swipeable row */
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .chip,.filters .btn{flex:none;scroll-snap-align:start}
+
+  /* content density */
+  .hello{margin:2px 2px 12px}
+  .hello h1{font-size:26px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .stat{padding:12px 10px;border-radius:14px}
+  .stat b{font-size:22px}
+  .stat span{font-size:11px;line-height:1.25;display:block}
+  .group{margin-bottom:16px}
+  .group.top3{padding:12px 12px 6px}
+  .item{padding:11px 12px;gap:10px;border-radius:14px}
+  .item:active{transform:scale(.985)}
+  .item:hover{transform:none}
+  .item .t strong{white-space:normal;line-height:1.3}
+  .pin{opacity:.7;padding:6px}
+  .events{padding:12px;border-radius:16px}
+  .section-head{flex-wrap:wrap;gap:10px}
+  .section-head h2{font-size:22px}
+  #newGoal,#newDoc{display:none}
+  body[data-view="finance"] .section-head:first-child .btn:not(#finCur){display:none}
+  .goals,.docs{grid-template-columns:1fr;gap:12px}
+  .column{flex:0 0 86%;min-height:60vh}
+  .col-tabs{position:sticky;top:calc(max(6px,env(safe-area-inset-top,0px)) + 62px);z-index:15;padding:4px 0;margin:0 -14px 10px;padding-left:14px;padding-right:14px;background:linear-gradient(var(--bg) 70%,transparent)}
+  .col-tabs button{padding:8px 16px}
+  .card:hover{transform:none}
+  .card:active{transform:scale(.98)}
+  .ag-row{padding:12px}
+  .ag-time{width:78px;font-size:12px}
+  .plan-nums b{font-size:17px}
+  .tx-date{width:46px}
+  .week-note{margin-top:4px}
+
+  /* dialogs become bottom sheets */
+  .overlay{align-items:flex-end;padding:0}
+  .modal{max-width:none;width:100%;border-radius:22px 22px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 18px);
+    max-height:calc(100% - max(28px,env(safe-area-inset-top,0px)));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+  .modal::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin:2px auto 12px}
+  .overlay.open .modal{transform:none}
+  .modal .actions{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 18px));margin:16px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 4px);background:#140d10;border-top:1px solid var(--line)}
+  .modal .actions .btn{flex:1;padding:11px 10px}
+  .modal .actions .left{flex:none}
+  .row,.row3{grid-template-columns:1fr}
+  .confirm{justify-content:flex-end;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .confirm>p,.confirm>.actions{max-width:none;width:calc(100% - 20px)}
+  .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px);max-width:calc(100% - 32px);text-align:center}
+
+  /* smoother tab changes */
+  .view.active{animation:viewIn .28s cubic-bezier(.2,.9,.25,1)}
+}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.modal,.fab,nav.views button svg{transition:none!important}}
 </style>
 </head>
 <body>
@@ -370,21 +472,24 @@ a.ag-row:hover{border-color:rgba(255,46,77,.45);transform:translateX(2px)}
   <header>
     <div class="brand">Cavern<span>Board</span></div>
     <nav class="views">
-      <button data-view="today" class="active">Today</button>
-      <button data-view="board">Board</button>
-      <button data-view="agenda">Agenda</button>
-      <button data-view="goals">Goals</button>
-      <button data-view="docs">Documents</button>
-      <button data-view="finance">Finances</button>
+      <button data-view="today" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span class="lbl-l">Today</span><span class="lbl-s">Today</span></button>
+      <button data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg><span class="lbl-l">Board</span><span class="lbl-s">Board</span></button>
+      <button data-view="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span class="lbl-l">Agenda</span><span class="lbl-s">Agenda</span></button>
+      <button data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span class="lbl-l">Goals</span><span class="lbl-s">Goals</span></button>
+      <button data-view="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><span class="lbl-l">Documents</span><span class="lbl-s">Docs</span></button>
+      <button data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg><span class="lbl-l">Finances</span><span class="lbl-s">Money</span></button>
     </nav>
     <div class="spacer"></div>
     <input class="search" id="search" type="search" placeholder="Search all cards…">
+    <button class="btn icon-btn m-only" id="searchToggle" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4"/></svg></button>
+    <button class="btn icon-btn m-only" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
     <button class="btn primary" id="newCard">+ New card</button>
     <button class="btn" id="helpBtn" title="How it works">?</button>
     <button class="btn" id="exportBtn" title="Export JSON">Export</button>
     <button class="btn" id="importBtn" title="Import JSON">Import</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </header>
+  <button class="fab m-only" id="fab" aria-label="Add">+</button>
 
   <div class="filters" id="filters"></div>
 
@@ -1133,11 +1238,91 @@ function editBill(id){
 }
 
 /* ---------- render all ---------- */
+/* ---------- phone helpers ---------- */
+const isPhone = () => window.matchMedia ? matchMedia('(max-width:760px)').matches : innerWidth <= 760;
+function fabAction(){
+  if (ui.view==='docs') return editDoc(null);
+  if (ui.view==='goals') return editGoal(null);
+  if (ui.view==='finance') return openModal(`<h2>Add to Finances</h2><div class="sheet-list">
+      <button class="sheet-item" data-fa="in"><b>+ Income</b><span>Client payment, salary…</span></button>
+      <button class="sheet-item" data-fa="out"><b>&minus; Expense</b><span>Something you paid</span></button>
+      <button class="sheet-item" data-fa="bill"><b>Monthly bill</b><span>Rent, phone, subscriptions</span></button>
+      <button class="sheet-item" data-fa="reward"><b>Unlock</b><span>A reward for a balance level</span></button></div>`, m => {
+      m.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const k=b.dataset.fa; closeModal(); setTimeout(()=> k==='bill'?editBill(null):k==='reward'?editReward(null):editEntry(k), 180); });
+    });
+  if (ui.view==='agenda') return window.open('https://calendar.google.com/calendar/r/eventedit','_blank','noopener');
+  return editCard(null, ui.view==='board' ? ui.mobileCol : undefined);
+}
+function openMenu(){
+  const n = notifyState();
+  openModal(`<h2>Menu</h2><div class="sheet-list">
+    <button class="sheet-item" data-mi="notify"><b>Notifications</b><span>${esc(n.label)}</span></button>
+    <button class="sheet-item" data-mi="help"><b>How it works</b><span>A quick guide to every tab</span></button>
+    <button class="sheet-item" data-mi="export"><b>Export data</b><span>Copy a backup or move it to another device</span></button>
+    <button class="sheet-item" data-mi="import"><b>Import data</b><span>Paste a backup</span></button>
+    <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
+    m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
+      const k = b.dataset.mi; closeModal();
+      setTimeout(() => { if (k==='notify') enableNotify(); else if (k==='tags') editTags(); else $('#'+k+'Btn').click(); }, 180);
+    });
+  });
+}
+
+/* ---------- notifications + icon badge ---------- */
+function dueSummary(){
+  const t = todayStr();
+  const live = state.cards.filter(c => c.status!=='done');
+  const overdue = live.filter(c => c.due && c.due < t).length;
+  const today = live.filter(c => c.due === t).length;
+  const top = state.cards.filter(c => c.pinned && c.status!=='done').map(c=>c.title);
+  const bills = (state.finance && state.finance.bills || []).filter(b => !billPaid(b) && billDue(b) <= addDays(1)).map(b=>b.name);
+  return {overdue, today, top, bills, count: overdue + today};
+}
+function notifyState(){
+  if (!('Notification' in window)) return {ok:false, label: /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? 'Add Cavern to your Home Screen first, then turn this on' : 'Not supported in this browser'};
+  if (Notification.permission==='granted' && state.notify) return {ok:true, label:'On · daily summary and icon badge'};
+  if (Notification.permission==='denied') return {ok:false, label:'Blocked. Allow it in iPhone Settings → Notifications → Cavern'};
+  return {ok:false, label:'Off · tap to turn on'};
+}
+async function enableNotify(){
+  const st = notifyState();
+  if (!('Notification' in window)){ toast(st.label); return; }
+  if (st.ok){ state.notify = false; save(); toast('Notifications turned off'); return; }
+  let perm = Notification.permission;
+  if (perm==='default'){ try { perm = await Notification.requestPermission(); } catch(e){ perm = 'denied'; } }
+  if (perm!=='granted'){ toast('Notifications are blocked. Allow them in Settings → Notifications → Cavern.'); return; }
+  state.notify = true; state.lastNotify = ''; save();
+  toast('Notifications on'); dailyCheck(true);
+}
+async function showNote(title, body){
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) return reg.showNotification(title, {body, icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:'cavern-daily'});
+    new Notification(title, {body, icon:'icons/icon-192.png'});
+  } catch(e){}
+}
+function dailyCheck(force){
+  if (window.claude) return;               // not inside Claude
+  const S = dueSummary();
+  try { if (navigator.setAppBadge){ S.count ? navigator.setAppBadge(S.count) : navigator.clearAppBadge(); } } catch(e){}
+  if (!state.notify || !('Notification' in window) || Notification.permission!=='granted') return;
+  if (!force && state.lastNotify === todayStr()) return;
+  const parts = [];
+  if (S.overdue) parts.push(`${S.overdue} overdue`);
+  if (S.today) parts.push(`${S.today} due today`);
+  if (S.bills.length) parts.push(`Bills: ${S.bills.join(', ')}`);
+  if (S.top.length) parts.push(`Top 3: ${S.top.join(' · ')}`);
+  showNote(greeting(), parts.length ? parts.join(' — ') : 'Nothing due today. Plan your Top 3!');
+  state.lastNotify = todayStr(); save();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dailyCheck(); });
+
 function render(){
   document.querySelectorAll('nav.views button').forEach(b=>b.classList.toggle('active', b.dataset.view===ui.view));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+ui.view));
   $('#search').style.display = (ui.view==='goals'||ui.view==='finance') ? 'none' : '';
   renderFilters();
+  document.body.dataset.view = ui.view;
   if (ui.view==='today') renderToday();
   if (ui.view==='board') renderBoard();
   if (ui.view==='agenda') renderAgenda();
@@ -1374,6 +1559,10 @@ function toggleDone(id){
 document.querySelector('nav.views').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; ui.view=b.dataset.view; render(); });
 $('#search').addEventListener('input', e => { ui.search = e.target.value; render(); });
 $('#newCard').onclick = () => editCard(null);
+$('#fab').onclick = fabAction;
+$('#menuBtn').onclick = openMenu;
+$('#searchToggle').onclick = () => { const h = document.querySelector('header'); h.classList.toggle('searching'); if (h.classList.contains('searching')) $('#search').focus(); else { $('#search').value=''; ui.search=''; render(); } };
+document.querySelector('nav.views').addEventListener('click', () => { if (isPhone()) window.scrollTo({top:0, behavior:'smooth'}); });
 $('#filters').addEventListener('click', e => {
   if (e.target.id==='clearTags'){ ui.tagFilter.clear(); return render(); }
   if (e.target.id==='manageTags') return editTags();
@@ -1561,6 +1750,7 @@ $('#importFile').onchange = e => {
 if ('serviceWorker' in navigator && location.protocol==='https:' && !(window.claude)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();
 render();
+setTimeout(dailyCheck, 1500);
 agendaInit();
 // refresh "today" at midnight-ish if the tab stays open
 setInterval(() => { if (ui.view==='today' && !$('#overlay').classList.contains('open')) renderToday(); }, 60000);
