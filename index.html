@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cavern Board</title>
+<meta name="theme-color" content="#09070a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cavern">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;
+  --bg:#0f1115;--bg2:#161922;--panel:#1b1f2a;--panel2:#222736;--line:#2c3243;
+  --text:#e7e9ee;--muted:#8b93a7;--accent:#7c9cff;--red:#ff5d6c;--green:#3ecf8e;
+  --radius:14px;--shadow:0 6px 24px rgba(0,0,0,.35);--shadow-sm:0 2px 8px rgba(0,0,0,.25);
+  --p-low:#5fb3a1;--p-medium:#f0b44c;--p-urgent:#ff5d6c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 10% -10%,#1a2033 0%,transparent 60%),var(--bg);color:var(--text);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:1280px;margin:0 auto;padding:18px 18px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-weight:700;font-size:18px;letter-spacing:.2px;margin-right:8px}
+.brand span{color:var(--accent)}
+nav.views{max-width:100%;overflow-x:auto;display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px}
+nav.views button{border:0;background:transparent;padding:7px 14px;border-radius:9px;color:var(--muted);transition:.2s}
+nav.views button.active{background:var(--panel2);color:var(--text);box-shadow:var(--shadow-sm)}
+.spacer{flex:1}
+.search{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:200px;outline:none;transition:border-color .2s}
+.search:focus{border-color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 13px;border-radius:10px;transition:.15s}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0d1020;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red);border-color:#4a2a31}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.sm{padding:5px 9px;font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);transition:.15s;cursor:pointer;user-select:none}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip.on{color:var(--text);border-color:currentColor}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.prio{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px}
+.prio.low{color:var(--p-low);background:rgba(95,179,161,.12)}
+.prio.medium{color:var(--p-medium);background:rgba(240,180,76,.12)}
+.prio.urgent{color:var(--p-urgent);background:rgba(255,93,108,.14)}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Board */
+.col-tabs{display:none}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.column{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-height:300px;transition:border-color .2s,background .2s}
+.column.drag-over{border-color:var(--accent);background:#181d2b}
+.col-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 12px}
+.col-head h3{margin:0;font-size:14px;font-weight:650}
+.count{color:var(--muted);font-size:12px;background:var(--panel);padding:1px 8px;border-radius:999px}
+.cards{display:flex;flex-direction:column;gap:10px;min-height:60px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--tc,#555);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow-sm);cursor:grab;transition:transform .18s,box-shadow .18s,opacity .18s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.dragging{opacity:.4;transform:scale(.98)}
+.card.drop-in{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(.96);opacity:.5}100%{transform:none;opacity:1}}
+.card h4{margin:6px 0 4px;font-size:14px;font-weight:600}
+.card.done h4{text-decoration:line-through;color:var(--muted)}
+.card p{margin:0 0 8px;color:var(--muted);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--muted)}
+.due.over{color:var(--red);font-weight:600}
+.due.today{color:var(--p-medium);font-weight:600}
+.bar{height:5px;background:var(--line);border-radius:4px;overflow:hidden;flex:1;min-width:50px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .35s ease}
+.progress-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--muted)}
+.add-inline{width:100%;margin-top:10px;border:1px dashed var(--line);background:transparent;color:var(--muted);padding:8px;border-radius:10px}
+.add-inline:hover{color:var(--text);border-color:var(--accent)}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 8px}
+
+/* Today */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm)}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{color:var(--muted);font-size:12.5px}
+.stat.red b{color:var(--red)} .stat.amber b{color:var(--p-medium)} .stat.blue b{color:var(--accent)}
+.group{margin-bottom:22px}
+.group h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.group.overdue h3{color:var(--red)}
+.item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;transition:.2s;box-shadow:var(--shadow-sm)}
+.item.overdue{border-color:#5a2730;background:linear-gradient(90deg,rgba(255,93,108,.10),var(--panel) 60%)}
+.item.done{opacity:.55}
+.item.done .t{text-decoration:line-through}
+.item .t{flex:1;cursor:pointer;min-width:0}
+.item .t strong{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.check{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--muted);background:transparent;display:grid;place-items:center;transition:.2s;padding:0}
+.check:hover{border-color:var(--green)}
+.check.on{background:var(--green);border-color:var(--green)}
+.check.on::after{content:"";width:6px;height:11px;border:solid #0d1020;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+
+/* Goals */
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.goal{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);cursor:pointer;transition:.18s}
+.goal:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.goal h4{margin:0 0 4px;font-size:15px}
+.goal .big{height:9px;margin:12px 0 8px}
+.goal .linked{margin-top:10px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.goal .linked div.d{text-decoration:line-through;opacity:.7}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-head h2{margin:0;font-size:18px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(5,7,12,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:20px;transform:translateY(12px) scale(.98);transition:transform .22s ease}
+.overlay.open .modal{transform:none}
+.modal h2{margin:0 0 14px;font-size:17px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.actions .left{margin-right:auto}
+.cl-item{display:flex;align-items:center;gap:8px;padding:5px 0}
+.cl-item input[type=text]{flex:1;background:transparent;border:0;border-bottom:1px solid transparent;padding:3px 2px;outline:none}
+.cl-item input[type=text]:focus{border-bottom-color:var(--accent)}
+.cl-item.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}
+.pick-list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel)}
+.pick-list label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;color:var(--text)}
+.tag-row{display:grid;grid-template-columns:42px 1fr 1.4fr 34px;gap:8px;align-items:center;margin-bottom:8px}
+.tag-row input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.tag-row input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.confirm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,7,12,.55);z-index:70;opacity:0;transition:opacity .2s}
+.confirm.open{opacity:1}
+.confirm>p,.confirm>.actions{margin:0}
+.confirm{flex-direction:column}
+.confirm>p{background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:20px 20px 4px;max-width:420px;width:100%}
+.confirm>.actions{background:var(--bg2);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px 20px 18px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transition:.25s;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:760px){
+  .app{padding:12px 12px 60px}
+  .search{flex:1;min-width:0}
+  .stats{gap:8px}.stat{padding:12px}.stat b{font-size:22px}
+  .col-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+  .col-tabs button{flex:none;border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:7px 14px;border-radius:999px}
+  .col-tabs button.active{color:var(--text);border-color:var(--accent)}
+  .board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}
+  .board::-webkit-scrollbar{display:none}
+  .column{flex:0 0 88%;scroll-snap-align:start}
+  .row3{grid-template-columns:1fr}
+}
+
+/* ===== Visual refresh ===== */
+:root{
+  --bg:#09070a;--bg2:rgba(26,14,17,.74);--panel:#161012;--panel2:#22161a;--line:rgba(255,90,100,.14);
+  --text:#f5eeef;--muted:#a3898d;--accent:#ff2e4d;--accent2:#ff7a45;
+  --grad:linear-gradient(135deg,#ff2e4d 0%,#b3001b 55%,#5c0010 100%);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --display:"Space Grotesk","Inter",-apple-system,"Segoe UI",sans-serif;
+}
+body{font-family:var(--font);background:
+  radial-gradient(900px 520px at 0% -10%,rgba(255,46,77,.22),transparent 60%),
+  radial-gradient(800px 500px at 100% 0%,rgba(179,0,27,.16),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(120,0,20,.18),transparent 60%),var(--bg);
+  background-attachment:fixed;}
+.app{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding:12px 14px;margin:0 -6px 20px;border-radius:18px;
+  background:rgba(14,8,10,.78);backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.brand{font-family:var(--display);font-size:20px;display:flex;align-items:center;gap:9px}
+.brand::before{content:"";width:26px;height:26px;border-radius:8px;background:var(--grad);box-shadow:0 0 18px rgba(255,46,77,.55)}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.views{background:rgba(255,255,255,.03)}
+nav.views button.active{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(255,46,77,.35)}
+nav.views button:hover:not(.active){color:var(--text)}
+.btn.primary{background:var(--grad);border:0;color:#fff;box-shadow:0 6px 18px rgba(255,46,77,.35)}
+.btn.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:focus-visible,.chip:focus-visible,.check:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.search{background:rgba(255,255,255,.04)}
+.chip{background:rgba(255,255,255,.03);padding:5px 12px}
+.chip.on{background:color-mix(in srgb,currentColor 14%,transparent)}
+.hello{margin:4px 2px 18px}
+.hello h1{font-family:var(--display);font-size:30px;margin:0;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#ff8a98);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hello p{margin:4px 0 0;color:var(--muted)}
+.stat{position:relative;overflow:hidden;background:var(--panel);padding:18px 20px 16px}
+.stat i{position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px}
+.stat b{font-family:var(--display);font-size:34px;font-variant-numeric:tabular-nums}
+.stat::after{content:"";position:absolute;right:-40px;bottom:-80px;width:160px;height:160px;border-radius:50%;opacity:.18;filter:blur(30px)}
+.stat.red i{background:rgba(255,93,108,.15);color:var(--red)} .stat.red::after{background:var(--red)}
+.stat.amber i{background:rgba(240,180,76,.15);color:var(--p-medium)} .stat.amber::after{background:var(--p-medium)}
+.stat.blue i{background:rgba(255,122,69,.15);color:var(--accent2)} .stat.blue b{color:var(--accent2)} .stat.blue::after{background:var(--accent2)}
+.events{background:linear-gradient(135deg,rgba(251,146,60,.10),rgba(255,46,77,.06));border:1px solid rgba(251,146,60,.22);border-radius:18px;padding:14px 16px;margin-bottom:24px}
+.ev-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ev-head h3{margin:0;font-family:var(--display);font-size:15px;color:#fdba74}
+.ev-head span{color:var(--muted);font-size:12px;flex:1}
+.ev-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.ev{flex:0 0 auto;min-width:220px;max-width:280px;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;transition:transform .18s,border-color .18s}
+.ev:hover{transform:translateY(-2px);border-color:rgba(251,146,60,.5)}
+.ev-date{flex:none;width:46px;text-align:center;border-radius:10px;background:rgba(251,146,60,.14);padding:5px 0;color:#fdba74}
+.ev-date small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.ev-date b{display:block;font-family:var(--display);font-size:20px;line-height:1.1}
+.ev-body{min-width:0}
+.ev-body strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ev-body span{font-size:12px;color:var(--muted)}
+.group h3{font-family:var(--display);letter-spacing:1px}
+.item{border-radius:14px;padding:12px 16px;background:var(--panel)}
+.item:hover{border-color:rgba(255,46,77,.35);transform:translateX(2px)}
+.item.overdue{border-color:rgba(255,93,108,.4);background:linear-gradient(90deg,rgba(255,93,108,.16),var(--panel) 55%);box-shadow:0 6px 20px rgba(255,93,108,.08)}
+.check{width:26px;height:26px}
+.check.on{box-shadow:0 0 12px rgba(62,207,142,.5)}
+.column{background:var(--bg2);backdrop-filter:blur(10px);border-radius:18px;padding:14px}
+.col-head h3{font-family:var(--display);font-size:15px;display:flex;align-items:center;gap:8px}
+.col-head h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.column[data-status="doing"] .col-head h3::before{background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+.column[data-status="done"] .col-head h3::before{background:var(--green);box-shadow:0 0 10px var(--green)}
+.column.drag-over{border-color:var(--accent);background:rgba(255,46,77,.08)}
+.card{border-left:0;border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 9%,var(--panel)),var(--panel) 60%)}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--tc);opacity:.9}
+.card:hover{border-color:color-mix(in srgb,var(--tc) 45%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.card h4{font-size:14.5px}
+.add-inline{border-radius:12px}
+.goal{border-radius:18px;padding:18px;background:linear-gradient(160deg,rgba(255,46,77,.10),var(--panel) 50%)}
+.goal h4{font-family:var(--display);font-size:17px}
+.goal .big{height:10px;background:rgba(255,255,255,.06)}
+.goal .big i{background:var(--grad)!important}
+.section-head h2{font-family:var(--display);font-size:24px}
+.modal{background:#140d10;border-radius:20px}
+.modal h2{font-family:var(--display);font-size:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:760px){ header{margin:0 0 14px} .hello h1{font-size:24px} .stat b{font-size:24px} .stat i{display:none} }
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.doc{position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 8%,var(--panel)),var(--panel) 55%);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;min-width:0}
+.doc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc)}
+.doc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--tc) 45%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.doc h4{font-family:var(--display);font-size:16px;margin:10px 0 6px}
+.doc p{margin:0 0 10px;color:var(--muted);font-size:13px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.doc-link{display:inline-block;max-width:100%;font-size:12px;color:var(--accent2);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-link:hover{text-decoration:underline}
+.week-note{color:var(--muted);font-size:12px;text-align:center;margin-top:-6px}
+.stat.green b{color:var(--green)} .stat.green::after{background:var(--green)}
+.fin-help{color:var(--muted);font-size:13px;margin:-6px 0 14px}
+.ladder{display:flex;flex-direction:column;gap:10px}
+.rw{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.rw:hover{transform:translateY(-2px)}
+.rw-icon{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.05)}
+.rw-body{flex:1;min-width:0}
+.rw-top{display:flex;align-items:center;gap:10px;margin-bottom:3px}
+.rw-top strong{font-family:var(--display);font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw-st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:2px 8px;border-radius:999px}
+.rw.locked{opacity:.85}
+.rw.locked .rw-icon{filter:grayscale(1)}
+.rw.locked .rw-st{color:var(--muted);background:rgba(255,255,255,.05)}
+.rw.unlocked{border-color:rgba(255,46,77,.55);background:linear-gradient(90deg,rgba(255,46,77,.16),var(--panel) 60%);box-shadow:0 0 24px rgba(255,46,77,.18)}
+.rw.unlocked .rw-icon{background:var(--grad)}
+.rw.unlocked .rw-st{color:#fff;background:var(--grad)}
+.rw.bought{opacity:.6}
+.rw.bought .rw-icon{background:rgba(62,207,142,.18);color:var(--green)}
+.rw.bought .rw-st{color:var(--green);background:rgba(62,207,142,.12)}
+.rw .bar i{background:var(--grad)}
+.rw .need{color:var(--p-medium)} .rw .ok{color:var(--green)}
+.tx-list{display:flex;flex-direction:column;gap:6px}
+.tx{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.tx-date{flex:none;width:56px;color:var(--muted);font-size:12px}
+.tx-desc{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx b.in{color:var(--green)} .tx b.out{color:var(--red)}
+@media (max-width:760px){ .rw{flex-wrap:wrap} .rw [data-buy]{width:100%} .stats .stat b{font-size:18px} }
+.ag-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ag-row{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 16px;margin-bottom:8px;color:inherit;text-decoration:none;transition:.18s}
+a.ag-row:hover{border-color:rgba(255,46,77,.45);transform:translateX(2px)}
+.ag-time{flex:none;width:96px;color:var(--accent2);font-variant-numeric:tabular-nums;font-size:13px}
+.ag-title{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.ag-title small{display:block;font-weight:400;color:var(--muted)}
+.ag-mini{display:flex;gap:12px;flex-wrap:wrap;padding:5px 0;font-size:13px}
+.ag-mini b{color:var(--accent2);font-weight:600;min-width:150px}
+.ag-error{border:1px solid rgba(240,180,76,.4);background:rgba(240,180,76,.1);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.ag-connect{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ag-connect p{margin:0 0 12px;color:var(--muted)}
+.ag-connect div{display:flex;gap:8px;flex-wrap:wrap}
+.ag-frame{width:100%;height:70vh;min-height:460px;border:0;border-radius:16px;background:#fff}
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1}
+.overlay,.confirm,.toast{z-index:80}
+/* Top 3 */
+.group.top3{background:linear-gradient(135deg,rgba(255,46,77,.14),rgba(255,122,69,.05));border:1px solid rgba(255,46,77,.3);border-radius:18px;padding:14px 16px 8px}
+.group.top3 h3{color:#ff8a98}
+.group.top3 .item{background:rgba(22,16,18,.85)}
+.pin{flex:none;border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:4px;border-radius:8px;opacity:.45;transition:.18s}
+.item:hover .pin,.pin.on{opacity:1}
+.pin.on{color:#ffcc4d;text-shadow:0 0 12px rgba(255,204,77,.6)}
+.pin:hover{color:#ffcc4d;transform:scale(1.15)}
+.pin-field{display:flex;align-items:center;gap:8px;margin:-2px 0 12px;font-size:13px;color:var(--text)}
+.card .star{color:#ffcc4d}
+.col-head + .arch{margin:-6px 0 10px 2px}
+/* goals numbers */
+.g-num{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+.g-num b{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.g-num span{color:var(--muted);font-size:13px}
+.g-num em{margin-left:auto;font-style:normal;font-weight:700;color:#ff8a98}
+.goal .ok,.plan .ok{color:var(--green)}
+.seg{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:9px}
+.seg button.on{background:var(--grad);color:#fff;font-weight:600}
+/* bills planner */
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.plan-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.plan-nums span{display:block;color:var(--muted);font-size:12px}
+.plan-nums b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.plan .need{color:var(--p-medium)} .plan .bad{color:var(--red)}
+.plan .bar.big{height:10px;margin-bottom:8px}
+.plan .bar.big i{background:var(--grad)}
+.plan-verdict{margin-top:14px;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.plan-verdict b{font-family:var(--display);font-size:16px}
+.plan-verdict span{color:var(--muted);font-size:13px}
+.plan-verdict strong{color:var(--text)}
+.plan-verdict.need{background:rgba(240,180,76,.10);border:1px solid rgba(240,180,76,.35)}
+.plan-verdict.need b{color:var(--p-medium)}
+.plan-verdict.ok{background:rgba(62,207,142,.10);border:1px solid rgba(62,207,142,.35)}
+.plan-verdict.ok b{color:var(--green)}
+.bills{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.bill{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;transition:.18s}
+.bill:hover{border-color:rgba(255,46,77,.4)}
+.bill-day{flex:none;width:42px;text-align:center;border-radius:10px;background:rgba(255,255,255,.05);padding:4px 0}
+.bill-day small{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.bill-day b{font-family:var(--display);font-size:17px}
+.bill-body{flex:1;min-width:0}
+.bill-body strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill-body span{font-size:12px;color:var(--muted)}
+.bill-amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bill.paid{opacity:.55}
+.bill.paid .bill-amt{text-decoration:line-through}
+.bill.late{border-color:rgba(255,93,108,.45)}
+.bill.late .bill-body span{color:var(--red)}
+/* agenda calendars */
+.ag-cals{margin:0 0 14px}
+.ag-dot{flex:none;width:9px;height:9px;border-radius:50%}
+@media (max-width:760px){ .plan-nums{grid-template-columns:1fr 1fr} .bill{flex-wrap:wrap} }
+.tpl-row{display:flex;gap:6px;flex-wrap:wrap}
+.tpl-row .chip{font-size:12px}
+.guide p{margin:0 0 10px;color:var(--muted);line-height:1.55}
+.guide b{color:var(--text)}
+@media (max-width:760px){
+  .app{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0px) + 40px))}
+  header{gap:8px;padding:10px}
+  .brand{font-size:17px}
+  nav.views{order:5;width:100%}
+  nav.views button{padding:9px 12px;flex:none}
+  #exportBtn,#importBtn{padding:8px 10px}
+  .check{width:30px;height:30px}
+  .pin{font-size:22px;opacity:.8}
+  .modal{max-height:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  input,select,textarea{font-size:16px}
+}
+</style>
+</head>
+<body>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<div class="app">
+  <header>
+    <div class="brand">Cavern<span>Board</span></div>
+    <nav class="views">
+      <button data-view="today" class="active">Today</button>
+      <button data-view="board">Board</button>
+      <button data-view="agenda">Agenda</button>
+      <button data-view="goals">Goals</button>
+      <button data-view="docs">Documents</button>
+      <button data-view="finance">Finances</button>
+    </nav>
+    <div class="spacer"></div>
+    <input class="search" id="search" type="search" placeholder="Search all cards…">
+    <button class="btn primary" id="newCard">+ New card</button>
+    <button class="btn" id="helpBtn" title="How it works">?</button>
+    <button class="btn" id="exportBtn" title="Export JSON">Export</button>
+    <button class="btn" id="importBtn" title="Import JSON">Import</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <section class="view active" id="view-today"></section>
+  <section class="view" id="view-board">
+    <div class="col-tabs" id="colTabs"></div>
+    <div class="board" id="board"></div>
+  </section>
+  <section class="view" id="view-agenda"></section>
+  <section class="view" id="view-goals"></section>
+  <section class="view" id="view-docs"></section>
+  <section class="view" id="view-finance"></section>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const KEY = 'cavernboard.v1';
+const COLUMNS = [{id:'todo',name:'To do'},{id:'doing',name:'In progress'},{id:'done',name:'Done'}];
+const PRIOS = [{id:'low',name:'Low'},{id:'medium',name:'Medium'},{id:'urgent',name:'Urgent'}];
+const PRIO_RANK = {urgent:0,medium:1,low:2};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr = () => ymd(new Date());
+const addDays = (n, base) => { const d = base ? parseDate(base) : new Date(); d.setDate(d.getDate()+n); return ymd(d); };
+const parseDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const diffDays = s => Math.round((parseDate(s) - parseDate(todayStr())) / 86400000);
+const fmtDate = s => {
+  if (!s) return '';
+  const n = diffDays(s);
+  if (n === 0) return 'Today';
+  if (n === 1) return 'Tomorrow';
+  if (n === -1) return 'Yesterday';
+  const d = parseDate(s);
+  const str = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return n < 0 ? `${str} (${-n}d late)` : str;
+};
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ---------- seed ---------- */
+const emptyFinance = () => ({currency:'R$', entries:[], rewards:[]});
+function seed(){
+  const T = {
+    edit:{id:'t-edit',name:'Freelance Editing',color:'#7c9cff',desc:'Client video edits.'},
+    pros:{id:'t-pros',name:'Prospecting',color:'#3ecf8e',desc:'Outreach and job hunting, including Discord DMs.'},
+    clip:{id:'t-clip',name:'Clipping',color:'#f472b6',desc:'Cutting short clips from long videos (streams, podcasts) for Shorts, Reels and TikTok.'},
+    study:{id:'t-study',name:'Study/Watch',color:'#f0b44c',desc:'Videos to watch or study.'},
+    altar:{id:'t-altar',name:'Coroinhas',color:'#a78bfa',desc:'Altar server duties: masses, schedules and rehearsals.'},
+    own:{id:'t-own',name:'Content Creation',color:'#22d3ee',desc:'My own content for my personal brand.'},
+    pers:{id:'t-pers',name:'Personal',color:'#a3e635',desc:'Personal things I need to do for myself.'},
+    eng:{id:'t-eng',name:'English',color:'#38bdf8',desc:'English study and practice.'}
+  };
+  const cl = (...items) => items.map(x => ({id:uid(), text: x.replace(/^\[x\] /,''), done: x.startsWith('[x] ')}));
+  const now = Date.now();
+  const card = (o) => ({id:uid(), desc:'', checklist:[], due:'', status:'todo', priority:'medium', createdAt:now, doneAt:null, ...o});
+  const cards = [
+    card({title:'Edit podcast episode #12 for Lucas', tagId:T.edit.id, priority:'urgent', status:'doing', due:addDays(-1),
+      desc:'Long-form edit, 45 min. Clean audio, add lower thirds and chapter markers.',
+      checklist:cl('[x] Sync audio and video','[x] Rough cut','Color correction','Lower thirds','Export and upload to Drive')}),
+    card({title:'Deliver 3 Reels for fitness client', tagId:T.edit.id, priority:'urgent', due:addDays(0),
+      desc:'Vertical 9:16, animated captions, punchy hooks.',
+      checklist:cl('[x] Reel 1','Reel 2','Reel 3')}),
+    card({title:'Revisions on real estate tour video', tagId:T.edit.id, priority:'medium', due:addDays(2),
+      desc:'Client asked for slower transitions and a new music track.'}),
+    card({title:'Send 10 Discord DMs to YouTubers', tagId:T.pros.id, priority:'medium', due:addDays(0),
+      desc:'Servers: Video Editors, Creative Paradise, YouTubers Hub. Use the short portfolio message.',
+      checklist:cl('[x] DM 1-3','DM 4-6','DM 7-10')}),
+    card({title:'Update portfolio with latest Shorts', tagId:T.pros.id, priority:'urgent', due:addDays(-2),
+      desc:'Add the 3 best Shorts from this month and refresh the showreel link.'}),
+    card({title:'Follow up with agency lead from last week', tagId:T.pros.id, priority:'low', due:addDays(1)}),
+    card({title:'Cut 5 clips from Friday\'s stream', tagId:T.clip.id, priority:'medium', status:'doing', due:addDays(1),
+      desc:'Find the funniest moments, add captions and a hook in the first 2 seconds.',
+      checklist:cl('[x] Watch VOD and mark timestamps','[x] Clip 1','Clip 2','Clip 3','Clip 4','Clip 5')}),
+    card({title:'Watch: advanced caption animation tutorial', tagId:T.study.id, priority:'low', due:addDays(2),
+      desc:'Take notes on keyframe easing and text presets.'}),
+    card({title:'Study retention editing breakdown', tagId:T.study.id, priority:'medium',
+      desc:'Analyze pacing of 3 viral Shorts in my niche.'}),
+    card({title:'Serve at Sunday morning mass', tagId:T.altar.id, priority:'medium', due:addDays(4),
+      checklist:cl('Iron the alb','Arrive 30 min early')}),
+    card({title:'Coroinhas rehearsal', tagId:T.altar.id, priority:'low', due:addDays(1)}),
+    card({title:'Call with new client (onboarding)', tagId:T.pers.id, priority:'urgent', due:addDays(1), desc:'Google Meet, 3 PM. Prepare portfolio and pricing.'}),
+    card({title:'Family birthday dinner', tagId:T.pers.id, priority:'medium', due:addDays(3)}),
+    card({title:'Dentist appointment', tagId:T.pers.id, priority:'medium', due:addDays(8), desc:'9:30 AM.'}),
+    card({title:'English: 30 min listening practice', tagId:T.eng.id, priority:'medium', due:addDays(0),
+      desc:'Podcast without subtitles, write down 10 new words.'}),
+    card({title:'Write a client pitch in English', tagId:T.eng.id, priority:'low', status:'done', doneAt:now, due:addDays(-3)}),
+    card({title:'Invoice for October edits', tagId:T.edit.id, priority:'medium', status:'done', doneAt:now, due:addDays(-4)}),
+  ];
+  const byTitle = t => cards.find(c => c.title.startsWith(t)).id;
+  const goals = [
+    {id:uid(), title:'Land 2 new monthly editing clients', deadline:addDays(36), override:null,
+      cardIds:[byTitle('Send 10 Discord'), byTitle('Update portfolio'), byTitle('Follow up'), byTitle('Write a client pitch')]},
+    {id:uid(), title:'Clear all client deliveries this week', deadline:addDays(5), override:null,
+      cardIds:[byTitle('Edit podcast'), byTitle('Deliver 3 Reels'), byTitle('Revisions on'), byTitle('Invoice')]},
+    {id:uid(), title:'Reach conversational English', deadline:addDays(185), override:15,
+      cardIds:[byTitle('English: 30'), byTitle('Write a client pitch')]},
+  ];
+  return {version:1, tags:Object.values(T), cards:[], goals:[], docs:[], finance:emptyFinance()};
+}
+
+/* ---------- state ---------- */
+let state;
+function load(){
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e){ state = null; }
+  if (!state || !Array.isArray(state.cards)) { state = seed(); save(); return; }
+  let changed = false;
+  const altar = state.tags.find(t=>t.id==='t-altar');
+  if (altar && altar.name==='Altar Servers'){ altar.name='Coroinhas'; altar.desc='Altar server duties: masses, schedules and rehearsals.'; changed = true; }
+  if (!state.tags.some(t=>t.id==='t-own')){ state.tags.push({id:'t-own',name:'Content Creation',color:'#22d3ee',desc:'My own content for my personal brand.'}); changed = true; }
+  if (!state.tags.some(t=>t.id==='t-pers')){ state.tags.push({id:'t-pers',name:'Personal',color:'#a3e635',desc:'Personal things I need to do for myself.'}); changed = true; }
+  if (state.tags.some(t=>t.id==='t-cal')){
+    [...state.cards, ...(state.docs||[])].forEach(x => { if (x.tagId==='t-cal') x.tagId='t-pers'; });
+    state.tags = state.tags.filter(t=>t.id!=='t-cal'); changed = true;
+  }
+  if (!state.finance){ state.finance = emptyFinance(); changed = true; }
+  if (!Array.isArray(state.docs)){ state.docs = []; changed = true; }
+  state.cards.forEach(c => { if (c.pinned && c.status==='done' && c.doneAt && ymd(new Date(c.doneAt)) < todayStr()){ c.pinned=false; changed=true; } });
+  if (!Array.isArray(state.finance.bills)){ state.finance.bills = []; changed = true; }
+  if (changed) save();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+/* in-page confirm (browser confirm() is blocked inside Claude artifacts) */
+function askConfirm(msg, onYes, yesLabel){
+  const back = $('#modal').innerHTML, wasOpen = $('#overlay').classList.contains('open');
+  const box = document.createElement('div');
+  box.className = 'confirm';
+  box.innerHTML = `<p>${esc(msg)}</p><div class="actions"><button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>${esc(yesLabel||'Confirm')}</button></div>`;
+  document.body.appendChild(box);
+  requestAnimationFrame(()=>box.classList.add('open'));
+  const close = () => { box.classList.remove('open'); setTimeout(()=>box.remove(),200); };
+  box.querySelector('[data-no]').onclick = close;
+  box.querySelector('[data-yes]').onclick = () => { close(); onYes(); };
+}
+const tagOf = id => state.tags.find(t => t.id === id) || {name:'No tag', color:'#666'};
+const cardOf = id => state.cards.find(c => c.id === id);
+
+let ui = { view:'today', search:'', tagFilter:new Set(), mobileCol:'todo' };
+
+/* ---------- filtering ---------- */
+function matches(c){
+  if (ui.tagFilter.size && !ui.tagFilter.has(c.tagId)) return false;
+  const q = ui.search.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [c.title, c.desc, tagOf(c.tagId).name, c.priority, ...c.checklist.map(i=>i.text)].join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+/* ---------- small renderers ---------- */
+const tagHTML = t => `<span class="tag" style="color:${t.color};background:${t.color}22">${esc(t.name)}</span>`;
+const prioHTML = p => `<span class="prio ${p}">${p==='urgent'?'▲ ':''}${esc(PRIOS.find(x=>x.id===p)?.name||p)}</span>`;
+function dueHTML(c){
+  if (!c.due) return '';
+  const n = diffDays(c.due);
+  const cls = c.status!=='done' && n<0 ? 'over' : (n===0 && c.status!=='done' ? 'today' : '');
+  return `<span class="due ${cls}">📅 ${esc(fmtDate(c.due))}</span>`;
+}
+function checklistHTML(c){
+  if (!c.checklist.length) return '';
+  const d = c.checklist.filter(i=>i.done).length, pct = Math.round(d/c.checklist.length*100);
+  return `<div class="progress-row"><div class="bar"><i style="width:${pct}%"></i></div>${d}/${c.checklist.length}</div>`;
+}
+
+/* ---------- filters bar ---------- */
+function renderFilters(){
+  const el = $('#filters');
+  if (['goals','finance','agenda'].includes(ui.view)) { el.innerHTML=''; return; }
+  el.innerHTML = state.tags.map(t =>
+    `<span class="chip ${ui.tagFilter.has(t.id)?'on':''}" data-tag="${t.id}" style="${ui.tagFilter.has(t.id)?'color:'+t.color:''}" title="${esc(t.desc||'')}">
+      <span class="dot" style="background:${t.color}"></span>${esc(t.name)}</span>`).join('') +
+    (ui.tagFilter.size ? `<button class="btn ghost sm" id="clearTags">Clear</button>` : '') +
+    `<button class="btn ghost sm" id="manageTags">Edit tags</button>`;
+}
+
+/* ---------- Today view ---------- */
+function greeting(){ const h = new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+function renderToday(){
+  const t = todayStr();
+  const pinned = state.cards.filter(c => c.pinned && matches(c) && (c.status!=='done' || (c.doneAt && ymd(new Date(c.doneAt))===t)));
+  const open = state.cards.filter(c => c.due && !c.pinned && matches(c));
+  const overdue = open.filter(c => c.status!=='done' && c.due < t);
+  const day = n => open.filter(c => c.due === addDays(n) && (c.status!=='done' || (c.doneAt && ymd(new Date(c.doneAt))===t)));
+  const groups = [0,1,2,3,4,5,6].map(n => [n, n===0?'Today':n===1?'Tomorrow':parseDate(addDays(n)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})]);
+  const sort = a => a.sort((x,y)=> (x.status==='done')-(y.status==='done') || PRIO_RANK[x.priority]-PRIO_RANK[y.priority] || x.due.localeCompare(y.due));
+  const notDone = a => a.filter(c=>c.status!=='done').length;
+  const cntToday = notDone(day(0));
+  const cnt3 = [0,1,2,3,4,5,6].reduce((s,n)=>s+notDone(day(n)),0);
+
+  const item = (c, isOver) => `<div class="item ${isOver?'overdue':''} ${c.status==='done'?'done':''} ${c.pinned?'pinned':''}">
+      <button class="check ${c.status==='done'?'on':''}" data-toggle="${c.id}" title="Mark done"></button>
+      <div class="t" data-open="${c.id}"><strong>${esc(c.title)}</strong>
+        <div class="meta">${tagHTML(tagOf(c.tagId))}${prioHTML(c.priority)}${isOver?dueHTML(c):''}
+        ${c.checklist.length?`<span>☑ ${c.checklist.filter(i=>i.done).length}/${c.checklist.length}</span>`:''}
+        ${c.repeat?`<span title="Repeats ${c.repeat}">&#8635; ${c.repeat}</span>`:''}${c.pinned&&c.due?dueHTML(c):''}</div></div>
+      <button class="pin ${c.pinned?'on':''}" data-pin="${c.id}" title="${c.pinned?'Remove from Top 3':'Add to Top 3'}">&#9733;</button>
+    </div>`;
+  const groupHTML = (title, list, cls, isOver) => `<div class="group ${cls||''}"><h3>${title} <span class="count">${list.length}</span></h3>
+      ${list.length ? sort(list).map(c=>item(c,isOver)).join('') : `<div class="empty">Nothing here 🎉</div>`}</div>`;
+
+  $('#view-today').innerHTML = `
+    <div class="hello"><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
+    <div class="stats">
+      <div class="stat red"><i>!</i><b>${overdue.length}</b><span>Overdue</span></div>
+      <div class="stat amber"><i>&#9719;</i><b>${cntToday}</b><span>Due today</span></div>
+      <div class="stat blue"><i>&rarr;</i><b>${cnt3}</b><span>Due in the next 7 days</span></div>
+    </div>
+    <div class="group top3"><h3>&#9733; Top 3 today <span class="count">${pinned.length}/3</span></h3>
+      ${pinned.length ? sort(pinned).map(c=>item(c, c.status!=='done' && c.due && c.due < t)).join('') : '<div class="empty">Tap the star on any task to make it one of today\'s 3 priorities.</div>'}</div>
+    ${todayAgendaHTML()}
+    ${overdue.length ? groupHTML('⚠ Overdue', overdue, 'overdue', true) : ''}
+    ${groups.map(([n,label]) => { const l = day(n); return (n<2 || l.length) ? groupHTML(label, l) : ''; }).join('')}
+    <div class="week-note">Days with nothing due are hidden.</div>`;
+}
+
+/* ---------- Board view ---------- */
+const ARCHIVE_DAYS = 7;
+const isArchived = c => c.status==='done' && c.doneAt && (Date.now() - c.doneAt) > ARCHIVE_DAYS*86400000;
+function renderBoard(){
+  const archived = state.cards.filter(isArchived).length;
+  $('#colTabs').innerHTML = COLUMNS.map(col =>
+    `<button data-col="${col.id}" class="${ui.mobileCol===col.id?'active':''}">${col.name} · ${state.cards.filter(c=>c.status===col.id&&matches(c)).length}</button>`).join('');
+  $('#board').innerHTML = COLUMNS.map(col => {
+    const list = state.cards.filter(c => c.status === col.id && matches(c) && (ui.showArchived || !isArchived(c)));
+    return `<div class="column" data-status="${col.id}" id="col-${col.id}">
+      <div class="col-head"><h3>${col.name}</h3><span class="count">${list.length}</span></div>
+      ${col.id==='done' && archived ? `<button class="btn ghost sm arch" id="toggleArchived">${ui.showArchived?'Hide':'Show'} ${archived} archived</button>`:''}
+      <div class="cards">${list.map(cardHTML).join('') || `<div class="empty">Drop cards here</div>`}</div>
+      <button class="add-inline" data-add="${col.id}">+ Add card</button>
+    </div>`;
+  }).join('');
+}
+function cardHTML(c){
+  const t = tagOf(c.tagId);
+  return `<div class="card ${c.status==='done'?'done':''}" draggable="true" data-id="${c.id}" style="--tc:${t.color}">
+    <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}</div>
+    <h4>${esc(c.title)}</h4>
+    ${c.desc?`<p>${esc(c.desc)}</p>`:''}
+    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}</div>
+    ${checklistHTML(c)}
+  </div>`;
+}
+
+/* ---------- Goals view ---------- */
+function goalProgress(g){
+  if (g.kind === 'money'){
+    const target = Number(g.target)||0, have = Math.max(0, balance() - (Number(g.start)||0));
+    const pct = target ? Math.min(100, Math.round(have/target*100)) : 0;
+    return {money:true, have, target, pct, linked:[], done:0, manual:false, computed:pct};
+  }
+  const linked = g.cardIds.map(cardOf).filter(Boolean);
+  const done = linked.filter(c=>c.status==='done').length;
+  const computed = linked.length ? Math.round(done/linked.length*100) : 0;
+  const manual = g.override !== null && g.override !== '' && !isNaN(g.override);
+  return {linked, done, pct: manual ? Math.max(0,Math.min(100,Number(g.override))) : computed, manual, computed};
+}
+function renderGoals(){
+  const list = state.goals.slice().sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
+  $('#view-goals').innerHTML = `<div class="section-head"><h2>Goals</h2><button class="btn primary" id="newGoal">+ New goal</button></div>
+    <div class="goals">${list.map(g => {
+      const p = goalProgress(g);
+      const n = g.deadline ? diffDays(g.deadline) : null;
+      const dl = g.deadline ? (n<0?`<span class="due over">Deadline passed · ${esc(fmtDate(g.deadline))}</span>`:`<span>⏳ ${n} day${n===1?'':'s'} left · ${parseDate(g.deadline).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>`) : '<span>No deadline</span>';
+      return `<div class="goal" data-goal="${g.id}">
+        <h4>${esc(g.title)}</h4><div class="meta">${dl}</div>${safeUrl(g.link)?`<a class="doc-link" href="${esc(g.link)}" target="_blank" rel="noopener">&#128279; ${esc(g.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,40))}</a>`:''}
+        <div class="bar big"><i style="width:${p.pct}%"></i></div>
+        ${p.money
+          ? `<div class="g-num"><b>${money(p.have)}</b><span>of ${money(p.target)}</span><em>${p.pct}%</em></div>
+             <div class="meta">${p.have>=p.target?'<span class="ok">Goal reached &#127881;</span>':`<span>${money(p.target-p.have)} to go</span>`}
+             ${g.deadline && p.have<p.target && diffDays(g.deadline)>0 ? `<span>· ${money((p.target-p.have)/Math.max(1,Math.ceil(diffDays(g.deadline)/30)))}/month to make it</span>`:''}</div>`
+          : `<div class="g-num"><b>${p.done}</b><span>of ${p.linked.length} cards done</span><em>${p.pct}%</em></div>
+             ${p.manual?'<div class="meta"><span>Manual progress</span></div>':''}`}
+        ${p.linked.length?`<div class="linked">${p.linked.slice(0,5).map(c=>`<div class="${c.status==='done'?'d':''}">• ${esc(c.title)}</div>`).join('')}${p.linked.length>5?`<div>+${p.linked.length-5} more</div>`:''}</div>`:''}
+      </div>`;}).join('') || '<div class="empty">No goals yet.</div>'}</div>`;
+}
+
+/* ---------- Documents view ---------- */
+const safeUrl = u => /^https?:\/\//i.test(u||'') ? u : '';
+function matchesDoc(d){
+  if (ui.tagFilter.size && !ui.tagFilter.has(d.tagId)) return false;
+  const q = ui.search.trim().toLowerCase();
+  return !q || [d.title, d.content, d.link, tagOf(d.tagId).name].join(' ').toLowerCase().includes(q);
+}
+function renderDocs(){
+  const list = state.docs.filter(matchesDoc).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $('#view-docs').innerHTML = `<div class="section-head"><h2>Documents</h2><button class="btn primary" id="newDoc">+ New document</button></div>
+    <div class="docs">${list.map(d => {
+      const t = tagOf(d.tagId), url = safeUrl(d.link);
+      return `<div class="doc" data-doc="${d.id}" style="--tc:${t.color}">
+        <div class="meta">${tagHTML(t)}<span>${new Date(d.updatedAt||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+        <h4>${esc(d.title)}</h4>
+        ${d.content?`<p>${esc(d.content)}</p>`:''}
+        ${url?`<a class="doc-link" href="${esc(url)}" target="_blank" rel="noopener">&#128279; ${esc(url.replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}</a>`:''}
+      </div>`; }).join('') || `<div class="empty">${state.docs.length?'No documents match your search or tag filter.':'No documents yet. Save study notes, scripts, links to Google Docs, PDFs or videos here.'}</div>`}</div>`;
+}
+
+const DOC_TEMPLATES = [
+  {id:'study', name:'Study notes', tag:'t-study', title:'Study: ', body:'Source / link:\n\nKey ideas:\n- \n- \n- \n\nWhat I will apply in my edits:\n- \n\nQuestions to research:\n- '},
+  {id:'brief', name:'Client brief', tag:'t-edit', title:'Brief: ', body:'Client:\nDeadline:\nPrice:\n\nVideo type / format (9:16, 16:9):\nLength:\nStyle references:\n\nMust have:\n- \n\nDelivery (Drive / WeTransfer):\nRevisions included:'},
+  {id:'script', name:'Reel script', tag:'t-own', title:'Reel: ', body:'Hook (first 2 seconds):\n\nPoint 1:\nPoint 2:\nPoint 3:\n\nCall to action:\n\nCaption:\n\nHashtags:'},
+  {id:'pitch', name:'Outreach message', tag:'t-pros', title:'Pitch: ', body:'Who (channel / server):\n\nMessage:\nHi! I edit short-form videos (Reels, Shorts, TikTok). I saw your content and I can help with \n\nPortfolio link:\n\nFollow-up date:'},
+  {id:'english', name:'English practice', tag:'t-eng', title:'English: ', body:'New words (word = meaning = example):\n1. \n2. \n3. \n\nPhrases I liked:\n- \n\nWhat I practiced today (listening / speaking / writing):'}
+];
+let docsApi;  // Claude Docs through the viewer's connector (null outside Claude)
+async function claudeDocsCreate(title, markdown){
+  if (docsApi === undefined){ try { docsApi = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch(e){ docsApi = null; } }
+  if (!docsApi) throw {code:'unavailable'};
+  const res = await docsApi.callTool('Claude Docs','batch',{container:{kind:'project', create:{name:title, doc:{markdown}}}, batch:[]});
+  const pl = res.payload || {};
+  return (typeof pl.url === 'string' && /^https:\/\//.test(pl.url)) ? pl.url : '';
+}
+function cleanTitle(t){ return (t||'Untitled').replace(/[\u0000-\u001f\u007f\u200b\u200e\u200f\u2028\u2029\u2060-\u206f\ufeff]/g,' ').trim().slice(0,200) || 'Untitled'; }
+function docMarkdown(d){
+  const t = tagOf(d.tagId).name;
+  const body = (d.content||'').trim() || '_Write here._';
+  return `# ${cleanTitle(d.title)}\n\nTag: ${t}${safeUrl(d.link)?`\nLink: ${d.link}`:''}\n\n${body}\n`;
+}
+function editDoc(id){
+  const existing = id ? state.docs.find(d=>d.id===id) : null;
+  const d = existing ? {...existing} : {id:uid(), title:'', tagId:[...ui.tagFilter][0] || 't-study', link:'', content:'', createdAt:Date.now(), updatedAt:Date.now()};
+  openModal(`<h2>${existing?'Edit document':'New document'}</h2>
+    ${existing?'':`<div class="field"><label>Start from a template</label><div class="tpl-row">${DOC_TEMPLATES.map(t=>`<button class="chip" data-tpl="${t.id}">${esc(t.name)}</button>`).join('')}</div></div>`}
+    <div class="field"><label>Title</label><input id="d-title" value="${esc(d.title)}" autofocus placeholder="e.g. Color grading notes"></div>
+    <div class="row">
+      <div class="field"><label>Tag</label><select id="d-tag">${state.tags.map(t=>`<option value="${t.id}" ${t.id===d.tagId?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Link (optional)</label><input id="d-link" value="${esc(d.link)}" placeholder="https://docs.google.com/…"></div>
+    </div>
+    <div class="field"><label>Content</label><textarea id="d-content" style="min-height:260px" placeholder="Notes, summaries, scripts…">${esc(d.content)}</textarea></div>
+    <div class="actions">
+      ${existing?'<button class="btn danger left" id="d-del">Delete</button>':''}
+      ${safeUrl(d.link)?`<a class="btn" href="${esc(d.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open link</a>`:''}
+      <button class="btn" id="d-cdocs" title="Creates a new document in your Claude Docs with this text and saves its link here">Create in Claude Docs</button>
+      <button class="btn" id="d-cancel">Cancel</button><button class="btn primary" id="d-save">Save</button>
+    </div>`, m => {
+    m.querySelector('#d-cancel').onclick = closeModal;
+    m.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
+      const t = DOC_TEMPLATES.find(x=>x.id===b.dataset.tpl);
+      const ti = m.querySelector('#d-title'), co = m.querySelector('#d-content');
+      if (!ti.value.trim()) ti.value = t.title;
+      co.value = co.value.trim() ? co.value + '\n\n' + t.body : t.body;
+      if (state.tags.some(x=>x.id===t.tag)) m.querySelector('#d-tag').value = t.tag;
+      ti.focus(); ti.setSelectionRange(ti.value.length, ti.value.length);
+    });
+    m.querySelector('#d-cdocs').onclick = async () => {
+      const btn = m.querySelector('#d-cdocs');
+      const cur = {title:m.querySelector('#d-title').value.trim(), tagId:m.querySelector('#d-tag').value, link:m.querySelector('#d-link').value.trim(), content:m.querySelector('#d-content').value};
+      if (!cur.title){ toast('Add a title first'); return; }
+      const md = docMarkdown(cur);
+      if (new TextEncoder().encode(md).length >= 32000){ toast('Too long for one Claude Doc. Shorten it a little.'); return; }
+      btn.disabled = true; btn.textContent = 'Creating…';
+      try {
+        const url = await claudeDocsCreate(cleanTitle(cur.title), md);
+        if (url) m.querySelector('#d-link').value = url;
+        btn.textContent = url ? 'Created ✓ link saved' : 'Created ✓';
+        toast(url ? 'Claude Doc created. Press Save to keep the link.' : 'Claude Doc created. Find it in Claude Docs.');
+      } catch(err){
+        btn.disabled = false; btn.textContent = 'Create in Claude Docs';
+        const c = err && err.code;
+        const sc = err && err.result && err.result.structuredContent;
+        toast(c==='unavailable' ? 'Claude Docs works when this page is open inside Claude.'
+          : c==='approval_required' ? 'Creating a document needs your approval. Try again and press Allow.'
+          : (c==='tool_error' && sc && sc.created===false) ? 'Not created: ' + String(sc.reason||'unsupported content')
+          : c==='needs_reauth' ? 'Reconnect Claude Docs in claude.ai Settings → Connectors.'
+          : c==='server_not_connected' ? 'Add Claude Docs in claude.ai Settings → Connectors.'
+          : 'The document may have been created. Check Claude Docs before trying again.');
+      }
+    };
+    if (existing) m.querySelector('#d-del').onclick = () => askConfirm('Delete this document? This cannot be undone.', () => {
+      state.docs = state.docs.filter(x=>x.id!==d.id); save(); closeModal(); render(); toast('Document deleted'); }, 'Delete');
+    m.querySelector('#d-save').onclick = () => {
+      d.title = m.querySelector('#d-title').value.trim();
+      if (!d.title){ toast('Title is required'); return; }
+      d.tagId = m.querySelector('#d-tag').value;
+      d.link = m.querySelector('#d-link').value.trim();
+      d.content = m.querySelector('#d-content').value;
+      d.updatedAt = Date.now();
+      if (existing) Object.assign(existing, d); else state.docs.push(d);
+      save(); closeModal(); render(); toast('Document saved');
+    };
+  });
+}
+$('#view-docs').addEventListener('click', e => {
+  if (e.target.id==='newDoc') return editDoc(null);
+  if (e.target.closest('a')) return;
+  const d = e.target.closest('[data-doc]'); if (d) editDoc(d.dataset.doc);
+});
+
+/* ---------- Finances view ---------- */
+const F = () => state.finance;
+const money = n => `${F().currency} ${(Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const balance = () => F().entries.reduce((s,e)=>s + (e.type==='in'?1:-1)*(Number(e.amount)||0), 0);
+function prereqInfo(r){
+  if (!r.prereq) return {ok:true, label:''};
+  const [kind,id] = r.prereq.split(':');
+  if (kind==='r'){ const x = F().rewards.find(q=>q.id===id); if (!x) return {ok:true,label:''}; return {ok:!!x.purchased, label:`Buy “${x.title}” first`}; }
+  if (kind==='g'){ const g = state.goals.find(q=>q.id===id); if (!g) return {ok:true,label:''}; const p = goalProgress(g).pct; return {ok:p>=100, label:`Complete goal “${g.title}” (${p}%)`}; }
+  return {ok:true,label:''};
+}
+function rewardStatus(r){
+  if (r.purchased) return 'bought';
+  return (prereqInfo(r).ok && balance() >= (Number(r.threshold)||0)) ? 'unlocked' : 'locked';
+}
+function renderFinance(){
+  const bal = balance(), mk = ymd(new Date()).slice(0,7);
+  const month = F().entries.filter(e=>(e.date||'').slice(0,7)===mk);
+  const inM = month.filter(e=>e.type==='in').reduce((s,e)=>s+Number(e.amount||0),0);
+  const outM = month.filter(e=>e.type==='out').reduce((s,e)=>s+Number(e.amount||0),0);
+  const rewards = F().rewards.slice().sort((a,b)=>(a.purchased-b.purchased) || (Number(a.threshold)||0)-(Number(b.threshold)||0));
+  const entries = F().entries.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
+  const ICON = {locked:'&#128274;', unlocked:'&#128275;', bought:'&#10003;'};
+  const LABEL = {locked:'Locked', unlocked:'Unlocked', bought:'Bought'};
+  $('#view-finance').innerHTML = `
+    <div class="section-head"><h2>Finances</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="finCur">Currency: ${esc(F().currency)}</button>
+      <button class="btn" id="addOut">&minus; Expense</button><button class="btn primary" id="addIn">+ Income</button></div></div>
+    <div class="stats">
+      <div class="stat ${bal<0?'red':'blue'}"><b>${money(bal)}</b><span>Current balance</span></div>
+      <div class="stat green"><b>${money(inM)}</b><span>Income this month</span></div>
+      <div class="stat red"><b>${money(outM)}</b><span>Expenses this month</span></div>
+    </div>
+    ${billsHTML()}
+    <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
+    <p class="fin-help">Things you earn when your balance reaches a level. An unlock can also require buying another unlock or finishing a goal first.</p>
+    <div class="ladder">${rewards.map(r => {
+      const st = rewardStatus(r), pr = prereqInfo(r), th = Number(r.threshold)||0;
+      const pct = th ? Math.max(0,Math.min(100,Math.round(bal/th*100))) : 100;
+      const url = safeUrl(r.link);
+      return `<div class="rw ${st}" data-reward="${r.id}">
+        <div class="rw-icon">${ICON[st]}</div>
+        <div class="rw-body">
+          <div class="rw-top"><strong>${esc(r.title)}</strong><span class="rw-st">${LABEL[st]}</span></div>
+          <div class="meta"><span>Reach ${money(th)}</span>${Number(r.price)?`<span>· Costs ${money(r.price)}</span>`:''}
+            ${pr.label?`<span class="${pr.ok?'ok':'need'}">· ${pr.ok?'&#10003; ':''}${esc(pr.label)}</span>`:''}</div>
+          ${st!=='bought'?`<div class="progress-row"><div class="bar"><i style="width:${pct}%"></i></div>${pct}%${bal<th?` · ${money(th-bal)} to go`:''}</div>`:''}
+          ${url?`<a class="doc-link" href="${esc(url)}" target="_blank" rel="noopener">&#128279; ${esc(url.replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}</a>`:''}
+        </div>
+        ${st==='unlocked'?`<button class="btn primary sm" data-buy="${r.id}">Mark as bought</button>`:''}
+      </div>`; }).join('') || '<div class="empty">No unlocks yet. Add something you want to buy and the balance you need to reach first.</div>'}</div>
+    <div class="section-head" style="margin-top:22px"><h2 style="font-size:19px">Transactions</h2></div>
+    <div class="tx-list">${entries.map(e => `<div class="tx">
+        <span class="tx-date">${e.date?parseDate(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</span>
+        <span class="tx-desc">${esc(e.desc||(e.type==='in'?'Income':'Expense'))}</span>
+        <b class="${e.type}">${e.type==='in'?'+':'&minus;'} ${money(e.amount)}</b>
+        <button class="btn ghost sm" data-deltx="${e.id}" title="Delete">&#10005;</button></div>`).join('') || '<div class="empty">No transactions yet. Add your current savings as your first income.</div>'}</div>`;
+}
+function editEntry(type){
+  openModal(`<h2>${type==='in'?'Add income':'Add expense'}</h2>
+    <div class="row"><div class="field"><label>Amount (${esc(F().currency)})</label><input id="e-amt" type="number" min="0" step="0.01" autofocus placeholder="0.00"></div>
+    <div class="field"><label>Date</label><input id="e-date" type="date" value="${todayStr()}"></div></div>
+    <div class="field"><label>Description</label><input id="e-desc" placeholder="${type==='in'?'e.g. Client payment – Reels pack':'e.g. Adobe subscription'}"></div>
+    <div class="actions"><button class="btn" id="e-cancel">Cancel</button><button class="btn primary" id="e-save">Save</button></div>`, m => {
+    m.querySelector('#e-cancel').onclick = closeModal;
+    m.querySelector('#e-save').onclick = () => {
+      const amt = Number(m.querySelector('#e-amt').value);
+      if (!(amt>0)){ toast('Enter an amount above zero'); return; }
+      F().entries.push({id:uid(), type, amount:amt, date:m.querySelector('#e-date').value||todayStr(), desc:m.querySelector('#e-desc').value.trim(), createdAt:Date.now()});
+      save(); closeModal(); render(); toast(type==='in'?'Income added':'Expense added');
+    };
+  });
+}
+function editReward(id){
+  const existing = id ? F().rewards.find(r=>r.id===id) : null;
+  const r = existing ? {...existing} : {id:uid(), title:'', threshold:'', price:'', link:'', prereq:'', purchased:false, purchasedAt:null};
+  const opts = `<option value="">Nothing else</option>
+    <optgroup label="Unlocks">${F().rewards.filter(x=>x.id!==r.id).map(x=>`<option value="r:${x.id}" ${r.prereq==='r:'+x.id?'selected':''}>Buy: ${esc(x.title)}</option>`).join('')}</optgroup>
+    <optgroup label="Goals">${state.goals.map(g=>`<option value="g:${g.id}" ${r.prereq==='g:'+g.id?'selected':''}>Complete: ${esc(g.title)}</option>`).join('')}</optgroup>`;
+  openModal(`<h2>${existing?'Edit unlock':'New unlock'}</h2>
+    <div class="field"><label>What do you want to unlock?</label><input id="r-title" value="${esc(r.title)}" autofocus placeholder="e.g. New microphone"></div>
+    <div class="row"><div class="field"><label>Balance to reach (${esc(F().currency)})</label><input id="r-th" type="number" min="0" step="0.01" value="${esc(r.threshold)}"></div>
+    <div class="field"><label>Price (optional, recorded as expense when bought)</label><input id="r-price" type="number" min="0" step="0.01" value="${esc(r.price)}"></div></div>
+    <div class="field"><label>Also requires</label><select id="r-pre">${opts}</select></div>
+    <div class="field"><label>Link (optional)</label><input id="r-link" value="${esc(r.link)}" placeholder="https://…"></div>
+    ${existing?`<div class="field"><label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" id="r-bought" ${r.purchased?'checked':''}> Already bought</label></div>`:''}
+    <div class="actions">${existing?'<button class="btn danger left" id="r-del">Delete</button>':''}
+      <button class="btn" id="r-cancel">Cancel</button><button class="btn primary" id="r-save">Save</button></div>`, m => {
+    m.querySelector('#r-cancel').onclick = closeModal;
+    if (existing) m.querySelector('#r-del').onclick = () => askConfirm('Delete this unlock?', () => {
+      F().rewards = F().rewards.filter(x=>x.id!==r.id);
+      F().rewards.forEach(x => { if (x.prereq==='r:'+r.id) x.prereq=''; });
+      save(); closeModal(); render(); toast('Unlock deleted'); }, 'Delete');
+    m.querySelector('#r-save').onclick = () => {
+      r.title = m.querySelector('#r-title').value.trim();
+      if (!r.title){ toast('Title is required'); return; }
+      r.threshold = Number(m.querySelector('#r-th').value)||0;
+      r.price = Number(m.querySelector('#r-price').value)||0;
+      r.prereq = m.querySelector('#r-pre').value;
+      r.link = m.querySelector('#r-link').value.trim();
+      if (existing){ const b = m.querySelector('#r-bought').checked; if (b!==r.purchased){ r.purchased=b; r.purchasedAt = b?Date.now():null; } }
+      if (existing) Object.assign(existing, r); else F().rewards.push(r);
+      save(); closeModal(); render(); toast('Unlock saved');
+    };
+  });
+}
+function editCurrency(){
+  openModal(`<h2>Currency</h2><div class="field"><label>Symbol shown before amounts</label><input id="c-sym" value="${esc(F().currency)}" autofocus maxlength="5"></div>
+    <div class="actions"><button class="btn" id="c-cancel">Cancel</button><button class="btn primary" id="c-save">Save</button></div>`, m => {
+    m.querySelector('#c-cancel').onclick = closeModal;
+    m.querySelector('#c-save').onclick = () => { F().currency = m.querySelector('#c-sym').value.trim() || 'R$'; save(); closeModal(); render(); };
+  });
+}
+$('#view-finance').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id==='addBill') return editBill(null);
+  const pb = e.target.closest('[data-paybill]'); if (pb) return payBill(pb.dataset.paybill);
+  const eb = e.target.closest('[data-bill]'); if (eb) return editBill(eb.dataset.bill);
+  if (id==='addIn') return editEntry('in');
+  if (id==='addOut') return editEntry('out');
+  if (id==='addReward') return editReward(null);
+  if (id==='finCur') return editCurrency();
+  if (e.target.closest('a')) return;
+  const del = e.target.closest('[data-deltx]');
+  if (del) return askConfirm('Delete this transaction?', () => { F().entries = F().entries.filter(x=>x.id!==del.dataset.deltx); save(); render(); toast('Transaction deleted'); }, 'Delete');
+  const buy = e.target.closest('[data-buy]');
+  if (buy){
+    const r = F().rewards.find(x=>x.id===buy.dataset.buy);
+    const p = Number(r.price)||0;
+    return askConfirm(p ? `Mark “${r.title}” as bought? An expense of ${money(p)} will be recorded.` : `Mark “${r.title}” as bought?`, () => {
+      r.purchased = true; r.purchasedAt = Date.now();
+      if (p) F().entries.push({id:uid(), type:'out', amount:p, date:todayStr(), desc:'Unlock: '+r.title, createdAt:Date.now()});
+      save(); render(); toast('Unlocked and bought ✓');
+    }, 'Mark as bought');
+  }
+  const rw = e.target.closest('[data-reward]'); if (rw) editReward(rw.dataset.reward);
+});
+
+/* ---------- Agenda (Google Calendar) ---------- */
+// Inside Claude: read through the viewer's Google Calendar connector. As a local file: Google's embed.
+const AG = { mode:'init', events:[], error:'', days:7, at:0, loading:false };
+let mcpApi = null;
+const AG_ERR = {
+  needs_reauth:'Reconnect Google Calendar in claude.ai Settings → Connectors.',
+  server_not_connected:'Add Google Calendar in claude.ai Settings → Connectors.',
+  selection_required:'Choose which Google Calendar connector this page should use.',
+  approval_required:'Allow access to Google Calendar, then press Refresh.',
+  consent_required:'Allow access to Google Calendar, then press Refresh.',
+  not_in_manifest:'Google Calendar access is turned off for this page.'
+};
+async function agendaInit(){
+  try { mcpApi = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch(e){ mcpApi = null; }
+  AG.mode = mcpApi ? 'live' : 'embed';
+  if (mcpApi) await agendaLoad(); else render();
+}
+const AG_COLORS = ['#ff5d6c','#7986cb','#33b679','#f6bf26','#8e24aa','#4fc3f7','#f4511e','#a3e635'];
+AG.cals = []; AG.calErrors = 0;
+const agHidden = () => Array.isArray(state.agHidden) ? state.agHidden : (state.agHidden = []);
+async function agendaLoad(force){
+  if (!mcpApi || AG.loading) return;
+  AG.loading = true; AG.error = ''; render();
+  const opts = {cache:{staleTime:300000, refresh:!!force}};
+  try {
+    // 1. every calendar the account owns or follows (personal, church, holidays…)
+    let cals = [];
+    try {
+      const cr = await mcpApi.callTool('Google Calendar','list_calendars',{pageSize:250},{cache:{staleTime:3600000, gcTime:3600000, refresh:!!force}});
+      cals = ((cr.payload||{}).calendars||[]).filter(c=>c && c.id);
+    } catch(err){ if (['needs_reauth','server_not_connected','selection_required','approval_required','consent_required','not_in_manifest'].includes(err && err.code)) throw err; }
+    if (!cals.length) cals = [{id:'primary', summary:'My calendar'}];
+    AG.cals = cals.map((c,i)=>({id:c.id, name:c.summary||c.id, color:AG_COLORS[i%AG_COLORS.length]}));
+    // 2. events from each calendar, in parallel; one failing calendar does not hide the rest
+    const range = {startTime: todayStr()+'T00:00:00', endTime: addDays(AG.days)+'T00:00:00', orderBy:'startTime', pageSize:250};
+    const results = await Promise.allSettled(AG.cals.map(c => mcpApi.callTool('Google Calendar','list_events',{...range, calendarId:c.id}, opts)));
+    const firstErr = results.find(r=>r.status==='rejected');
+    if (firstErr && results.every(r=>r.status==='rejected')) throw firstErr.reason;
+    AG.calErrors = results.filter(r=>r.status==='rejected').length;
+    const seen = new Set(); let at = 0;
+    AG.events = [];
+    results.forEach((r,i) => {
+      if (r.status!=='fulfilled') return;
+      const c = AG.cals[i]; at = Math.max(at, (r.value.cache && r.value.cache.storedAt) || Date.now());
+      ((r.value.payload||{}).events||[]).forEach(e => {
+        const key = (e.iCalUID||e.id)+'|'+(e.start?.dateTime||e.start?.date);
+        if (seen.has(key)) return; seen.add(key);
+        AG.events.push({...e, _calId:c.id, _cal:c.name, _color:c.color});
+      });
+    });
+    AG.events.sort((a,b)=>(a.start?.dateTime||a.start?.date||'').localeCompare(b.start?.dateTime||b.start?.date||'') );
+    AG.at = at || Date.now();
+  } catch(err){
+    AG.error = AG_ERR[err && err.code] || 'Could not load your calendar. Press Refresh to try again.';
+    if (!(err && err.retryable)) AG.events = [];
+  }
+  AG.loading = false; render();
+}
+const evDay = e => (e.start?.dateTime || e.start?.date || '').slice(0,10);
+const evTime = e => e.start?.dateTime ? `${e.start.dateTime.slice(11,16)}${e.end?.dateTime ? '–'+e.end.dateTime.slice(11,16) : ''}` : 'All day';
+const httpsUrl = u => /^https:\/\//i.test(u||'') ? u : '';
+const dayLabel = d => { const n = diffDays(d); return n===0?'Today':n===1?'Tomorrow':parseDate(d).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}); };
+function evRow(e){
+  const url = httpsUrl(e.htmlLink);
+  const body = `<span class="ag-dot" style="background:${e._color||'var(--accent)'}" title="${esc(e._cal||'')}"></span><span class="ag-time">${esc(evTime(e))}</span><span class="ag-title">${esc(e.summary||'(No title)')}${e.location?`<small>${esc(e.location)}</small>`:''}</span>`;
+  return url ? `<a class="ag-row" href="${esc(url)}" target="_blank" rel="noopener">${body}</a>` : `<div class="ag-row">${body}</div>`;
+}
+/* small "next events" strip on Today */
+function todayAgendaHTML(){
+  if (AG.mode!=='live') return '';
+  const now = Date.now();
+  const next = AG.events.filter(e => e.status!=='cancelled' && !agHidden().includes(e._calId) && (!e.end?.dateTime || new Date(e.end.dateTime).getTime() > now) && evDay(e) <= addDays(1)).slice(0,4);
+  if (!next.length) return '';
+  return `<div class="events"><div class="ev-head"><h3>Next on your calendar</h3><span></span><button class="btn ghost sm" id="goAgenda">Open agenda</button></div>
+    ${next.map(e=>`<div class="ag-mini"><b>${diffDays(evDay(e))<=0?'Today':'Tomorrow'} · ${esc(evTime(e))}</b><span>${esc(e.summary||'(No title)')}</span></div>`).join('')}</div>`;
+}
+function renderAgenda(){
+  const el = $('#view-agenda');
+  const openBtn = `<a class="btn" href="https://calendar.google.com/" target="_blank" rel="noopener" style="text-decoration:none">Open Google Calendar</a>`;
+  if (AG.mode==='init'){ el.innerHTML = '<div class="empty">Connecting…</div>'; return; }
+  if (AG.mode==='live'){
+    const q = ui.search.trim().toLowerCase();
+    const list = AG.events.filter(e => e.status!=='cancelled' && !agHidden().includes(e._calId) && (!q || (e.summary||'').toLowerCase().includes(q)));
+    const byDay = {};
+    list.forEach(e => { const d = evDay(e) < todayStr() ? todayStr() : evDay(e); (byDay[d] = byDay[d] || []).push(e); });
+    el.innerHTML = `<div class="section-head"><h2>Agenda</h2><div class="ag-actions">
+        <button class="btn sm" data-days="${AG.days===7?30:7}">Show ${AG.days===7?30:7} days</button>
+        <button class="btn sm" id="agRefresh">${AG.loading?'Loading…':'Refresh'}</button>${openBtn}</div></div>
+      ${AG.error?`<div class="ag-error">${esc(AG.error)}</div>`:''}
+      ${AG.cals.length>1?`<div class="filters ag-cals">${AG.cals.map(c=>`<span class="chip ${agHidden().includes(c.id)?'':'on'}" data-cal="${esc(c.id)}" style="${agHidden().includes(c.id)?'':'color:'+c.color}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</span>`).join('')}</div>`:''}
+      ${AG.calErrors?`<div class="week-note" style="margin:0 0 12px">${AG.calErrors} calendar(s) could not be read.</div>`:''}
+      ${Object.keys(byDay).sort().map(d=>`<div class="group"><h3>${esc(dayLabel(d))} <span class="count">${byDay[d].length}</span></h3>${byDay[d].map(evRow).join('')}</div>`).join('')
+        || (AG.loading||AG.error?'':'<div class="empty">No events in this period.</div>')}
+      ${AG.at && !AG.error ? `<div class="week-note">Google Calendar · updated ${new Date(AG.at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</div>`:''}`;
+    return;
+  }
+  const id = state.gcalId || '';
+  if (!id){
+    el.innerHTML = `<div class="section-head"><h2>Agenda</h2>${openBtn}</div>
+      <div class="ag-connect"><p>Type your calendar IDs separated by commas: your Gmail address, plus the ID of each extra calendar (Google Calendar → Settings → the calendar → Integrate calendar → Calendar ID). Stay signed in to that account in this browser.</p>
+      <div><input class="search" id="gcalId" style="flex:1;min-width:0" placeholder="you@gmail.com, abc123@group.calendar.google.com"><button class="btn primary" id="gcalSave">Connect</button></div></div>`;
+    return;
+  }
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+  const COLORS = ['%237986CB','%23E67C73','%2333B679','%23F6BF26','%238E24AA','%23F4511E'];
+  const src = `https://calendar.google.com/calendar/embed?${id.split(',').map(x=>x.trim()).filter(Boolean).map((x,i)=>'src='+encodeURIComponent(x)+'&color='+COLORS[i%COLORS.length]).join('&')}&ctz=${encodeURIComponent(tz)}&mode=WEEK&hl=en&showTitle=0&showPrint=0&showCalendars=1`;
+  if (el.querySelector('iframe')?.getAttribute('src') === src) return;
+  el.innerHTML = `<div class="section-head"><h2>Agenda</h2><div class="ag-actions"><button class="btn sm" id="gcalChange">Change account</button>${openBtn}</div></div>
+    <iframe class="ag-frame" src="${esc(src)}" title="Google Calendar"></iframe>`;
+}
+$('#view-agenda').addEventListener('click', e => {
+  const cal = e.target.closest('[data-cal]');
+  if (cal){ const h = agHidden(), i = h.indexOf(cal.dataset.cal); i<0 ? h.push(cal.dataset.cal) : h.splice(i,1); state.agHidden = h; save(); return render(); }
+  const days = e.target.closest('[data-days]');
+  if (days){ AG.days = Number(days.dataset.days); return agendaLoad(); }
+  if (e.target.id==='agRefresh') return agendaLoad(true);
+  if (e.target.id==='gcalSave'){
+    const v = $('#gcalId').value.trim();
+    if (!v.split(',').map(x=>x.trim()).filter(Boolean).every(x=>/^[^@\s]+@[^@\s]+$/.test(x))){ toast('Each calendar ID looks like name@domain'); return; }
+    state.gcalId = v; save(); return render();
+  }
+  if (e.target.id==='gcalChange'){ state.gcalId=''; save(); render(); }
+});
+
+/* ---------- Monthly bills planner ---------- */
+const monthKey = () => todayStr().slice(0,7);
+const billPaid = b => !!(b.paid && b.paid[monthKey()]);
+function billDue(b){
+  const now = new Date(), last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  return ymd(new Date(now.getFullYear(), now.getMonth(), Math.min(Number(b.day)||1, last)));
+}
+function billPlan(){
+  const bills = F().bills || [];
+  const total = bills.reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const unpaid = bills.filter(b=>!billPaid(b));
+  const left = unpaid.reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const mk = monthKey();
+  const income = F().entries.filter(e=>e.type==='in' && (e.date||'').slice(0,7)===mk).reduce((s,e)=>s+Number(e.amount||0),0);
+  const bal = balance();
+  const now = new Date(), last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const daysLeft = last - now.getDate() + 1;
+  const toEarn = Math.max(0, left - bal);      // unpaid bills plus any negative balance
+  const nextUnpaid = unpaid.slice().sort((a,b)=>billDue(a).localeCompare(billDue(b)))[0];
+  return {bills, total, left, paid: total-left, income, bal, daysLeft, toEarn,
+    perDay: toEarn/daysLeft, perWeek: toEarn/Math.max(1, daysLeft/7), free: bal-left, nextUnpaid,
+    coveredPct: total ? Math.min(100, Math.round((total-left + Math.max(0, Math.min(bal, left)))/total*100)) : 0};
+}
+function billsHTML(){
+  const P = billPlan();
+  const rows = P.bills.slice().sort((a,b)=>billPaid(a)-billPaid(b) || billDue(a).localeCompare(billDue(b)));
+  const verdict = !P.bills.length ? ''
+    : P.toEarn > 0
+      ? `<div class="plan-verdict need"><b>You still need to earn ${money(P.toEarn)} this month</b>
+          <span>That is about <strong>${money(P.perDay)}/day</strong> or <strong>${money(P.perWeek)}/week</strong> for the ${P.daysLeft} day${P.daysLeft===1?'':'s'} left.</span></div>`
+      : `<div class="plan-verdict ok"><b>All bills are covered &#10003;</b>
+          <span>After paying what is left you keep <strong>${money(P.free)}</strong> free to spend or save.</span></div>`;
+  return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Monthly bills</h2><button class="btn" id="addBill">+ Bill</button></div>
+    ${P.bills.length ? `
+    <div class="plan">
+      <div class="plan-nums">
+        <div><span>Bills this month</span><b>${money(P.total)}</b></div>
+        <div><span>Already paid</span><b class="ok">${money(P.paid)}</b></div>
+        <div><span>Still to pay</span><b class="${P.left?'need':''}">${money(P.left)}</b></div>
+        <div><span>Free after bills</span><b class="${P.free<0?'bad':''}">${money(P.free)}</b></div>
+      </div>
+      <div class="bar big"><i style="width:${P.coveredPct}%"></i></div>
+      <div class="meta"><span>${P.coveredPct}% of this month's bills paid or covered by your balance</span>
+        ${P.nextUnpaid?`<span>· Next: ${esc(P.nextUnpaid.name)} ${esc(fmtDate(billDue(P.nextUnpaid)))}</span>`:''}</div>
+      ${verdict}
+    </div>
+    <div class="bills">${rows.map(b => { const paid = billPaid(b), due = billDue(b), late = !paid && due < todayStr();
+      return `<div class="bill ${paid?'paid':''} ${late?'late':''}" data-bill="${b.id}">
+        <div class="bill-day"><small>day</small><b>${Number(b.day)||1}</b></div>
+        <div class="bill-body"><strong>${esc(b.name)}</strong><span>${paid?'Paid this month':late?'Late · was due '+esc(fmtDate(due)):'Due '+esc(fmtDate(due))}</span></div>
+        <b class="bill-amt">${money(b.amount)}</b>
+        <button class="btn sm ${paid?'':'primary'}" data-paybill="${b.id}">${paid?'Undo':'Pay'}</button>
+      </div>`; }).join('')}</div>`
+    : '<div class="empty">Add your fixed monthly bills (rent, phone, internet, subscriptions). The planner then shows how much you still need to earn this month.</div>'}`;
+}
+function payBill(id){
+  const b = F().bills.find(x=>x.id===id); if (!b) return;
+  const mk = monthKey(); b.paid = b.paid || {};
+  if (b.paid[mk]){
+    const txId = b.paid[mk]; delete b.paid[mk];
+    F().entries = F().entries.filter(e=>e.id!==txId);
+    save(); render(); toast('Payment undone');
+  } else {
+    const tx = {id:uid(), type:'out', amount:Number(b.amount)||0, date:todayStr(), desc:'Bill: '+b.name, createdAt:Date.now()};
+    F().entries.push(tx); b.paid[mk] = tx.id;
+    save(); render(); toast(`Paid ${b.name} · recorded as expense`);
+  }
+}
+function editBill(id){
+  const existing = id ? F().bills.find(b=>b.id===id) : null;
+  const b = existing ? {...existing} : {id:uid(), name:'', amount:'', day:new Date().getDate(), paid:{}};
+  openModal(`<h2>${existing?'Edit bill':'New monthly bill'}</h2>
+    <div class="field"><label>Name</label><input id="b-name" value="${esc(b.name)}" autofocus placeholder="e.g. Internet"></div>
+    <div class="row">
+      <div class="field"><label>Amount per month (${esc(F().currency)})</label><input id="b-amt" type="number" min="0" step="0.01" value="${esc(b.amount)}"></div>
+      <div class="field"><label>Due day of the month</label><input id="b-day" type="number" min="1" max="31" value="${esc(b.day)}"></div>
+    </div>
+    <div class="actions">${existing?'<button class="btn danger left" id="b-del">Delete</button>':''}
+      <button class="btn" id="b-cancel">Cancel</button><button class="btn primary" id="b-save">Save</button></div>`, m => {
+    m.querySelector('#b-cancel').onclick = closeModal;
+    if (existing) m.querySelector('#b-del').onclick = () => askConfirm('Delete this bill? Past payments stay in Transactions.', () => {
+      F().bills = F().bills.filter(x=>x.id!==b.id); save(); closeModal(); render(); toast('Bill deleted'); }, 'Delete');
+    m.querySelector('#b-save').onclick = () => {
+      b.name = m.querySelector('#b-name').value.trim();
+      b.amount = Number(m.querySelector('#b-amt').value)||0;
+      b.day = Math.max(1, Math.min(31, Number(m.querySelector('#b-day').value)||1));
+      if (!b.name || !b.amount){ toast('Name and amount are required'); return; }
+      if (existing) Object.assign(existing, b); else F().bills.push(b);
+      save(); closeModal(); render(); toast('Bill saved');
+    };
+  });
+}
+
+/* ---------- render all ---------- */
+function render(){
+  document.querySelectorAll('nav.views button').forEach(b=>b.classList.toggle('active', b.dataset.view===ui.view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+ui.view));
+  $('#search').style.display = (ui.view==='goals'||ui.view==='finance') ? 'none' : '';
+  renderFilters();
+  if (ui.view==='today') renderToday();
+  if (ui.view==='board') renderBoard();
+  if (ui.view==='agenda') renderAgenda();
+  if (ui.view==='goals') renderGoals();
+  if (ui.view==='docs') renderDocs();
+  if (ui.view==='finance') renderFinance();
+}
+
+/* ---------- modal ---------- */
+function openModal(html, onMount){
+  $('#modal').innerHTML = html;
+  $('#overlay').classList.add('open');
+  onMount && onMount($('#modal'));
+  setTimeout(()=>{ const f = $('#modal').querySelector('[autofocus]'); f && f.focus(); }, 60);
+}
+function closeModal(){ $('#overlay').classList.remove('open'); }
+$('#overlay').addEventListener('mousedown', e => { if (e.target.id==='overlay') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+/* ---------- card editor ---------- */
+function editCard(id, presetStatus){
+  const existing = id ? cardOf(id) : null;
+  const c = existing ? JSON.parse(JSON.stringify(existing)) :
+    {id:uid(), title:'', desc:'', tagId: [...ui.tagFilter][0] || state.tags[0]?.id || '', priority:'medium', due:'', status:presetStatus||'todo', checklist:[], createdAt:Date.now(), doneAt:null};
+  const opts = (arr, sel) => arr.map(o=>`<option value="${o.id}" ${o.id===sel?'selected':''}>${esc(o.name)}</option>`).join('');
+  openModal(`
+    <h2>${existing?'Edit card':'New card'}</h2>
+    <div class="field"><label>Title</label><input id="f-title" value="${esc(c.title)}" autofocus placeholder="What needs to happen?"></div>
+    <div class="field"><label>Description</label><textarea id="f-desc" placeholder="Details, links, notes…">${esc(c.desc)}</textarea></div>
+    <div class="row3">
+      <div class="field"><label>Tag</label><select id="f-tag">${opts(state.tags,c.tagId)}</select></div>
+      <div class="field"><label>Priority</label><select id="f-prio">${opts(PRIOS,c.priority)}</select></div>
+      <div class="field"><label>Column</label><select id="f-status">${opts(COLUMNS,c.status)}</select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Due date (optional)</label><input type="date" id="f-due" value="${esc(c.due)}"></div>
+      <div class="field"><label>Repeat</label><select id="f-rep">${opts(REPEATS,c.repeat||'')}</select></div>
+    </div>
+    <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
+    <div class="field"><label>Checklist <span id="cl-prog"></span></label>
+      <div id="cl"></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><input id="cl-new" placeholder="Add a subtask and press Enter" style="flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;outline:none"><button class="btn" id="cl-add">Add</button></div>
+    </div>
+    <div class="actions">
+      ${existing?'<button class="btn danger left" id="f-del">Delete</button>':''}
+      <button class="btn" id="f-cancel">Cancel</button>
+      <button class="btn primary" id="f-save">Save</button>
+    </div>`, m => {
+    const drawCL = () => {
+      m.querySelector('#cl').innerHTML = c.checklist.map(i=>`<div class="cl-item ${i.done?'done':''}" data-i="${i.id}">
+        <input type="checkbox" ${i.done?'checked':''}><input type="text" value="${esc(i.text)}"><button class="btn ghost sm" data-rm>✕</button></div>`).join('');
+      const d = c.checklist.filter(i=>i.done).length;
+      m.querySelector('#cl-prog').textContent = c.checklist.length ? `· ${d}/${c.checklist.length} (${Math.round(d/c.checklist.length*100)}%)` : '';
+    };
+    drawCL();
+    const addItem = () => { const inp = m.querySelector('#cl-new'); const v = inp.value.trim(); if (!v) return; c.checklist.push({id:uid(),text:v,done:false}); inp.value=''; drawCL(); inp.focus(); };
+    m.querySelector('#cl-add').onclick = addItem;
+    m.querySelector('#cl-new').onkeydown = e => { if (e.key==='Enter'){ e.preventDefault(); addItem(); } };
+    m.querySelector('#cl').addEventListener('input', e => {
+      const row = e.target.closest('.cl-item'); const it = c.checklist.find(i=>i.id===row.dataset.i);
+      if (e.target.type==='checkbox'){ it.done = e.target.checked; drawCL(); } else it.text = e.target.value;
+    });
+    m.querySelector('#cl').addEventListener('click', e => {
+      if (!e.target.hasAttribute('data-rm')) return;
+      const row = e.target.closest('.cl-item'); c.checklist = c.checklist.filter(i=>i.id!==row.dataset.i); drawCL();
+    });
+    m.querySelector('#f-cancel').onclick = closeModal;
+    if (existing) m.querySelector('#f-del').onclick = () => {
+      askConfirm('Delete this card? This cannot be undone.', () => {
+        state.cards = state.cards.filter(x=>x.id!==c.id);
+        state.goals.forEach(g => g.cardIds = g.cardIds.filter(x=>x!==c.id));
+        save(); closeModal(); render(); toast('Card deleted');
+      }, 'Delete');
+    };
+    m.querySelector('#f-save').onclick = () => {
+      c.title = m.querySelector('#f-title').value.trim();
+      if (!c.title){ m.querySelector('#f-title').focus(); toast('Title is required'); return; }
+      c.desc = m.querySelector('#f-desc').value.trim();
+      c.tagId = m.querySelector('#f-tag').value;
+      c.priority = m.querySelector('#f-prio').value;
+      const st = m.querySelector('#f-status').value;
+      c.due = m.querySelector('#f-due').value;
+      c.repeat = m.querySelector('#f-rep').value;
+      if (c.repeat && !c.due) c.due = todayStr();
+      const wantPin = m.querySelector('#f-pin').checked;
+      if (wantPin && !c.pinned && state.cards.filter(x=>x.pinned && x.status!=='done' && x.id!==c.id).length >= 3){ toast('Top 3 is full. Unstar one first.'); return; }
+      c.pinned = wantPin;
+      c.checklist = c.checklist.filter(i=>i.text.trim());
+      if (existing) Object.assign(existing, c); else state.cards.push(c);
+      setStatus(existing || c, st);
+      save(); closeModal(); render(); toast(existing?'Card saved':'Card created');
+    };
+    m.querySelector('#f-title').onkeydown = e => { if (e.key==='Enter') m.querySelector('#f-save').click(); };
+  });
+}
+
+/* ---------- goal editor ---------- */
+function editGoal(id){
+  const existing = id ? state.goals.find(g=>g.id===id) : null;
+  const g = existing ? JSON.parse(JSON.stringify(existing)) : {id:uid(), kind:'cards', title:'', deadline:'', cardIds:[], override:null, target:'', start:0};
+  g.kind = g.kind || 'cards';
+  const cards = state.cards.slice().sort((a,b)=>(a.status==='done')-(b.status==='done') || a.title.localeCompare(b.title));
+  openModal(`
+    <h2>${existing?'Edit goal':'New goal'}</h2>
+    <div class="field"><label>Title</label><input id="g-title" value="${esc(g.title)}" autofocus placeholder="e.g. Land 2 new clients"></div>
+    <div class="seg" id="g-kind"><button data-k="cards" class="${g.kind==='cards'?'on':''}">Tasks goal</button><button data-k="money" class="${g.kind==='money'?'on':''}">Money goal</button></div>
+    <div class="money-only">
+      <div class="row">
+        <div class="field"><label>Amount to save (${esc(F().currency)})</label><input type="number" min="0" step="0.01" id="g-target" value="${esc(g.target)}" placeholder="e.g. 5000"></div>
+        <div class="field"><label>Count from</label><select id="g-start"><option value="now">Today's balance (${money(balance())})</option><option value="zero" ${!g.start?'selected':''}>Zero (whole balance counts)</option>${g.start?`<option value="keep" selected>Keep current start (${money(g.start)})</option>`:''}</select></div>
+      </div>
+      <p class="fin-help">Progress comes from your balance in Finances. Add income there and this goal moves.</p>
+    </div>
+    <div class="row">
+      <div class="field"><label>Deadline</label><input type="date" id="g-dl" value="${esc(g.deadline)}"></div>
+      <div class="field cards-only"><label>Manual progress % (optional override)</label><input type="number" min="0" max="100" id="g-ov" value="${g.override??''}" placeholder="Auto from cards"></div>
+    </div>
+    <div class="field"><label>Link (optional)</label><input id="g-link" value="${esc(g.link||'')}" placeholder="https://…"></div>
+    <div class="field cards-only"><label>Linked cards — progress = done / total</label>
+      <input id="g-filter" placeholder="Filter cards…" style="margin-bottom:6px">
+      <div class="pick-list" id="g-cards">${cards.map(c=>`<label data-t="${esc((c.title+' '+tagOf(c.tagId).name).toLowerCase())}"><input type="checkbox" value="${c.id}" ${g.cardIds.includes(c.id)?'checked':''}>
+        <span style="${c.status==='done'?'text-decoration:line-through;color:var(--muted)':''}">${esc(c.title)}</span>${tagHTML(tagOf(c.tagId))}</label>`).join('') || '<div class="empty">No cards yet</div>'}</div>
+    </div>
+    <div class="actions">
+      ${existing?'<button class="btn danger left" id="g-del">Delete</button>':''}
+      <button class="btn" id="g-cancel">Cancel</button>
+      <button class="btn primary" id="g-save">Save</button>
+    </div>`, m => {
+    const setKind = k => { g.kind = k; m.querySelectorAll('#g-kind button').forEach(b=>b.classList.toggle('on', b.dataset.k===k)); m.querySelectorAll('.money-only').forEach(x=>x.hidden = k!=='money'); m.querySelectorAll('.cards-only').forEach(x=>x.hidden = k==='money'); };
+    setKind(g.kind);
+    m.querySelector('#g-kind').onclick = e => { const b = e.target.closest('[data-k]'); if (b) setKind(b.dataset.k); };
+    m.querySelector('#g-filter').oninput = e => { const q=e.target.value.toLowerCase(); m.querySelectorAll('#g-cards label').forEach(l=>l.style.display=l.dataset.t.includes(q)?'':'none'); };
+    m.querySelector('#g-cancel').onclick = closeModal;
+    if (existing) m.querySelector('#g-del').onclick = () => askConfirm('Delete this goal?', () => { state.goals = state.goals.filter(x=>x.id!==g.id); save(); closeModal(); render(); toast('Goal deleted'); }, 'Delete');
+    m.querySelector('#g-save').onclick = () => {
+      g.title = m.querySelector('#g-title').value.trim();
+      if (!g.title){ toast('Title is required'); return; }
+      g.deadline = m.querySelector('#g-dl').value;
+      const ov = m.querySelector('#g-ov').value;
+      g.override = ov === '' ? null : Math.max(0, Math.min(100, Number(ov)));
+      g.link = m.querySelector('#g-link').value.trim();
+      g.cardIds = [...m.querySelectorAll('#g-cards input:checked')].map(i=>i.value);
+      if (g.kind==='money'){
+        g.target = Number(m.querySelector('#g-target').value)||0;
+        if (!g.target){ toast('Enter the amount to save'); return; }
+        const st = m.querySelector('#g-start').value;
+        if (st==='now') g.start = balance(); else if (st==='zero') g.start = 0;
+        g.override = null;
+      }
+      if (existing) Object.assign(existing, g); else state.goals.push(g);
+      save(); closeModal(); render(); toast('Goal saved');
+    };
+  });
+}
+
+/* ---------- tag editor ---------- */
+function editTags(){
+  const tags = JSON.parse(JSON.stringify(state.tags));
+  openModal(`<h2>Edit tags</h2>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Color · Name · Description</div>
+    <div id="tg"></div>
+    <button class="btn sm" id="tg-add">+ Add tag</button>
+    <div class="actions"><button class="btn" id="tg-cancel">Cancel</button><button class="btn primary" id="tg-save">Save</button></div>`, m => {
+    const draw = () => m.querySelector('#tg').innerHTML = tags.map(t=>`<div class="tag-row" data-id="${t.id}">
+      <input type="color" value="${t.color}" data-k="color"><input type="text" value="${esc(t.name)}" data-k="name" placeholder="Tag name">
+      <input type="text" value="${esc(t.desc||'')}" data-k="desc" placeholder="What it's for"><button class="btn ghost sm" data-rm title="Delete">✕</button></div>`).join('');
+    draw();
+    m.querySelector('#tg').addEventListener('input', e => { const t = tags.find(x=>x.id===e.target.closest('.tag-row').dataset.id); t[e.target.dataset.k] = e.target.value; });
+    m.querySelector('#tg').addEventListener('click', e => {
+      if (!e.target.hasAttribute('data-rm')) return;
+      if (tags.length<=1){ toast('Keep at least one tag'); return; }
+      const id = e.target.closest('.tag-row').dataset.id;
+      const used = state.cards.filter(c=>c.tagId===id).length;
+      const rm = () => { tags.splice(tags.findIndex(x=>x.id===id),1); draw(); };
+      used ? askConfirm(`${used} card(s) use this tag. When you save, they move to the first remaining tag.`, rm, 'Remove') : rm();
+    });
+    m.querySelector('#tg-add').onclick = () => { tags.push({id:uid(), name:'New tag', color:'#'+Math.floor(Math.random()*0xaaaaaa+0x555555).toString(16), desc:''}); draw(); };
+    m.querySelector('#tg-cancel').onclick = closeModal;
+    m.querySelector('#tg-save').onclick = () => {
+      if (tags.some(t=>!t.name.trim())){ toast('Every tag needs a name'); return; }
+      const ids = new Set(tags.map(t=>t.id));
+      state.cards.forEach(c => { if (!ids.has(c.tagId)) c.tagId = tags[0].id; });
+      ui.tagFilter.forEach(id => { if (!ids.has(id)) ui.tagFilter.delete(id); });
+      state.tags = tags.map(t=>({...t, name:t.name.trim()}));
+      save(); closeModal(); render(); toast('Tags saved');
+    };
+  });
+}
+
+/* ---------- actions ---------- */
+function togglePin(id){
+  const c = cardOf(id); if (!c) return;
+  if (!c.pinned && state.cards.filter(x=>x.pinned && x.status!=='done').length >= 3){ toast('Top 3 is full. Unstar one first.'); return; }
+  c.pinned = !c.pinned; save(); render(); toast(c.pinned?'Added to Top 3':'Removed from Top 3');
+}
+const REPEATS = [{id:'',name:'Does not repeat'},{id:'daily',name:'Every day'},{id:'weekly',name:'Every week'},{id:'monthly',name:'Every month'}];
+function nextDue(due, rep){
+  const d = parseDate(due || todayStr());
+  if (rep==='daily') d.setDate(d.getDate()+1);
+  if (rep==='weekly') d.setDate(d.getDate()+7);
+  if (rep==='monthly'){ const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())); }
+  let n = ymd(d);
+  while (rep && n < todayStr()) n = nextDue(n, rep);   // never spawn into the past
+  return n;
+}
+// status changes go through here so repeats and Top 3 stay consistent
+function setStatus(c, status){
+  if (c.status === status) return null;
+  const was = c.status; c.status = status;
+  if (status === 'done'){
+    c.doneAt = Date.now();
+    if (c.repeat && !c.nextId){
+      const n = {...JSON.parse(JSON.stringify(c)), id:uid(), status:'todo', doneAt:null, pinned:false, nextId:null, createdAt:Date.now(),
+        due: nextDue(c.due, c.repeat), checklist: c.checklist.map(i=>({...i, id:uid(), done:false}))};
+      c.nextId = n.id; state.cards.push(n);
+      return n;
+    }
+  } else if (was === 'done'){
+    c.doneAt = null;
+    const n = c.nextId && cardOf(c.nextId);
+    if (n && n.status==='todo' && !n.checklist.some(i=>i.done)) state.cards = state.cards.filter(x=>x.id!==n.id);
+    c.nextId = null;
+  }
+  return null;
+}
+function toggleDone(id){
+  const c = cardOf(id); if (!c) return;
+  if (c.status==='done'){ setStatus(c,'todo'); toast('Moved back to To do'); }
+  else { const n = setStatus(c,'done'); toast(n ? `Done ✓ Next one: ${fmtDate(n.due)}` : 'Done ✓'); }
+  save(); render();
+}
+
+/* ---------- events ---------- */
+document.querySelector('nav.views').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; ui.view=b.dataset.view; render(); });
+$('#search').addEventListener('input', e => { ui.search = e.target.value; render(); });
+$('#newCard').onclick = () => editCard(null);
+$('#filters').addEventListener('click', e => {
+  if (e.target.id==='clearTags'){ ui.tagFilter.clear(); return render(); }
+  if (e.target.id==='manageTags') return editTags();
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  const id = chip.dataset.tag; ui.tagFilter.has(id) ? ui.tagFilter.delete(id) : ui.tagFilter.add(id); render();
+});
+$('#view-today').addEventListener('click', e => {
+  if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
+  const pn = e.target.closest('[data-pin]'); if (pn) return togglePin(pn.dataset.pin);
+  const t = e.target.closest('[data-toggle]'); if (t) return toggleDone(t.dataset.toggle);
+  const o = e.target.closest('[data-open]'); if (o) editCard(o.dataset.open);
+});
+$('#view-goals').addEventListener('click', e => {
+  if (e.target.id==='newGoal') return editGoal(null);
+  if (e.target.closest('a')) return;
+  const g = e.target.closest('[data-goal]'); if (g) editGoal(g.dataset.goal);
+});
+$('#board').addEventListener('click', e => {
+  if (e.target.id==='toggleArchived'){ ui.showArchived = !ui.showArchived; return render(); }
+  const a = e.target.closest('[data-add]'); if (a) return editCard(null, a.dataset.add);
+  const c = e.target.closest('.card'); if (c) editCard(c.dataset.id);
+});
+$('#colTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-col]'); if (!b) return;
+  ui.mobileCol = b.dataset.col;
+  $('#col-'+ui.mobileCol).scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+  document.querySelectorAll('#colTabs button').forEach(x=>x.classList.toggle('active', x===b));
+});
+$('#board').addEventListener('scroll', () => {
+  const board = $('#board'); const w = board.clientWidth; if (!w) return;
+  const idx = Math.round(board.scrollLeft / (board.firstElementChild?.offsetWidth || w));
+  const col = COLUMNS[Math.min(idx, COLUMNS.length-1)].id;
+  if (col!==ui.mobileCol){ ui.mobileCol=col; document.querySelectorAll('#colTabs button').forEach(x=>x.classList.toggle('active', x.dataset.col===col)); }
+}, {passive:true});
+
+/* ---------- drag & drop ---------- */
+let dragId = null;
+$('#board').addEventListener('dragstart', e => {
+  const c = e.target.closest('.card'); if (!c) return;
+  dragId = c.dataset.id; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', dragId);
+  requestAnimationFrame(()=>c.classList.add('dragging'));
+});
+$('#board').addEventListener('dragend', e => {
+  e.target.closest('.card')?.classList.remove('dragging');
+  document.querySelectorAll('.column').forEach(c=>c.classList.remove('drag-over')); dragId=null;
+});
+$('#board').addEventListener('dragover', e => {
+  const col = e.target.closest('.column'); if (!col || !dragId) return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  document.querySelectorAll('.column').forEach(c=>c.classList.toggle('drag-over', c===col));
+});
+$('#board').addEventListener('drop', e => {
+  const col = e.target.closest('.column'); if (!col || !dragId) return;
+  e.preventDefault();
+  const card = cardOf(dragId); const status = col.dataset.status;
+  // find the card the drop lands before
+  const others = [...col.querySelectorAll('.card:not(.dragging)')];
+  const before = others.find(el => { const r = el.getBoundingClientRect(); return e.clientY < r.top + r.height/2; });
+  setStatus(card, status);
+  state.cards.splice(state.cards.indexOf(card),1);
+  const idx = before ? state.cards.findIndex(c=>c.id===before.dataset.id) : -1;
+  if (idx<0) state.cards.push(card); else state.cards.splice(idx,0,card);
+  const movedId = dragId; dragId=null;
+  save(); render();
+  document.querySelector(`.card[data-id="${movedId}"]`)?.classList.add('drop-in');
+});
+
+/* ---------- export / import ---------- */
+$('#exportBtn').onclick = () => {
+  const json = JSON.stringify(state,null,2);
+  openModal(`<h2>Export data</h2>
+    <div class="field"><label>All cards, goals, documents and tags as JSON. Copy it or download the file.</label><textarea id="ex-json" readonly style="min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:12px">${esc(json)}</textarea></div>
+    <div class="actions"><button class="btn" id="ex-close">Close</button><button class="btn" id="ex-dl">Download file</button><button class="btn primary" id="ex-copy">Copy JSON</button></div>`, m => {
+    m.querySelector('#ex-close').onclick = closeModal;
+    m.querySelector('#ex-copy').onclick = () => {
+      const ta = m.querySelector('#ex-json');
+      navigator.clipboard.writeText(json).then(()=>toast('Copied')).catch(()=>{ ta.select(); toast('Press Ctrl+C to copy'); });
+    };
+    m.querySelector('#ex-dl').onclick = () => {
+      try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+        a.download = `cavernboard-${todayStr()}.json`; document.body.appendChild(a); a.click(); a.remove();
+        toast('Download started (if blocked here, use Copy JSON)');
+      } catch(e){ toast('Download blocked here. Use Copy JSON.'); }
+    };
+  });
+};
+function importText(text){
+  let d;
+  try {
+    d = JSON.parse(text);
+    if (!Array.isArray(d.cards) || !Array.isArray(d.tags) || !Array.isArray(d.goals)) throw new Error('missing cards, tags or goals');
+  } catch(err){ toast('Could not import: ' + err.message); return; }
+  askConfirm(`Import ${d.cards.length} cards, ${d.goals.length} goals, ${(d.docs||[]).length} documents and ${d.tags.length} tags? This replaces your current data.`, () => {
+    d.cards.forEach(c => { c.checklist = Array.isArray(c.checklist)?c.checklist:[]; c.desc = c.desc||''; c.due = c.due||''; c.priority = c.priority||'medium'; c.status = c.status||'todo'; });
+    d.docs = Array.isArray(d.docs)?d.docs:[];
+    if (!d.finance) d.finance = emptyFinance();
+    d.goals.forEach(g => { g.cardIds = Array.isArray(g.cardIds)?g.cardIds:[]; if (g.override===undefined) g.override=null; });
+    state = d; ui.tagFilter.clear(); save(); closeModal(); render(); toast('Imported');
+  }, 'Import');
+}
+$('#helpBtn').onclick = () => openModal(`<h2>How Cavern Board fits together</h2>
+  <div class="guide">
+    <p><b>1. Capture</b> everything as a card on the <b>Board</b>, with a tag, priority and due date. Repeating chores (mass, English, outreach) get <b>Repeat</b>, so the next one appears by itself when you finish.</p>
+    <p><b>2. Focus</b> on <b>Today</b>: star up to 3 cards as your <b>Top 3</b>. Overdue items show in red, then the next 7 days.</p>
+    <p><b>3. Agenda</b> reads all your Google calendars. Tap a calendar chip to hide or show it.</p>
+    <p><b>4. Goals</b> are either <b>tasks goals</b> (link cards: done / total) or <b>money goals</b> (follow your Finances balance).</p>
+    <p><b>5. Finances</b>: log income and expenses. Add your <b>monthly bills</b> once and the planner tells you how much you still need to earn this month and per day. <b>Unlocks</b> are rewards that open when your balance reaches a level, or after a goal or another unlock.</p>
+    <p><b>6. Documents</b> hold notes and links. Start from a <b>template</b> to type less, and press <b>Create in Claude Docs</b> to get a full editable doc whose link is saved here.</p>
+    <p><b>Backup:</b> Export → Copy JSON now and then, and Import to move your data between Claude and Chrome.</p>
+  </div>
+  <div class="actions"><button class="btn primary" id="h-ok">Got it</button></div>`, m => { m.querySelector('#h-ok').onclick = closeModal; });
+$('#importBtn').onclick = () => {
+  openModal(`<h2>Import data</h2>
+    <div class="field"><label>Paste exported JSON, or choose a .json file.</label><textarea id="im-json" style="min-height:200px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder='{"version":1,"tags":[...],"cards":[...],"goals":[...]}'></textarea></div>
+    <div class="actions"><button class="btn left" id="im-file">Choose file…</button><button class="btn" id="im-cancel">Cancel</button><button class="btn primary" id="im-go">Import</button></div>`, m => {
+    m.querySelector('#im-cancel').onclick = closeModal;
+    m.querySelector('#im-file').onclick = () => $('#importFile').click();
+    m.querySelector('#im-go').onclick = () => importText(m.querySelector('#im-json').value);
+  });
+};
+$('#importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { importText(r.result); e.target.value = ''; };
+  r.readAsText(f);
+};
+
+/* ---------- living background: drifting embers that react to the cursor ---------- */
+(function(){
+  const cv = document.getElementById('bgfx'); if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0, H=0, dpr=1, parts=[], mouse={x:-999,y:-999,tx:-999,ty:-999}, t=0, raf=0;
+  function size(){
+    dpr = Math.min(2, window.devicePixelRatio||1); W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.round(Math.min(90, W*H/16000));
+    parts = Array.from({length:n}, () => spawn(true));
+  }
+  function spawn(any){
+    return {x:Math.random()*W, y: any ? Math.random()*H : H+10, r:0.6+Math.random()*2.2,
+      vy:-(0.15+Math.random()*0.55), vx:(Math.random()-.5)*0.25, ph:Math.random()*6.28, hue: Math.random()<.75 ? 352 : 18};
+  }
+  function frame(){
+    t += 0.01;
+    ctx.clearRect(0,0,W,H);
+    // slow breathing glows
+    const g1x = W*(0.2+0.12*Math.sin(t*0.7)), g1y = H*(0.15+0.08*Math.cos(t*0.5));
+    const g2x = W*(0.85+0.08*Math.cos(t*0.6)), g2y = H*(0.75+0.1*Math.sin(t*0.4));
+    [[g1x,g1y,Math.max(W,H)*0.55,'rgba(255,46,77,0.16)'],[g2x,g2y,Math.max(W,H)*0.5,'rgba(150,0,25,0.18)']].forEach(([x,y,r,c])=>{
+      const g = ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,c); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    });
+    // cursor light
+    mouse.x += (mouse.tx-mouse.x)*0.08; mouse.y += (mouse.ty-mouse.y)*0.08;
+    if (mouse.tx > -900){
+      const g = ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,260);
+      g.addColorStop(0,'rgba(255,70,90,0.13)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    }
+    // embers
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of parts){
+      const dx = p.x-mouse.x, dy = p.y-mouse.y, d2 = dx*dx+dy*dy;
+      if (d2 < 18000){ const f = (18000-d2)/18000*0.9; p.x += dx/Math.sqrt(d2+1)*f; p.y += dy/Math.sqrt(d2+1)*f; }
+      p.ph += 0.02; p.x += p.vx + Math.sin(p.ph)*0.18; p.y += p.vy;
+      if (p.y < -10 || p.x < -20 || p.x > W+20) Object.assign(p, spawn(false));
+      const a = 0.35 + 0.35*Math.sin(p.ph*1.7);
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r*3,0,6.28); ctx.fillStyle = `hsla(${p.hue},100%,60%,${a*0.12})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.28); ctx.fillStyle = `hsla(${p.hue},100%,68%,${a})`; ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    raf = requestAnimationFrame(frame);
+  }
+  addEventListener('resize', size);
+  addEventListener('pointermove', e => { mouse.tx = e.clientX; mouse.ty = e.clientY; if (mouse.x<-900){ mouse.x=e.clientX; mouse.y=e.clientY; } }, {passive:true});
+  document.addEventListener('pointerleave', () => { mouse.tx = mouse.ty = -999; });
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !still) raf = requestAnimationFrame(frame); });
+  size();
+  if (still) { frame(); cancelAnimationFrame(raf); } else raf = requestAnimationFrame(frame);
+})();
+
+if ('serviceWorker' in navigator && location.protocol==='https:' && !(window.claude)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();
+render();
+agendaInit();
+// refresh "today" at midnight-ish if the tab stays open
+setInterval(() => { if (ui.view==='today' && !$('#overlay').classList.contains('open')) renderToday(); }, 60000);
+})();
+</script>
+</body>
+</html>
