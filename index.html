@@ -1036,7 +1036,24 @@ const AG_ERR = {
 async function agendaInit(){
   try { mcpApi = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch(e){ mcpApi = null; }
   AG.mode = mcpApi ? 'live' : 'embed';
-  if (mcpApi) await agendaLoad(); else render();
+  if (mcpApi) await agendaLoad(); else { render(); await agendaFeed(); }
+}
+async function agendaFeed(force){
+  if (window.claude || mcpApi || !syncOn()) return;
+  try {
+    const {data} = await readRepoFile('agenda.json');
+    if (!data || !Array.isArray(data.events)) return;
+    AG.mode = 'live'; AG.source = 'feed'; AG.raw = data; AG.error = '';
+    AG.cals = data.calendars || []; AG.calErrors = data.errors || 0; AG.at = data.updatedAt || 0;
+    feedRange();
+    if (force) toast('Agenda updated');
+  } catch(e){ if (AG.source==='feed') AG.error = e.message || 'Offline. Showing the last agenda.'; }
+  render();
+}
+function feedRange(){
+  const from = todayStr(), to = addDays(AG.days);
+  AG.events = (AG.raw.events||[]).filter(e => { const s = (e.start?.dateTime||e.start?.date||''), en = (e.end?.dateTime||e.end?.date||s);
+    return s.slice(0,10) < to && (e.end?.date ? en.slice(0,10) > from : en.slice(0,10) >= from); });
 }
 const AG_COLORS = ['#ff5d6c','#7986cb','#33b679','#f6bf26','#8e24aa','#4fc3f7','#f4511e','#a3e635'];
 AG.cals = []; AG.calErrors = 0;
@@ -1114,7 +1131,7 @@ function renderAgenda(){
       ${AG.calErrors?`<div class="week-note" style="margin:0 0 12px">${AG.calErrors} calendar(s) could not be read.</div>`:''}
       ${Object.keys(byDay).sort().map(d=>`<div class="group"><h3>${esc(dayLabel(d))} <span class="count">${byDay[d].length}</span></h3>${byDay[d].map(evRow).join('')}</div>`).join('')
         || (AG.loading||AG.error?'':'<div class="empty">No events in this period.</div>')}
-      ${AG.at && !AG.error ? `<div class="week-note">Google Calendar · updated ${new Date(AG.at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</div>`:''}`;
+      ${AG.at && !AG.error ? `<div class="week-note">Google Calendar · updated ${new Date(AG.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}${AG.source==='feed'?' · refreshes about every hour':''}</div>`:''}`;
     return;
   }
   const id = state.gcalId || '';
@@ -1135,8 +1152,8 @@ $('#view-agenda').addEventListener('click', e => {
   const cal = e.target.closest('[data-cal]');
   if (cal){ const h = agHidden(), i = h.indexOf(cal.dataset.cal); i<0 ? h.push(cal.dataset.cal) : h.splice(i,1); state.agHidden = h; save(); return render(); }
   const days = e.target.closest('[data-days]');
-  if (days){ AG.days = Number(days.dataset.days); return agendaLoad(); }
-  if (e.target.id==='agRefresh') return agendaLoad(true);
+  if (days){ AG.days = Number(days.dataset.days); if (AG.source==='feed'){ feedRange(); return render(); } return agendaLoad(); }
+  if (e.target.id==='agRefresh') return AG.source==='feed' ? agendaFeed(true) : agendaLoad(true);
   if (e.target.id==='gcalSave'){
     const v = $('#gcalId').value.trim();
     if (!v.split(',').map(x=>x.trim()).filter(Boolean).every(x=>/^[^@\s]+@[^@\s]+$/.test(x))){ toast('Each calendar ID looks like name@domain'); return; }
@@ -1241,27 +1258,37 @@ function editBill(id){
 /* ---------- render all ---------- */
 /* ---------- Sync across devices (private GitHub Gist) ---------- */
 // The access key and gist id stay on this device only; they are never exported or uploaded.
-const SYNC_KEY = 'cavernboard.sync', SYNC_FILE = 'cavern-board.json';
+const SYNC_KEY = 'cavernboard.sync', SYNC_REPO = 'cavern-data', SYNC_FILE = 'board.json';
 const SY = { busy:false, timer:0, last:0, error:'', applying:false };
 function syncCfg(){ try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch(e){ return {}; } }
 function setSyncCfg(c){ try { c ? localStorage.setItem(SYNC_KEY, JSON.stringify(c)) : localStorage.removeItem(SYNC_KEY); } catch(e){} }
-const syncOn = () => !window.claude && !!syncCfg().token && !!syncCfg().gistId;
+const syncOn = () => !window.claude && !!syncCfg().token && !!syncCfg().owner;
 async function gh(path, opts={}){
   const r = await fetch('https://api.github.com'+path, {...opts, cache:'no-store', headers:{
     'Authorization':'Bearer '+syncCfg().token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28',
     ...(opts.body ? {'Content-Type':'application/json'} : {})}});
   if (r.status===401) throw {code:'auth', message:'The access key was rejected. Create a new one and connect again.'};
-  if (r.status===403 || r.status===404) throw {code:'perm', message:'The access key needs the "gist" permission.'};
+  if (r.status===404) throw {code:'missing', message:'The key cannot see the cavern-data repository.'};
+  if (r.status===403) throw {code:'perm', message:'The key needs "Contents: Read and write" on cavern-data.'};
+  if (r.status===409 || r.status===422) throw {code:'conflict', message:'Both devices saved at once. It will retry.'};
   if (!r.ok) throw {code:'http', message:'GitHub answered '+r.status+'. Try again in a moment.'};
   return r.json();
 }
-async function readGist(id){
-  const g = await gh('/gists/'+id);
-  const f = g.files && g.files[SYNC_FILE];
-  if (!f) return null;
-  let text = f.content;
-  if (f.truncated && f.raw_url) text = await (await fetch(f.raw_url, {cache:'no-store'})).text();
-  try { return JSON.parse(text); } catch(e){ return null; }
+const b64 = str => { const bytes = new TextEncoder().encode(str); let bin=''; for (let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(bin); };
+const unb64 = x => new TextDecoder().decode(Uint8Array.from(atob(x.replace(/\s/g,'')), c => c.charCodeAt(0)));
+// -> {data, sha}; data and sha are null when the file does not exist yet
+async function readRepoFile(name){
+  const base = `/repos/${syncCfg().owner}/${SYNC_REPO}`;
+  let f;
+  try { f = await gh(`${base}/contents/${name}`); }
+  catch(e){ if (e.code!=='missing') throw e; await gh(base); return {data:null, sha:null}; }
+  let content = f.content;
+  if (!content) content = (await gh(`${base}/git/blobs/${f.sha}`)).content;   // files over 1 MB
+  try { return {data: JSON.parse(unb64(content)), sha:f.sha}; } catch(e){ return {data:null, sha:f.sha}; }
+}
+function writeRepoFile(name, obj, sha){
+  return gh(`/repos/${syncCfg().owner}/${SYNC_REPO}/contents/${name}`, {method:'PUT',
+    body: JSON.stringify({message:'Sync from Cavern Board', content: b64(JSON.stringify(obj)), ...(sha ? {sha} : {})})});
 }
 const validState = d => d && Array.isArray(d.cards) && Array.isArray(d.tags) && Array.isArray(d.goals);
 function hasData(st){ return st && ((st.cards||[]).length || (st.goals||[]).length || (st.docs||[]).length || (st.finance && ((st.finance.entries||[]).length || (st.finance.bills||[]).length || (st.finance.rewards||[]).length))); }
@@ -1271,48 +1298,36 @@ function applyRemote(d){
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
   load(); SY.applying = false; render();
 }
-async function syncPush(){
-  if (!syncOn() || SY.busy) { if (syncOn()) schedulePush(); return; }
-  SY.busy = true;
-  try {
-    await gh('/gists/'+syncCfg().gistId, {method:'PATCH', body: JSON.stringify({files:{[SYNC_FILE]:{content: JSON.stringify(state)}}})});
-    SY.last = Date.now(); SY.error = '';
-  } catch(e){ SY.error = e.message || 'Could not reach GitHub. Changes stay on this device and upload later.'; }
-  SY.busy = false;
-}
-function schedulePush(){ if (!syncOn() || SY.applying) return; clearTimeout(SY.timer); SY.timer = setTimeout(syncPush, 1500); }
-async function syncPull(quiet){
+// one round: whichever side is newer wins; the file's sha guards against overwriting a newer save
+async function syncRound(quiet){
   if (!syncOn() || SY.busy) return;
   SY.busy = true;
   try {
-    const remote = await readGist(syncCfg().gistId);
-    SY.last = Date.now(); SY.error = '';
+    const {data:remote, sha} = await readRepoFile(SYNC_FILE);
     if (validState(remote) && (remote.updatedAt||0) > (state.updatedAt||0)){
-      SY.busy = false; applyRemote(remote); if (!quiet) toast('Updated from your other device'); return;
+      applyRemote(remote); if (!quiet) toast('Updated from your other device');
+    } else if (!remote || (state.updatedAt||0) > (remote.updatedAt||0)){
+      await writeRepoFile(SYNC_FILE, state, sha);
     }
-    if (!remote || (state.updatedAt||0) > (remote.updatedAt||0)){ SY.busy = false; return syncPush(); }
-  } catch(e){ SY.error = e.message || 'Offline. Using the data on this device.'; }
+    SY.last = Date.now(); SY.error = '';
+  } catch(e){
+    SY.error = e.message || 'Offline. Changes stay on this device and upload later.';
+    if (e.code==='conflict') setTimeout(() => syncRound(true), 4000);
+  }
   SY.busy = false;
 }
+async function syncPush(){ if (SY.busy) return schedulePush(); return syncRound(true); }
+function schedulePush(){ if (!syncOn() || SY.applying) return; clearTimeout(SY.timer); SY.timer = setTimeout(syncPush, 1500); }
+async function syncPull(quiet){ await syncRound(quiet); agendaFeed(); }
 async function syncConnect(token){
   setSyncCfg({token});
   const user = await gh('/user');
-  // look for an existing Cavern Board gist (on another device you may already have one)
-  let found = null;
-  for (let page=1; page<=5 && !found; page++){
-    const list = await gh('/gists?per_page=100&page='+page);
-    found = list.find(g => g.files && g.files[SYNC_FILE]);
-    if (list.length < 100) break;
-  }
-  if (found){
-    setSyncCfg({token, gistId:found.id, login:user.login});
-    const remote = await readGist(found.id);
-    return {created:false, remote: validState(remote) ? remote : null};
-  }
-  const g = await gh('/gists', {method:'POST', body: JSON.stringify({description:'Cavern Board data (private, synced by the app)', public:false, files:{[SYNC_FILE]:{content: JSON.stringify(state)}}})});
-  setSyncCfg({token, gistId:g.id, login:user.login});
-  SY.last = Date.now();
-  return {created:true, remote:null};
+  setSyncCfg({token, owner:user.login, login:user.login});
+  const repo = await gh(`/repos/${user.login}/${SYNC_REPO}`);
+  if (repo.private !== true){ throw {code:'public', message:'cavern-data is not private. Make it private first.'}; }
+  const {data, sha} = await readRepoFile(SYNC_FILE);
+  if (!validState(data)){ await writeRepoFile(SYNC_FILE, state, sha); SY.last = Date.now(); return {created:true, remote:null}; }
+  return {created:false, remote:data};
 }
 function syncLabel(){
   if (window.claude) return 'Works in the app on your phone and PC, not inside Claude';
@@ -1325,7 +1340,7 @@ function openSync(){
   if (syncOn()){
     return openModal(`<h2>Sync across devices</h2>
       <p class="fin-help">${esc(syncLabel())}</p>
-      <p class="fin-help">Your data is saved in a private file on your GitHub account. Every change uploads in a few seconds, and each device checks for newer data when you open it.</p>
+      <p class="fin-help">Your data is saved in your private cavern-data repository. Every change uploads in a few seconds, and each device checks for newer data when you open it.</p>
       <div class="actions"><button class="btn danger left" id="sy-off">Disconnect this device</button><button class="btn" id="sy-now">Sync now</button><button class="btn primary" id="sy-ok">Done</button></div>`, m => {
       m.querySelector('#sy-ok').onclick = closeModal;
       m.querySelector('#sy-now').onclick = async () => { await syncPull(); toast(SY.error || 'Synced'); closeModal(); };
@@ -1334,21 +1349,23 @@ function openSync(){
   }
   openModal(`<h2>Sync across devices</h2>
     <div class="guide">
-      <p><b>1.</b> Open <b>github.com/settings/tokens/new</b> (signed in to GitHub). The button below opens it with everything filled in.</p>
-      <p><b>2.</b> In <b>Expiration</b> choose <b>No expiration</b>. Leave only <b>gist</b> ticked, scroll down and press <b>Generate token</b>.</p>
-      <p><b>3.</b> Copy the key that starts with <b>ghp_</b> and paste it below. Do the same on your other device (you can reuse the same key).</p>
+      <p><b>1.</b> Press the button below (signed in to GitHub). Name: <b>Cavern sync</b>. Expiration: the longest offered.</p>
+      <p><b>2.</b> <b>Repository access</b> → <b>Only select repositories</b> → <b>cavern-data</b>.</p>
+      <p><b>3.</b> <b>Permissions</b> → add <b>Contents</b> and set it to <b>Read and write</b>. Press <b>Generate token</b>.</p>
+      <p><b>4.</b> Copy the key (starts with <b>github_pat_</b>) and paste it below. Use the same key on your other device.</p>
     </div>
-    <a class="btn" style="text-decoration:none;display:inline-block;margin-bottom:12px" href="https://github.com/settings/tokens/new?scopes=gist&description=Cavern%20Board%20sync" target="_blank" rel="noopener">Open GitHub to create the key</a>
-    <div class="field"><label>Access key</label><input id="sy-token" type="password" autocomplete="off" placeholder="ghp_…"></div>
+    <a class="btn" style="text-decoration:none;display:inline-block;margin-bottom:12px" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Open GitHub to create the key</a>
+    <div class="field"><label>Access key</label><input id="sy-token" type="password" autocomplete="off" placeholder="github_pat_…"></div>
     <p class="fin-help">The key stays on this device. It is never included in Export.</p>
     <div class="actions"><button class="btn" id="sy-cancel">Cancel</button><button class="btn primary" id="sy-go">Connect</button></div>`, m => {
     m.querySelector('#sy-cancel').onclick = closeModal;
     m.querySelector('#sy-go').onclick = async () => {
       const token = m.querySelector('#sy-token').value.trim();
-      if (!/^(ghp_|github_pat_|gho_)/.test(token)){ toast('Paste the key that starts with ghp_'); return; }
+      if (!/^(github_pat_|ghp_)/.test(token)){ toast('Paste the key that starts with github_pat_'); return; }
       const btn = m.querySelector('#sy-go'); btn.disabled = true; btn.textContent = 'Connecting…';
       try {
         const r = await syncConnect(token);
+        agendaFeed();
         if (r.created){ closeModal(); toast('Sync on. This device\'s data is now in the cloud.'); return; }
         if (!r.remote || !hasData(r.remote)){ closeModal(); await syncPush(); toast('Sync on'); return; }
         if (!hasData(state)){ applyRemote(r.remote); closeModal(); toast('Sync on. Your data arrived from your other device.'); return; }
@@ -1363,7 +1380,7 @@ function openSync(){
           mm.querySelector('[data-keep="here"]').onclick = async () => { state.updatedAt = Date.now(); save(); closeModal(); await syncPush(); toast(SY.error || 'Sync on'); };
         });
       } catch(e){
-        if (!syncCfg().gistId) setSyncCfg(null);
+        setSyncCfg(null);
         btn.disabled = false; btn.textContent = 'Connect';
         toast(e.message || 'Could not reach GitHub. Check your internet and try again.');
       }
@@ -1448,7 +1465,7 @@ function dailyCheck(force){
   if (S.bills.length) parts.push(`Bills: ${S.bills.join(', ')}`);
   if (S.top.length) parts.push(`Top 3: ${S.top.join(' · ')}`);
   showNote(greeting(), parts.length ? parts.join(' — ') : 'Nothing due today. Plan your Top 3!');
-  state.lastNotify = todayStr(); save();
+  state.lastNotify = todayStr(); SY.applying = true; save(); SY.applying = false;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dailyCheck(); });
 
@@ -1885,7 +1902,7 @@ $('#importFile').onchange = e => {
 })();
 
 if ('serviceWorker' in navigator && location.protocol==='https:' && !(window.claude)) navigator.serviceWorker.register('sw.js').catch(()=>{});
-load();
+SY.applying = true; load(); SY.applying = false;
 render();
 setTimeout(dailyCheck, 1500);
 syncPull(true);
