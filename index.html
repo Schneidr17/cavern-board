@@ -1611,6 +1611,7 @@ function quickAdd(e){
   const v = $('#quickIn').value.trim(); if (!v) return;
   const q = parseQuick(v); if (!q.title){ toast('Type what needs to happen'); return; }
   state.cards.push({id:uid(), title:q.title, desc:'', tagId:q.tagId, priority:q.priority, due:q.due, status:'todo', checklist:[], createdAt:Date.now(), doneAt:null});
+  $('#quickIn').value = ''; quickPreview();
   save(); render(); toast(`Added${q.due?' for '+fmtDate(q.due):''}`);
   setTimeout(()=>{ const i=$('#quickIn'); if (i && !isPhone()) i.focus(); }, 50);
 }
