@@ -835,6 +835,8 @@ button.ag-row:hover,a.ag-row:hover{background:rgba(255,255,255,.05);transform:no
   header{position:fixed;top:12px;left:12px;bottom:12px;width:var(--sb);margin:0;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto 1fr auto auto;gap:8px;align-content:stretch;padding:16px 12px 14px;border-radius:22px;overflow-y:auto}
   header .brand{grid-column:1/-1;margin:2px 6px 6px;font-size:19px}
   header .search{grid-column:1/-1;min-width:0;width:100%}
+  header .brand{order:0} header .search{order:1} header nav.views{order:2;position:relative} header .spacer{order:3} #newCard{order:4} #syncBtn,#settingsBtn,#helpBtn{order:5}
+  header{grid-template-rows:auto auto auto 1fr auto auto}
   header nav.views{grid-column:1/-1;flex-direction:column;align-items:stretch;background:transparent;border:0;padding:6px 0;gap:2px;overflow:visible;max-width:none;box-shadow:none}
   header nav.views button{justify-content:flex-start;gap:11px;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:500;color:rgba(235,235,245,.86)}
   header nav.views button svg{width:18px;height:18px;color:var(--accent);transition:color .2s}
@@ -3032,7 +3034,9 @@ function placeNavInd(){
   let ind = nav.querySelector('.nav-ind');
   if (!ind){ ind = document.createElement('span'); ind.className = 'nav-ind'; ind.setAttribute('aria-hidden','true'); nav.prepend(ind); }
   const b = nav.querySelector('button.active'); if (!b || !b.offsetWidth) return;
-  if (isPhone()){ ind.style.width = '26px'; ind.style.transform = `translateX(${b.offsetLeft + b.offsetWidth/2 - 13}px)`; }
+  if (matchMedia('(min-width:980px)').matches){ ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px'; ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`; return; }
+  ind.style.height = '';
+  if (isPhone()){ ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px'; ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`; return; }
   else { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
 }
 addEventListener('resize', placeNavInd);
