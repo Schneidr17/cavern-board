@@ -498,6 +498,14 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .wr-tag .bar i{background:var(--grad)}
 .wr-chips{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:760px){ .focus-nums,.wr-grid{grid-template-columns:1fr 1fr} .quick .btn{display:none} .hello .btn{padding:6px 10px} }
+.link-btn{border:0;background:transparent;color:var(--accent2);padding:8px 0 0;font-size:13px}
+.fgoal{margin-top:12px;cursor:pointer}
+.fgoal .bar.big{height:8px;margin-bottom:6px}
+.fgoal .bar.big i{background:var(--grad)}
+.fgoal .meta{justify-content:space-between}
+.fgoal .ok{color:var(--green)}
+.rate-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.card .rate{color:var(--green)}
 </style>
 </head>
 <body>
@@ -774,7 +782,7 @@ function cardHTML(c){
     <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}</div>
     <h4>${esc(c.title)}</h4>
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
-    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${state.timer&&state.timer.cardId===c.id?'<span class="live">&#9679; live</span>':''}</div>
+    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${cardRate(c)?`<span class="rate">${money(cardRate(c))}/h</span>`:''}${state.timer&&state.timer.cardId===c.id?'<span class="live">&#9679; live</span>':''}</div>
     ${checklistHTML(c)}
   </div>`;
 }
@@ -957,6 +965,7 @@ function renderFinance(){
       <div class="stat red"><b>${money(outM)}</b><span>Expenses this month</span></div>
     </div>
     ${billsHTML()}
+    ${rateHTML()}
     <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
     <p class="fin-help">Things you earn when your balance reaches a level. An unlock can also require buying another unlock or finishing a goal first.</p>
     <div class="ladder">${rewards.map(r => {
@@ -1533,6 +1542,7 @@ function focusHTML(){
     ${c ? `<div class="focus-live"><span class="pulse"></span><div><small>Focusing on</small><b>${esc(c.title)}</b></div><em id="focusClock">${fmtDur(elapsed())}</em><button class="btn primary sm" data-stop>Stop</button></div>` : ''}
     <div class="focus-nums"><div><span>Focus today</span><b>${fmtDur(today.total)}</b></div><div><span>This week</span><b>${fmtDur(week.total)}</b></div>
       <div><span>Daily average</span><b>${fmtDur(avg)}</b></div><div><span>Best hour</span><b>${week.best<0?'—':String(week.best).padStart(2,'0')+':00'}</b></div></div>
+    ${goalBarHTML(today.total)}
     ${!c && !sessions().length ? '<div class="quick-hint">Press ▶ on a task when you start working on it. Average counts only days you tracked.</div>' : ''}
   </div>`;
 }
@@ -1564,6 +1574,8 @@ function weekReview(){
     ${tagRows ? `<h3 class="wr-h">Where your time went</h3>${tagRows}` : ''}
     ${done.length ? `<h3 class="wr-h">Done by tag</h3><div class="wr-chips">${Object.entries(doneByTag).map(([id,n])=>`<span class="chip on" style="color:${tagOf(id).color}">${esc(tagOf(id).name)} · ${n}</span>`).join('')}</div>` : ''}
     ${goals.length ? `<h3 class="wr-h">Goals</h3>${goals.map(({g,p})=>`<div class="wr-tag"><span class="wr-gt">${esc(g.title)}</span><div class="bar"><i style="width:${p.pct}%"></i></div><b>${p.pct}%</b></div>`).join('')}` : ''}
+    ${(()=>{ const rs = rateSummary(rateRows(from)); return rs.n ? `<h3 class="wr-h">Earnings per hour</h3><p class="fin-help"><b style="color:var(--green)">${money(rs.rate)}/h</b> across ${rs.n} paid edit${rs.n===1?'':'s'} (${fmtDur(rs.ms)})</p>` : ''; })()}
+    ${state.focusGoal ? (()=>{ let hit=0; for (let i=0;i<7;i++){ if (focusStats(startOfDay(-i), startOfDay(-i+1)).total >= state.focusGoal*60000) hit++; } return `<h3 class="wr-h">Focus goal</h3><p class="fin-help">You reached ${fmtDur(state.focusGoal*60000)} on <b style="color:var(--text)">${hit} of 7 days</b>.</p>`; })() : ''}
     <h3 class="wr-h">Coming up</h3>
     <p class="fin-help">${overdue?`<b style="color:var(--red)">${overdue} overdue</b> · `:''}${next} due in the next 7 days${P.bills.length?` · bills: ${P.toEarn>0?money(P.toEarn)+' still to earn this month':'all covered ✓'}`:''}</p>
     <div class="actions"><button class="btn primary" id="wr-ok">Close</button></div>`, m => {
@@ -1572,6 +1584,66 @@ function weekReview(){
   });
 }
 const reviewDue = () => new Date().getDay() === 0 && state.lastReview !== todayStr();
+
+
+/* ---------- daily focus goal ---------- */
+function editFocusGoal(){
+  const cur = state.focusGoal || 0;
+  openModal(`<h2>Daily focus goal</h2>
+    <p class="fin-help">How many hours of focused work do you want each day? The Today panel shows how close you are.</p>
+    <div class="field"><label>Hours per day</label><input id="fg-h" type="number" min="0" max="16" step="0.5" inputmode="decimal" value="${cur?cur/60:''}" placeholder="e.g. 4" autofocus></div>
+    <div class="actions">${cur?'<button class="btn danger left" id="fg-off">Remove goal</button>':''}<button class="btn" id="fg-cancel">Cancel</button><button class="btn primary" id="fg-save">Save</button></div>`, m => {
+    m.querySelector('#fg-cancel').onclick = closeModal;
+    const off = m.querySelector('#fg-off'); if (off) off.onclick = () => { state.focusGoal = 0; save(); closeModal(); render(); };
+    m.querySelector('#fg-save').onclick = () => {
+      const h = Number(m.querySelector('#fg-h').value);
+      if (!(h > 0)){ toast('Enter the hours, for example 4'); return; }
+      state.focusGoal = Math.round(Math.min(16,h)*60); save(); closeModal(); render(); toast('Focus goal saved');
+    };
+  });
+}
+function goalBarHTML(todayMs){
+  const g = state.focusGoal || 0;
+  if (!g) return '<button class="link-btn" id="setFocusGoal">+ Set a daily focus goal</button>';
+  const pct = Math.min(100, Math.round(todayMs/60000/g*100)), left = g*60000 - todayMs;
+  return `<div class="fgoal" id="setFocusGoal" title="Change goal">
+    <div class="bar big"><i style="width:${pct}%"></i></div>
+    <div class="meta"><span>${pct>=100?'<b class="ok">Goal reached 🎉</b>':`${fmtDur(left)} left of your ${fmtDur(g*60000)} goal`}</span><span>${pct}%</span></div></div>`;
+}
+
+/* ---------- earnings per hour ---------- */
+// income linked to a card (Client payment) divided by the time tracked on that card
+function rateRows(fromTs){
+  return state.cards.map(c => {
+    if (!c.paidTx) return null;
+    const tx = F().entries.find(e => e.id===c.paidTx); if (!tx) return null;
+    const ms = spent(c.id); if (ms < 5*60000) return null;
+    if (fromTs && (c.doneAt||0) < fromTs) return null;
+    return {c, amount:Number(tx.amount)||0, ms, rate:(Number(tx.amount)||0)/(ms/3600000)};
+  }).filter(Boolean).sort((a,b)=>(b.c.doneAt||0)-(a.c.doneAt||0));
+}
+function rateSummary(rows){
+  const amt = rows.reduce((a,r)=>a+r.amount,0), ms = rows.reduce((a,r)=>a+r.ms,0);
+  return {amt, ms, rate: ms ? amt/(ms/3600000) : 0, n: rows.length};
+}
+const cardRate = c => { const r = rateRows().find(x=>x.c.id===c.id); return r ? r.rate : 0; };
+function rateHTML(){
+  const all = rateRows(), recent = rateRows(startOfDay(-29)), S = rateSummary(recent.length?recent:all);
+  if (!all.length) return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Earnings per hour</h2></div>
+    <div class="empty">Use ▶ while you edit, then log the client payment when you finish the card. Your real hourly rate shows up here.</div>`;
+  const best = all.slice().sort((a,b)=>b.rate-a.rate)[0], worst = all.slice().sort((a,b)=>a.rate-b.rate)[0];
+  return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Earnings per hour</h2></div>
+    <div class="plan">
+      <div class="plan-nums">
+        <div><span>Your hourly rate${recent.length?' (30 days)':''}</span><b class="ok">${money(S.rate)}/h</b></div>
+        <div><span>Paid edits</span><b>${S.n}</b></div>
+        <div><span>Time on them</span><b>${fmtDur(S.ms)}</b></div>
+        <div><span>Earned from them</span><b>${money(S.amt)}</b></div>
+      </div>
+      ${all.length>1?`<div class="meta"><span>Best: ${esc(best.c.title)} · ${money(best.rate)}/h</span><span>· Lowest: ${esc(worst.c.title)} · ${money(worst.rate)}/h</span></div>`:''}
+      <div class="rate-list">${all.slice(0,6).map(r=>`<div class="tx"><span class="tx-desc">${esc(r.c.title)}</span><span class="tx-date" style="width:auto">${fmtDur(r.ms)}</span><b class="${r.rate>=S.rate?'in':''}">${money(r.rate)}/h</b></div>`).join('')}</div>
+    </div>`;
+}
 
 /* ---------- phone helpers ---------- */
 const isPhone = () => window.matchMedia ? matchMedia('(max-width:760px)').matches : innerWidth <= 760;
@@ -1907,7 +1979,9 @@ function askPayment(id){
       if (!(amt>0)){ toast('Enter an amount above zero'); return; }
       const tx = {id:uid(), type:'in', amount:amt, date:m.querySelector('#p-date').value||todayStr(), desc:'Client: '+c.title, createdAt:Date.now(), cardId:c.id};
       F().entries.push(tx); c.paidTx = tx.id;
-      save(); closeModal(); render(); toast(`+ ${money(amt)} added to Finances`);
+      save(); closeModal(); render();
+      const h = spent(c.id) >= 5*60000 ? amt/(spent(c.id)/3600000) : 0;
+      toast(`+ ${money(amt)} added to Finances${h?` · ${money(h)}/h`:''}`);
     };
     m.querySelector('#p-save').onclick = go;
     m.querySelector('#p-amt').onkeydown = e => { if (e.key==='Enter') go(); };
@@ -1941,6 +2015,7 @@ $('#filters').addEventListener('click', e => {
 $('#view-today').addEventListener('click', e => {
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
+  if (e.target.closest('#setFocusGoal')) return editFocusGoal();
   if (e.target.closest('[data-stop]')) return stopTimer();
   const pl = e.target.closest('[data-play]'); if (pl) return startTimer(pl.dataset.play);
   const pn = e.target.closest('[data-pin]'); if (pn) return togglePin(pn.dataset.pin);
