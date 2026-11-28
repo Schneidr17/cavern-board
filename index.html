@@ -1684,10 +1684,15 @@ function nextDue(due, rep){
 function setStatus(c, status){
   if (c.status === status) return null;
   const was = c.status; c.status = status;
+  if (status === 'done' && c.tagId === 't-edit' && !c.paidTx) setTimeout(() => askPayment(c.id), 350);
+  if (was === 'done' && c.paidTx){
+    F().entries = F().entries.filter(e => e.id !== c.paidTx); c.paidTx = null;
+    setTimeout(() => toast('Payment for this card removed from Finances'), 400);
+  }
   if (status === 'done'){
     c.doneAt = Date.now();
     if (c.repeat && !c.nextId){
-      const n = {...JSON.parse(JSON.stringify(c)), id:uid(), status:'todo', doneAt:null, pinned:false, nextId:null, createdAt:Date.now(),
+      const n = {...JSON.parse(JSON.stringify(c)), id:uid(), status:'todo', doneAt:null, pinned:false, nextId:null, paidTx:null, createdAt:Date.now(),
         due: nextDue(c.due, c.repeat), checklist: c.checklist.map(i=>({...i, id:uid(), done:false}))};
       c.nextId = n.id; state.cards.push(n);
       return n;
@@ -1699,6 +1704,26 @@ function setStatus(c, status){
     c.nextId = null;
   }
   return null;
+}
+// finishing a client edit asks what you received and logs it as income
+function askPayment(id){
+  const c = cardOf(id); if (!c || c.status!=='done' || c.paidTx) return;
+  openModal(`<h2>Client payment</h2>
+    <p class="fin-help">You finished <b style="color:var(--text)">${esc(c.title)}</b>. How much did you receive? It goes to Finances as income.</p>
+    <div class="row"><div class="field"><label>Amount (${esc(F().currency)})</label><input id="p-amt" type="number" min="0" step="0.01" inputmode="decimal" autofocus placeholder="0.00"></div>
+    <div class="field"><label>Date</label><input id="p-date" type="date" value="${todayStr()}"></div></div>
+    <div class="actions"><button class="btn" id="p-skip">Not paid yet</button><button class="btn primary" id="p-save">Add income</button></div>`, m => {
+    m.querySelector('#p-skip').onclick = () => { closeModal(); toast('You can log it later in Finances'); };
+    const go = () => {
+      const amt = Number(m.querySelector('#p-amt').value);
+      if (!(amt>0)){ toast('Enter an amount above zero'); return; }
+      const tx = {id:uid(), type:'in', amount:amt, date:m.querySelector('#p-date').value||todayStr(), desc:'Client: '+c.title, createdAt:Date.now(), cardId:c.id};
+      F().entries.push(tx); c.paidTx = tx.id;
+      save(); closeModal(); render(); toast(`+ ${money(amt)} added to Finances`);
+    };
+    m.querySelector('#p-save').onclick = go;
+    m.querySelector('#p-amt').onkeydown = e => { if (e.key==='Enter') go(); };
+  });
 }
 function toggleDone(id){
   const c = cardOf(id); if (!c) return;
