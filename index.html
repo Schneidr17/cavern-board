@@ -464,6 +464,40 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 }
 @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.modal,.fab,nav.views button svg{transition:none!important}}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.quick input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.quick input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,46,77,.15)}
+.quick-hint{width:100%;font-size:12px;color:var(--muted);padding:0 4px}
+.quick-hint b{color:var(--text)}
+.focus{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:18px}
+.focus-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.focus-nums span{display:block;font-size:11px;color:var(--muted)}
+.focus-nums b{font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums}
+.focus-live{display:flex;align-items:center;gap:12px;padding:4px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.focus-live div{flex:1;min-width:0}
+.focus-live small{display:block;font-size:11px;color:var(--muted)}
+.focus-live b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus-live em{font-style:normal;font-family:var(--display);font-size:20px;color:#ff8a98;font-variant-numeric:tabular-nums}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(255,46,77,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,46,77,0)}100%{box-shadow:0 0 0 0 rgba(255,46,77,0)}}
+.play{flex:none;border:0;background:transparent;color:var(--muted);font-size:13px;width:30px;height:30px;border-radius:9px;transition:.15s}
+.play:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.play.on{color:#fff;background:var(--grad)}
+.spent{align-self:center;color:var(--muted);font-size:13px}
+.card .live{color:#ff8a98}
+.review-banner{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,46,77,.4);background:linear-gradient(135deg,rgba(255,46,77,.18),rgba(255,122,69,.06));color:inherit}
+.review-banner b{font-family:var(--display)} .review-banner span{font-size:12.5px;color:var(--muted)}
+.wr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:6px}
+.wr-grid span{display:block;font-size:11px;color:var(--muted)}
+.wr-grid b{font-family:var(--display);font-size:19px;font-variant-numeric:tabular-nums}
+.wr-grid .ok{color:var(--green)}
+.wr-h{font-family:var(--display);font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.wr-tag{display:grid;grid-template-columns:minmax(0,9rem) 1fr auto;gap:10px;align-items:center;margin-bottom:7px;font-size:13px}
+.wr-gt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-tag .bar i{background:var(--grad)}
+.wr-chips{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:760px){ .focus-nums,.wr-grid{grid-template-columns:1fr 1fr} .quick .btn{display:none} .hello .btn{padding:6px 10px} }
 </style>
 </head>
 <body>
@@ -674,6 +708,7 @@ function renderFilters(){
 /* ---------- Today view ---------- */
 function greeting(){ const h = new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 function renderToday(){
+  const qv = $('#quickIn') ? $('#quickIn').value : '', qf = document.activeElement && document.activeElement.id==='quickIn';
   const t = todayStr();
   const pinned = state.cards.filter(c => c.pinned && matches(c) && (c.status!=='done' || (c.doneAt && ymd(new Date(c.doneAt))===t)));
   const open = state.cards.filter(c => c.due && !c.pinned && matches(c));
@@ -691,13 +726,17 @@ function renderToday(){
         <div class="meta">${tagHTML(tagOf(c.tagId))}${prioHTML(c.priority)}${isOver?dueHTML(c):''}
         ${c.checklist.length?`<span>☑ ${c.checklist.filter(i=>i.done).length}/${c.checklist.length}</span>`:''}
         ${c.repeat?`<span title="Repeats ${c.repeat}">&#8635; ${c.repeat}</span>`:''}${c.pinned&&c.due?dueHTML(c):''}</div></div>
+      ${c.status!=='done'?`<button class="play ${state.timer&&state.timer.cardId===c.id?'on':''}" data-play="${c.id}" title="${state.timer&&state.timer.cardId===c.id?'Stop timer':'Start focus timer'}">${state.timer&&state.timer.cardId===c.id?'&#9632;':'&#9654;'}</button>`:''}
       <button class="pin ${c.pinned?'on':''}" data-pin="${c.id}" title="${c.pinned?'Remove from Top 3':'Add to Top 3'}">&#9733;</button>
     </div>`;
   const groupHTML = (title, list, cls, isOver) => `<div class="group ${cls||''}"><h3>${title} <span class="count">${list.length}</span></h3>
       ${list.length ? sort(list).map(c=>item(c,isOver)).join('') : `<div class="empty">Nothing here 🎉</div>`}</div>`;
 
   $('#view-today').innerHTML = `
-    <div class="hello"><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
+    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div><button class="btn sm" id="openReview">Week review</button></div>
+    ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
+    ${quickHTML()}
+    ${focusHTML()}
     <div class="stats">
       <div class="stat red"><i>!</i><b>${overdue.length}</b><span>Overdue</span></div>
       <div class="stat amber"><i>&#9719;</i><b>${cntToday}</b><span>Due today</span></div>
@@ -709,6 +748,7 @@ function renderToday(){
     ${overdue.length ? groupHTML('⚠ Overdue', overdue, 'overdue', true) : ''}
     ${groups.map(([n,label]) => { const l = day(n); return (n<2 || l.length) ? groupHTML(label, l) : ''; }).join('')}
     <div class="week-note">Days with nothing due are hidden.</div>`;
+  if (qv){ $('#quickIn').value = qv; quickPreview(); } if (qf) $('#quickIn').focus();
 }
 
 /* ---------- Board view ---------- */
@@ -734,7 +774,7 @@ function cardHTML(c){
     <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}</div>
     <h4>${esc(c.title)}</h4>
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
-    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}</div>
+    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${state.timer&&state.timer.cardId===c.id?'<span class="live">&#9679; live</span>':''}</div>
     ${checklistHTML(c)}
   </div>`;
 }
@@ -1389,6 +1429,150 @@ function openSync(){
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPull(true); else if (syncOn() && SY.timer){ clearTimeout(SY.timer); syncPush(); } });
 
+/* ---------- Quick capture ---------- */
+// "Edit Lucas reel tomorrow urgent #edit" -> card with date, priority and tag. English and Portuguese words.
+const QC_DAYS = {sunday:0,sun:0,domingo:0,monday:1,mon:1,segunda:1,tuesday:2,tue:2,terca:2,'terça':2,wednesday:3,wed:3,quarta:3,thursday:4,thu:4,quinta:4,friday:5,fri:5,sexta:5,saturday:6,sat:6,sabado:6,'sábado':6};
+const QC_TAGS = [['t-edit',['edit','editar','edite','editing','edição','edicao','video','vídeo','client','cliente','freelance']],['t-pros',['prospect','prospecting','prospecção','prospeccao','dm','outreach','discord']],
+  ['t-clip',['clip','clipping','corte','cortes']],['t-study',['study','watch','estudo','estudar','assistir']],['t-altar',['coroinha','coroinhas','missa','mass','igreja']],
+  ['t-eng','english inglês ingles'.split(' ')],['t-own',['content','conteúdo','conteudo','reels','post','marca']],['t-pers',['personal','pessoal']]];
+function parseQuick(text){
+  let t = ' '+text.trim()+' ', due = '', priority = 'medium', tagId = '';
+  const take = re => { const m = t.match(re); if (m){ t = t.replace(m[0],' '); } return m; };
+  if (take(/\s(today|hoje)(?=\s)/i)) due = todayStr();
+  else if (take(/\s(tomorrow|amanh[ãa])(?=\s)/i)) due = addDays(1);
+  else {
+    const dm = take(/\s(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s)/);
+    if (dm){
+      const now = new Date(); let y = dm[3] ? Number(dm[3].length===2 ? '20'+dm[3] : dm[3]) : now.getFullYear();
+      let d = new Date(y, Number(dm[2])-1, Number(dm[1]));
+      if (!dm[3] && ymd(d) < todayStr()) d = new Date(y+1, Number(dm[2])-1, Number(dm[1]));
+      if (!isNaN(d)) due = ymd(d);
+    } else {
+      const wd = take(new RegExp('\\s(?:next\\s|on\\s|na\\s|no\\s|próxima\\s|proxima\\s)?('+Object.keys(QC_DAYS).join('|')+')(?:-feira)?(?=\\s)','i'));
+      if (wd){ const target = QC_DAYS[wd[1].toLowerCase()]; let n = (target - new Date().getDay() + 7) % 7; if (n===0) n = 7; due = addDays(n); }
+    }
+  }
+  if (take(/\s(urgent|urgente|!!)(?=\s)/i)) priority = 'urgent';
+  else if (take(/\s(low|baixa)(?=\s)/i)) priority = 'low';
+  const hash = take(/\s#([\p{L}\w-]+)(?=\s)/u);
+  const word = (hash ? hash[1] : '').toLowerCase();
+  const byName = state.tags.find(x => word && x.name.toLowerCase().replace(/[^\p{L}]/gu,'').startsWith(word.replace(/[^\p{L}]/gu,'')));
+  if (byName) tagId = byName.id;
+  if (!tagId){
+    const lower = (word+' '+t).toLowerCase();
+    const hit = QC_TAGS.find(([id,words]) => state.tags.some(x=>x.id===id) && words.some(w => new RegExp('(^|[^\\p{L}])'+w+'([^\\p{L}]|$)','u').test(lower)));
+    if (hit) tagId = hit[0];
+  }
+  if (!tagId) tagId = [...ui.tagFilter][0] || (state.tags.find(x=>x.id==='t-pers')||state.tags[0]).id;
+  const title = t.replace(/\s+/g,' ').trim();
+  return {title, due, priority, tagId};
+}
+function quickHTML(){
+  return `<form class="quick" id="quickForm" autocomplete="off">
+    <input id="quickIn" placeholder="Quick add: “Edit Lucas reel tomorrow urgent”" enterkeyhint="done">
+    <button class="btn primary" type="submit">Add</button>
+    <div class="quick-hint" id="quickHint">Understands today, tomorrow, weekdays, 12/05, urgent, low and #tag (English or Portuguese).</div>
+  </form>`;
+}
+function quickPreview(){
+  const v = $('#quickIn').value.trim(), h = $('#quickHint'); if (!h) return;
+  if (!v){ h.textContent = 'Understands today, tomorrow, weekdays, 12/05, urgent, low and #tag (English or Portuguese).'; return; }
+  const q = parseQuick(v);
+  h.innerHTML = `<b>${esc(q.title||'…')}</b> · ${esc(tagOf(q.tagId).name)} · ${esc(PRIOS.find(p=>p.id===q.priority).name)}${q.due?' · '+esc(fmtDate(q.due)):''}`;
+}
+function quickAdd(e){
+  e.preventDefault();
+  const v = $('#quickIn').value.trim(); if (!v) return;
+  const q = parseQuick(v); if (!q.title){ toast('Type what needs to happen'); return; }
+  state.cards.push({id:uid(), title:q.title, desc:'', tagId:q.tagId, priority:q.priority, due:q.due, status:'todo', checklist:[], createdAt:Date.now(), doneAt:null});
+  save(); render(); toast(`Added${q.due?' for '+fmtDate(q.due):''}`);
+  setTimeout(()=>{ const i=$('#quickIn'); if (i && !isPhone()) i.focus(); }, 50);
+}
+
+/* ---------- Time tracking ---------- */
+// state.sessions: [{id, cardId, tagId, title, start, end}]; state.timer: {cardId, start} while running
+const sessions = () => Array.isArray(state.sessions) ? state.sessions : (state.sessions = []);
+const fmtDur = ms => { const m = Math.round(ms/60000); return m < 60 ? `${m}m` : `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`; };
+const elapsed = () => state.timer ? Date.now() - state.timer.start : 0;
+function startTimer(cardId){
+  const c = cardOf(cardId); if (!c) return;
+  if (state.timer && state.timer.cardId === cardId) return stopTimer();
+  if (state.timer) stopTimer(true);
+  state.timer = {cardId, start:Date.now()};
+  if (c.status === 'todo') c.status = 'doing';
+  save(); render(); toast('Focus timer started');
+}
+function stopTimer(quiet){
+  const tm = state.timer; if (!tm) return;
+  const dur = Date.now() - tm.start; state.timer = null;
+  if (dur >= 60000){
+    const c = cardOf(tm.cardId);
+    sessions().push({id:uid(), cardId:tm.cardId, tagId:c?c.tagId:'', title:c?c.title:'', start:tm.start, end:Date.now()});
+    if (!quiet) toast(`Logged ${fmtDur(dur)}`);
+  } else if (!quiet) toast('Under 1 minute, not logged');
+  save(); render();
+}
+const spent = cardId => sessions().filter(x=>x.cardId===cardId).reduce((a,x)=>a+x.end-x.start,0) + (state.timer && state.timer.cardId===cardId ? elapsed() : 0);
+function focusStats(fromTs, toTs){
+  const list = sessions().filter(x => x.end > fromTs && x.start < toTs);
+  const total = list.reduce((a,x)=>a + Math.min(x.end,toTs) - Math.max(x.start,fromTs), 0) + (state.timer && state.timer.start < toTs ? Math.min(Date.now(),toTs) - Math.max(state.timer.start,fromTs) : 0);
+  const byTag = {}; list.forEach(x => byTag[x.tagId] = (byTag[x.tagId]||0) + Math.min(x.end,toTs) - Math.max(x.start,fromTs));
+  const days = new Set(list.map(x => ymd(new Date(x.start)))).size;
+  // best hour of the day across these sessions
+  const hours = Array(24).fill(0); list.forEach(x => { for (let t = x.start; t < x.end; t += 600000) hours[new Date(t).getHours()] += Math.min(600000, x.end - t); });
+  const best = hours.some(Boolean) ? hours.indexOf(Math.max(...hours)) : -1;
+  return {total, byTag, days, sessions:list.length, best};
+}
+const startOfDay = (n=0) => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d.getTime(); };
+function focusHTML(){
+  const today = focusStats(startOfDay(0), Date.now());
+  const week = focusStats(startOfDay(-6), Date.now());
+  const avg = week.days ? week.total / week.days : 0;
+  const c = state.timer && cardOf(state.timer.cardId);
+  return `<div class="focus">
+    ${c ? `<div class="focus-live"><span class="pulse"></span><div><small>Focusing on</small><b>${esc(c.title)}</b></div><em id="focusClock">${fmtDur(elapsed())}</em><button class="btn primary sm" data-stop>Stop</button></div>` : ''}
+    <div class="focus-nums"><div><span>Focus today</span><b>${fmtDur(today.total)}</b></div><div><span>This week</span><b>${fmtDur(week.total)}</b></div>
+      <div><span>Daily average</span><b>${fmtDur(avg)}</b></div><div><span>Best hour</span><b>${week.best<0?'—':String(week.best).padStart(2,'0')+':00'}</b></div></div>
+    ${!c && !sessions().length ? '<div class="quick-hint">Press ▶ on a task when you start working on it. Average counts only days you tracked.</div>' : ''}
+  </div>`;
+}
+setInterval(() => { const el = document.getElementById('focusClock'); if (el && state.timer) el.textContent = fmtDur(elapsed()); }, 15000);
+
+/* ---------- Weekly review ---------- */
+function weekReview(){
+  const from = startOfDay(-6), to = Date.now(), fromD = ymd(new Date(from));
+  const done = state.cards.filter(c => c.doneAt && c.doneAt >= from);
+  const ent = F().entries.filter(e => (e.date||'') >= fromD);
+  const inc = ent.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0);
+  const out = ent.filter(e=>e.type==='out').reduce((a,e)=>a+Number(e.amount||0),0);
+  const fs = focusStats(from, to), P = billPlan();
+  const open = state.cards.filter(c => c.status!=='done');
+  const overdue = open.filter(c => c.due && c.due < todayStr()).length;
+  const next = open.filter(c => c.due && c.due >= todayStr() && c.due <= addDays(7)).length;
+  const tagRows = Object.entries(fs.byTag).sort((a,b)=>b[1]-a[1]).map(([id,ms]) => {
+    const pct = fs.total ? Math.round(ms/fs.total*100) : 0, t = tagOf(id);
+    return `<div class="wr-tag"><span>${tagHTML(t)}</span><div class="bar"><i style="width:${pct}%;background:${t.color}"></i></div><b>${fmtDur(ms)}</b></div>`; }).join('');
+  const doneByTag = {}; done.forEach(c => doneByTag[c.tagId] = (doneByTag[c.tagId]||0)+1);
+  const goals = state.goals.map(g => ({g, p:goalProgress(g)}));
+  openModal(`<h2>Your week</h2><p class="fin-help">${new Date(from).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p>
+    <div class="wr-grid">
+      <div><span>Tasks done</span><b>${done.length}</b></div>
+      <div><span>Focus time</span><b>${fmtDur(fs.total)}</b></div>
+      <div><span>Earned</span><b class="ok">${money(inc)}</b></div>
+      <div><span>Spent</span><b>${money(out)}</b></div>
+    </div>
+    ${tagRows ? `<h3 class="wr-h">Where your time went</h3>${tagRows}` : ''}
+    ${done.length ? `<h3 class="wr-h">Done by tag</h3><div class="wr-chips">${Object.entries(doneByTag).map(([id,n])=>`<span class="chip on" style="color:${tagOf(id).color}">${esc(tagOf(id).name)} · ${n}</span>`).join('')}</div>` : ''}
+    ${goals.length ? `<h3 class="wr-h">Goals</h3>${goals.map(({g,p})=>`<div class="wr-tag"><span class="wr-gt">${esc(g.title)}</span><div class="bar"><i style="width:${p.pct}%"></i></div><b>${p.pct}%</b></div>`).join('')}` : ''}
+    <h3 class="wr-h">Coming up</h3>
+    <p class="fin-help">${overdue?`<b style="color:var(--red)">${overdue} overdue</b> · `:''}${next} due in the next 7 days${P.bills.length?` · bills: ${P.toEarn>0?money(P.toEarn)+' still to earn this month':'all covered ✓'}`:''}</p>
+    <div class="actions"><button class="btn primary" id="wr-ok">Close</button></div>`, m => {
+    m.querySelector('#wr-ok').onclick = closeModal;
+    state.lastReview = todayStr(); SY.applying = true; save(); SY.applying = false;
+  });
+}
+const reviewDue = () => new Date().getDay() === 0 && state.lastReview !== todayStr();
+
 /* ---------- phone helpers ---------- */
 const isPhone = () => window.matchMedia ? matchMedia('(max-width:760px)').matches : innerWidth <= 760;
 function fabAction(){
@@ -1520,6 +1704,8 @@ function editCard(id, presetStatus){
     </div>
     <div class="actions">
       ${existing?'<button class="btn danger left" id="f-del">Delete</button>':''}
+      ${existing && c.status!=='done' ? `<button class="btn" id="f-timer">${state.timer&&state.timer.cardId===c.id?'&#9632; Stop timer':'&#9654; Start timer'}</button>`:''}
+      ${existing && spent(c.id) ? `<span class="spent">&#9201; ${fmtDur(spent(c.id))}</span>`:''}
       <button class="btn" id="f-cancel">Cancel</button>
       <button class="btn primary" id="f-save">Save</button>
     </div>`, m => {
@@ -1542,6 +1728,7 @@ function editCard(id, presetStatus){
       const row = e.target.closest('.cl-item'); c.checklist = c.checklist.filter(i=>i.id!==row.dataset.i); drawCL();
     });
     m.querySelector('#f-cancel').onclick = closeModal;
+    const tb = m.querySelector('#f-timer'); if (tb) tb.onclick = () => { closeModal(); startTimer(c.id); };
     if (existing) m.querySelector('#f-del').onclick = () => {
       askConfirm('Delete this card? This cannot be undone.', () => {
         state.cards = state.cards.filter(x=>x.id!==c.id);
@@ -1689,6 +1876,7 @@ function setStatus(c, status){
     F().entries = F().entries.filter(e => e.id !== c.paidTx); c.paidTx = null;
     setTimeout(() => toast('Payment for this card removed from Finances'), 400);
   }
+  if (status === 'done' && state.timer && state.timer.cardId === c.id) setTimeout(() => stopTimer(), 0);
   if (status === 'done'){
     c.doneAt = Date.now();
     if (c.repeat && !c.nextId){
@@ -1737,6 +1925,8 @@ document.querySelector('nav.views').addEventListener('click', e => { const b=e.t
 $('#search').addEventListener('input', e => { ui.search = e.target.value; render(); });
 $('#newCard').onclick = () => editCard(null);
 $('#fab').onclick = fabAction;
+document.addEventListener('submit', e => { if (e.target.id==='quickForm') quickAdd(e); });
+document.addEventListener('input', e => { if (e.target.id==='quickIn') quickPreview(); });
 $('#syncBtn').onclick = openSync;
 if (window.claude) $('#syncBtn').hidden = true;
 $('#menuBtn').onclick = openMenu;
@@ -1750,6 +1940,9 @@ $('#filters').addEventListener('click', e => {
 });
 $('#view-today').addEventListener('click', e => {
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
+  if (e.target.closest('#openReview,#openReview2')) return weekReview();
+  if (e.target.closest('[data-stop]')) return stopTimer();
+  const pl = e.target.closest('[data-play]'); if (pl) return startTimer(pl.dataset.play);
   const pn = e.target.closest('[data-pin]'); if (pn) return togglePin(pn.dataset.pin);
   const t = e.target.closest('[data-toggle]'); if (t) return toggleDone(t.dataset.toggle);
   const o = e.target.closest('[data-open]'); if (o) editCard(o.dataset.open);
