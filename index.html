@@ -1074,7 +1074,8 @@ function dueHTML(c){
   if (!c.due) return '';
   const n = diffDays(c.due);
   const cls = c.status!=='done' && n<0 ? 'over' : (n===0 && c.status!=='done' ? 'today' : '');
-  return `<span class="due ${cls}">📅 ${esc(fmtDate(c.due))}</span>`;
+  const sd = c.start && c.start < c.due ? parseDate(c.start).toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' → ' : '';
+  return `<span class="due ${cls}">📅 ${esc(sd)}${esc(fmtDate(c.due))}</span>`;
 }
 function checklistHTML(c){
   if (!c.checklist.length) return '';
@@ -1627,7 +1628,7 @@ function monthHTML(){
   else if (!M || (!M.loading && Date.now() - M.at > 120000)) setTimeout(() => ensureMonth(), 0);
   const evs = ((M && M.events) || []).filter(e => e.status !== 'cancelled' && !agHidden().includes(e._calId));
   const sel = ui.agDay && g.days.includes(ui.agDay) ? ui.agDay : (ym === todayStr().slice(0,7) ? todayStr() : ym + '-01');
-  const cardsOn = d => state.cards.filter(c => c.due === d && matches(c));
+  const cardsOn = d => state.cards.filter(c => c.due && (c.start && c.start < c.due ? c.start <= d && d <= c.due : c.due === d) && matches(c));
   const evOn = d => evs.filter(e => overlaps(e, d, addDays(1, d)));
   const title = new Date(g.y, g.m-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'});
   const cells = g.days.map(d => {
@@ -3356,7 +3357,10 @@ function editCard(id, presetStatus, preset){
       <div class="field"><label>Column</label><select id="f-status">${opts(COLUMNS,c.status)}</select></div>
     </div>
     <div class="row">
-      <div class="field"><label>Due date (optional)</label><input type="date" id="f-due" value="${esc(c.due)}"></div>
+      <div class="field"><label>Start date (optional)</label><input type="date" id="f-start" value="${esc(c.start||'')}"></div>
+      <div class="field"><label>End / due date (optional)</label><input type="date" id="f-due" value="${esc(c.due)}"></div>
+    </div>
+    <div class="row">
       <div class="field"><label>Repeat</label><select id="f-rep">${opts(REPEATS,c.repeat||'')}</select></div>
     </div>
     <div class="row">
@@ -3441,6 +3445,10 @@ function editCard(id, presetStatus, preset){
       c.priority = m.querySelector('#f-prio').value;
       const st = m.querySelector('#f-status').value;
       c.due = m.querySelector('#f-due').value;
+      c.start = m.querySelector('#f-start').value;
+      if (c.start && !c.due) c.due = c.start;
+      if (c.start && c.due && c.start > c.due){ toast('The start date must be before the end date'); return; }
+      if (c.start === c.due) c.start = '';
       c.repeat = m.querySelector('#f-rep').value;
       if (c.repeat && !c.due) c.due = todayStr();
       const wantPin = m.querySelector('#f-pin').checked;
@@ -3584,7 +3592,7 @@ function setStatus(c, status){
     c.doneAt = Date.now();
     if (c.repeat && !c.nextId){
       const n = {...JSON.parse(JSON.stringify(c)), id:uid(), status:'todo', doneAt:null, pinned:false, nextId:null, paidTx:null, createdAt:Date.now(),
-        due: nextDue(c.due, c.repeat), checklist: c.checklist.map(i=>({...i, id:uid(), done:false}))};
+        due: nextDue(c.due, c.repeat), start: c.start && c.due ? addDays(Math.round((parseDate(nextDue(c.due, c.repeat)) - parseDate(c.due))/86400000), c.start) : '', checklist: c.checklist.map(i=>({...i, id:uid(), done:false}))};
       c.nextId = n.id; state.cards.push(n);
       return n;
     }
