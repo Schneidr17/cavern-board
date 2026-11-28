@@ -1575,7 +1575,7 @@ function weekReview(){
     ${done.length ? `<h3 class="wr-h">Done by tag</h3><div class="wr-chips">${Object.entries(doneByTag).map(([id,n])=>`<span class="chip on" style="color:${tagOf(id).color}">${esc(tagOf(id).name)} · ${n}</span>`).join('')}</div>` : ''}
     ${goals.length ? `<h3 class="wr-h">Goals</h3>${goals.map(({g,p})=>`<div class="wr-tag"><span class="wr-gt">${esc(g.title)}</span><div class="bar"><i style="width:${p.pct}%"></i></div><b>${p.pct}%</b></div>`).join('')}` : ''}
     ${(()=>{ const rs = rateSummary(rateRows(from)); return rs.n ? `<h3 class="wr-h">Earnings per hour</h3><p class="fin-help"><b style="color:var(--green)">${money(rs.rate)}/h</b> across ${rs.n} paid edit${rs.n===1?'':'s'} (${fmtDur(rs.ms)})</p>` : ''; })()}
-    ${state.focusGoal ? (()=>{ let hit=0; for (let i=0;i<7;i++){ if (focusStats(startOfDay(-i), startOfDay(-i+1)).total >= state.focusGoal*60000) hit++; } return `<h3 class="wr-h">Focus goal</h3><p class="fin-help">You reached ${fmtDur(state.focusGoal*60000)} on <b style="color:var(--text)">${hit} of 7 days</b>.</p>`; })() : ''}
+    ${(()=>{ let hit=0, set=0; for (let i=0;i<7;i++){ const g = goalFor(addDays(-i)); if (!g) continue; set++; if (focusStats(startOfDay(-i), startOfDay(-i+1)).total >= g*60000) hit++; } return set ? `<h3 class="wr-h">Focus goal</h3><p class="fin-help">You reached your goal on <b style="color:var(--text)">${hit} of ${set} day${set===1?'':'s'}</b> with a goal.</p>` : ''; })()}
     <h3 class="wr-h">Coming up</h3>
     <p class="fin-help">${overdue?`<b style="color:var(--red)">${overdue} overdue</b> · `:''}${next} due in the next 7 days${P.bills.length?` · bills: ${P.toEarn>0?money(P.toEarn)+' still to earn this month':'all covered ✓'}`:''}</p>
     <div class="actions"><button class="btn primary" id="wr-ok">Close</button></div>`, m => {
@@ -1587,28 +1587,43 @@ const reviewDue = () => new Date().getDay() === 0 && state.lastReview !== todayS
 
 
 /* ---------- daily focus goal ---------- */
-function editFocusGoal(){
-  const cur = state.focusGoal || 0;
-  openModal(`<h2>Daily focus goal</h2>
-    <p class="fin-help">How many hours of focused work do you want each day? The Today panel shows how close you are.</p>
-    <div class="field"><label>Hours per day</label><input id="fg-h" type="number" min="0" max="16" step="0.5" inputmode="decimal" value="${cur?cur/60:''}" placeholder="e.g. 4" autofocus></div>
-    <div class="actions">${cur?'<button class="btn danger left" id="fg-off">Remove goal</button>':''}<button class="btn" id="fg-cancel">Cancel</button><button class="btn primary" id="fg-save">Save</button></div>`, m => {
+const dayGoals = () => (state.focusGoals && typeof state.focusGoals==='object') ? state.focusGoals : (state.focusGoals = {});
+const goalFor = date => { const g = dayGoals()[date]; return g === undefined ? (state.focusGoal||0) : g; };
+function editFocusGoal(date){
+  date = date || todayStr();
+  const own = dayGoals()[date];
+  const upcoming = Object.entries(dayGoals()).filter(([d,m]) => d >= todayStr() && m > 0).sort();
+  openModal(`<h2>Focus goal</h2>
+    <p class="fin-help">Choose a day and how many hours of focused work you want on it.</p>
+    <div class="row">
+      <div class="field"><label>Day</label><input id="fg-d" type="date" min="${todayStr()}" value="${date}"></div>
+      <div class="field"><label>Hours</label><input id="fg-h" type="number" min="0" max="16" step="0.5" inputmode="decimal" value="${own?own/60:''}" placeholder="e.g. 4" autofocus></div>
+    </div>
+    <label class="pin-field"><input type="checkbox" id="fg-all" ${state.focusGoal?'checked':''}> Use these hours as the default for every day${state.focusGoal?` (now ${fmtDur(state.focusGoal*60000)})`:''}</label>
+    ${upcoming.length?`<h3 class="wr-h">Planned days</h3><div class="fg-list">${upcoming.map(([d,m])=>`<div class="tx"><span class="tx-desc">${esc(dayLabel(d))}</span><b>${fmtDur(m*60000)}</b><button class="btn ghost sm" data-fgdel="${d}" title="Remove">&#10005;</button></div>`).join('')}</div>`:''}
+    <div class="actions">${own!==undefined?'<button class="btn danger left" id="fg-off">Remove for this day</button>':''}<button class="btn" id="fg-cancel">Cancel</button><button class="btn primary" id="fg-save">Save</button></div>`, m => {
     m.querySelector('#fg-cancel').onclick = closeModal;
-    const off = m.querySelector('#fg-off'); if (off) off.onclick = () => { state.focusGoal = 0; save(); closeModal(); render(); };
+    m.querySelector('#fg-d').onchange = e => { closeModal(); setTimeout(()=>editFocusGoal(e.target.value || todayStr()), 200); };
+    m.querySelectorAll('[data-fgdel]').forEach(b => b.onclick = () => { delete dayGoals()[b.dataset.fgdel]; save(); closeModal(); render(); setTimeout(()=>editFocusGoal(date), 200); });
+    const off = m.querySelector('#fg-off'); if (off) off.onclick = () => { delete dayGoals()[date]; save(); closeModal(); render(); toast('Goal removed for that day'); };
     m.querySelector('#fg-save').onclick = () => {
-      const h = Number(m.querySelector('#fg-h').value);
+      const h = Number(m.querySelector('#fg-h').value), d = m.querySelector('#fg-d').value || todayStr();
       if (!(h > 0)){ toast('Enter the hours, for example 4'); return; }
-      state.focusGoal = Math.round(Math.min(16,h)*60); save(); closeModal(); render(); toast('Focus goal saved');
+      const mins = Math.round(Math.min(16,h)*60);
+      if (m.querySelector('#fg-all').checked){ state.focusGoal = mins; delete dayGoals()[d]; }
+      else { dayGoals()[d] = mins; if (state.focusGoal && !m.querySelector('#fg-all').checked) state.focusGoal = 0; }
+      Object.keys(dayGoals()).forEach(k => { if (k < addDays(-30)) delete dayGoals()[k]; });
+      save(); closeModal(); render(); toast(`Goal saved for ${m.querySelector('#fg-all').checked ? 'every day' : fmtDate(d)}`);
     };
   });
 }
 function goalBarHTML(todayMs){
-  const g = state.focusGoal || 0;
-  if (!g) return '<button class="link-btn" id="setFocusGoal">+ Set a daily focus goal</button>';
+  const g = goalFor(todayStr());
+  if (!g) return '<button class="link-btn" id="setFocusGoal">+ Set a focus goal for today</button>';
   const pct = Math.min(100, Math.round(todayMs/60000/g*100)), left = g*60000 - todayMs;
   return `<div class="fgoal" id="setFocusGoal" title="Change goal">
     <div class="bar big"><i style="width:${pct}%"></i></div>
-    <div class="meta"><span>${pct>=100?'<b class="ok">Goal reached 🎉</b>':`${fmtDur(left)} left of your ${fmtDur(g*60000)} goal`}</span><span>${pct}%</span></div></div>`;
+    <div class="meta"><span>${pct>=100?'<b class="ok">Goal reached 🎉</b>':`${fmtDur(left)} left of today's ${fmtDur(g*60000)} goal`}</span><span>${pct}%</span></div></div>`;
 }
 
 /* ---------- earnings per hour ---------- */
@@ -2172,18 +2187,6 @@ $('#importFile').onchange = e => {
       g.addColorStop(0,'rgba(255,70,90,0.13)'); g.addColorStop(1,'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
     }
-    // embers
-    ctx.globalCompositeOperation = 'lighter';
-    for (const p of parts){
-      const dx = p.x-mouse.x, dy = p.y-mouse.y, d2 = dx*dx+dy*dy;
-      if (d2 < 18000){ const f = (18000-d2)/18000*0.9; p.x += dx/Math.sqrt(d2+1)*f; p.y += dy/Math.sqrt(d2+1)*f; }
-      p.ph += 0.02; p.x += p.vx + Math.sin(p.ph)*0.18; p.y += p.vy;
-      if (p.y < -10 || p.x < -20 || p.x > W+20) Object.assign(p, spawn(false));
-      const a = 0.35 + 0.35*Math.sin(p.ph*1.7);
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r*3,0,6.28); ctx.fillStyle = `hsla(${p.hue},100%,60%,${a*0.12})`; ctx.fill();
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.28); ctx.fillStyle = `hsla(${p.hue},100%,68%,${a})`; ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
     raf = requestAnimationFrame(frame);
   }
   addEventListener('resize', size);
