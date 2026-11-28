@@ -855,7 +855,7 @@ button.ag-row:hover,a.ag-row:hover{background:rgba(255,255,255,.05);transform:no
 /* iPhone: floating glass tab bar */
 @media (max-width:760px){
   body{font-size:15px}
-  header{border-radius:22px}
+  header{border-radius:22px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(24,20,26,.94)}
   nav.views{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);border-radius:30px;padding:6px;background:var(--glass-bg);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border:.5px solid rgba(255,255,255,.16);box-shadow:var(--glass-hi),0 12px 32px rgba(0,0,0,.45)}
   nav.views button{border-radius:24px;padding:7px 0 5px}
   nav.views button.active{color:var(--accent)}
