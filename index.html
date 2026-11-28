@@ -534,6 +534,79 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .fm-list label.done{color:var(--muted);text-decoration:line-through}
 .fm-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @media (max-width:760px){ .board.five{display:flex} .clients{grid-template-columns:1fr} }
+/* ===== interactive layer ===== */
+.hello p .link-btn{padding:0;font-size:inherit;color:#ff8a98}
+.rings-btn{flex:none;border:0;background:transparent;padding:4px;border-radius:50%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.rings-btn:hover{transform:scale(1.07)}
+.rings-btn:active{transform:scale(.93)}
+.rings{display:block;overflow:visible}
+.ring-arc{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.9,.25,1)}
+.ring-arc.zero{opacity:0}
+.rings-big{display:flex;justify-content:center;margin:2px 0 16px}
+.ring-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:8px}
+.ring-row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.ring-row div{flex:1;min-width:0}
+.ring-row b{display:block;font-family:var(--display)}
+.ring-row span{font-size:12.5px;color:var(--muted)}
+/* swipe */
+.swipe{position:relative;margin-bottom:8px;border-radius:14px;-webkit-touch-callout:none}
+.swipe>.item{margin-bottom:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .25s,border-color .2s}
+.group.top3 .swipe>.item{background:var(--panel)}
+.swipe>.item.overdue{background:linear-gradient(90deg,rgba(255,93,108,.16),transparent 55%),var(--panel)}
+.swipe-bg{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-weight:600;font-size:13px;color:#fff;opacity:0;transition:opacity .15s}
+.swipe-bg span{opacity:0;transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.swipe.sw-right .swipe-bg{opacity:1;background:linear-gradient(90deg,#1f9d6b,rgba(31,157,107,.2))}
+.swipe.sw-right .sb-done{opacity:1}
+.swipe.sw-left .swipe-bg{opacity:1;background:linear-gradient(270deg,#d1213f,rgba(209,33,63,.2))}
+.swipe.sw-left .sb-timer{opacity:1}
+.swipe.armed .swipe-bg span{transform:scale(1.2)}
+.card{-webkit-touch-callout:none}
+@media (pointer:coarse){ .card,.swipe{-webkit-user-select:none;user-select:none} }
+/* finishing a task */
+.item.completing .check{background:var(--green);border-color:var(--green);animation:checkPop .38s cubic-bezier(.3,1.6,.5,1)}
+.item.completing .check::after{content:"";width:6px;height:11px;border:solid #0d1020;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item.completing .t strong{color:var(--muted);text-decoration:line-through}
+@keyframes checkPop{0%{transform:scale(.8)}55%{transform:scale(1.32)}100%{transform:scale(1)}}
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
+/* quick actions */
+.qa-title{margin-bottom:6px!important;text-wrap:balance}
+.qa-move{display:flex;flex-wrap:wrap;width:100%}
+.qa-move button{flex:1 1 auto}
+.qa-del b{color:var(--red)}
+.hold-tip{font-size:12px;color:var(--muted);margin:-6px 2px 12px}
+.cl-tools{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.cl-tools select{flex:1;min-width:0;width:auto!important}
+/* tab entrance */
+.rise{animation:rise .48s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 32ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.985)}}
+/* sliding tab indicator */
+nav.views button{position:relative;z-index:1}
+nav.views button.active{background:transparent!important;box-shadow:none!important}
+.nav-ind{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:9px;background:var(--grad);box-shadow:0 4px 14px rgba(255,46,77,.35);transition:transform .42s cubic-bezier(.3,1.25,.4,1),width .42s cubic-bezier(.3,1.25,.4,1);z-index:0;pointer-events:none}
+@media (min-width:761px){ nav.views{position:relative} }
+/* glow that follows the mouse */
+@media (hover:hover) and (pointer:fine){
+  .item,.goal,.client,.ev,.rw,.bill{position:relative}
+  .card::after,.item::after,.goal::after,.doc::after,.client::after,.ev::after,.rw::after,.bill::after,.stat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,70,90,.15),transparent 65%);opacity:0;transition:opacity .3s}
+  .card:hover::after,.item:hover::after,.goal:hover::after,.doc:hover::after,.client:hover::after,.ev:hover::after,.rw:hover::after,.bill:hover::after,.stat:hover::before{opacity:1}
+  .stat{transition:transform .2s,border-color .2s}
+  .stat:hover{transform:translateY(-2px);border-color:rgba(255,46,77,.3)}
+}
+/* pull to sync */
+#ptr{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+  background:rgba(20,12,15,.96);border:1px solid var(--line);font-size:12.5px;box-shadow:var(--shadow);transform:translate(-50%,-80px);transition:transform .28s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+#ptr.pulling{transition:none}
+#ptr b{font-weight:600}
+.ptr-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent)}
+#ptr.ready .ptr-spin{border-color:var(--accent)}
+#ptr.busy .ptr-spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:760px){
+  .nav-ind{top:0;bottom:auto;height:3px;border-radius:0 0 4px 4px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .hello h1{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){ .rise{animation:none} .ring-arc,.nav-ind,.swipe>.item{transition:none} }
 </style>
 </head>
 <body>
@@ -567,6 +640,7 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
   <section class="view active" id="view-today"></section>
   <section class="view" id="view-board">
     <div class="seg board-mode" id="boardMode"></div>
+    <div class="hold-tip" id="holdTip" hidden></div>
     <div class="col-tabs" id="colTabs"></div>
     <div class="board" id="board"></div>
   </section>
@@ -739,7 +813,7 @@ function renderFilters(){
     `<span class="chip ${ui.tagFilter.has(t.id)?'on':''}" data-tag="${t.id}" style="${ui.tagFilter.has(t.id)?'color:'+t.color:''}" title="${esc(t.desc||'')}">
       <span class="dot" style="background:${t.color}"></span>${esc(t.name)}</span>`).join('') +
     (ui.tagFilter.size ? `<button class="btn ghost sm" id="clearTags">Clear</button>` : '') +
-    `<button class="btn ghost sm" id="manageTags">Edit tags</button>`;
+    `<button class="btn ghost sm" id="manageTags">Edit tags</button><button class="btn ghost sm" id="manageTpl">Templates</button>`;
 }
 
 /* ---------- Today view ---------- */
@@ -757,7 +831,7 @@ function renderToday(){
   const cntToday = notDone(day(0));
   const cnt3 = [0,1,2,3,4,5,6].reduce((s,n)=>s+notDone(day(n)),0);
 
-  const item = (c, isOver) => `<div class="item ${isOver?'overdue':''} ${c.status==='done'?'done':''} ${c.pinned?'pinned':''}">
+  const item = (c, isOver) => `<div class="swipe" data-sid="${c.id}"><div class="swipe-bg" aria-hidden="true"><span class="sb-done">${c.status==='done'?'&#8634; Undo':'&#10003; Done'}</span><span class="sb-timer">${state.timer&&state.timer.cardId===c.id?'&#9632; Stop':'&#9654; Focus'}</span></div><div class="item ${isOver?'overdue':''} ${c.status==='done'?'done':''} ${c.pinned?'pinned':''}">
       <button class="check ${c.status==='done'?'on':''}" data-toggle="${c.id}" title="Mark done"></button>
       <div class="t" data-open="${c.id}"><strong>${esc(c.title)}</strong>
         <div class="meta">${tagHTML(tagOf(c.tagId))}${prioHTML(c.priority)}${isOver?dueHTML(c):''}
@@ -765,20 +839,23 @@ function renderToday(){
         ${c.repeat?`<span title="Repeats ${c.repeat}">&#8635; ${c.repeat}</span>`:''}${c.pinned&&c.due?dueHTML(c):''}</div></div>
       ${c.status!=='done'?`<button class="play ${state.timer&&state.timer.cardId===c.id?'on':''}" data-play="${c.id}" title="${state.timer&&state.timer.cardId===c.id?'Stop timer':'Start focus timer'}">${state.timer&&state.timer.cardId===c.id?'&#9632;':'&#9654;'}</button>`:''}
       <button class="pin ${c.pinned?'on':''}" data-pin="${c.id}" title="${c.pinned?'Remove from Top 3':'Add to Top 3'}">&#9733;</button>
-    </div>`;
+    </div></div>`;
   const groupHTML = (title, list, cls, isOver) => `<div class="group ${cls||''}"><h3>${title} <span class="count">${list.length}</span></h3>
       ${list.length ? sort(list).map(c=>item(c,isOver)).join('') : `<div class="empty">Nothing here 🎉</div>`}</div>`;
 
+  const rd = ringData();
   $('#view-today').innerHTML = `
-    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div><button class="btn sm" id="openReview">Week review</button></div>
+    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button></p></div>
+      <button class="rings-btn" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
     ${quickHTML()}
     ${focusHTML()}
     <div class="stats">
-      <div class="stat red"><i>!</i><b>${overdue.length}</b><span>Overdue</span></div>
-      <div class="stat amber"><i>&#9719;</i><b>${cntToday}</b><span>Due today</span></div>
-      <div class="stat blue"><i>&rarr;</i><b>${cnt3}</b><span>Due in the next 7 days</span></div>
+      <div class="stat red"><i>!</i><b data-count="t-over" data-val="${overdue.length}">${overdue.length}</b><span>Overdue</span></div>
+      <div class="stat amber"><i>&#9719;</i><b data-count="t-today" data-val="${cntToday}">${cntToday}</b><span>Due today</span></div>
+      <div class="stat blue"><i>&rarr;</i><b data-count="t-week" data-val="${cnt3}">${cnt3}</b><span>Due in the next 7 days</span></div>
     </div>
+    ${isTouch() && !(state.tips && state.tips.swipe) ? '<div class="hold-tip">Tip: swipe a task right to finish it, left to start the timer. Press and hold for more options.</div>' : ''}
     <div class="group top3"><h3>&#9733; Top 3 today <span class="count">${pinned.length}/3</span></h3>
       ${pinned.length ? sort(pinned).map(c=>item(c, c.status!=='done' && c.due && c.due < t)).join('') : '<div class="empty">Tap the star on any task to make it one of today\'s 3 priorities.</div>'}</div>
     ${todayAgendaHTML()}
@@ -786,6 +863,7 @@ function renderToday(){
     ${groups.map(([n,label]) => { const l = day(n); return (n<2 || l.length) ? groupHTML(label, l) : ''; }).join('')}
     <div class="week-note">Days with nothing due are hidden.</div>`;
   if (qv){ $('#quickIn').value = qv; quickPreview(); } if (qf) $('#quickIn').focus();
+  fxAfterToday(rd);
 }
 
 /* ---------- Board view ---------- */
@@ -809,10 +887,12 @@ function renderBoard(){
       <button class="add-inline" ${content?`data-addstage="${col.id}"`:`data-add="${col.id}"`}>+ Add ${content?'idea':'card'}</button>
     </div>`;
   }).join('');
+  const ht = $('#holdTip');
+  if (ht){ ht.hidden = !(isTouch() && !(state.tips && state.tips.hold)); ht.textContent = 'Tip: press and hold a card to move it, start the timer or star it.'; }
 }
 function cardHTML(c){
   const t = tagOf(c.tagId);
-  return `<div class="card ${c.status==='done'?'done':''}" draggable="true" data-id="${c.id}" style="--tc:${t.color}">
+  return `<div class="card ${c.status==='done'?'done':''}" draggable="${isTouch()?'false':'true'}" data-id="${c.id}" style="--tc:${t.color}">
     <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}${isContent(c)&&ui.boardMode!=='content'?`<span class="stage">${esc(STAGES.find(x=>x.id===stageOf(c)).name)}</span>`:''}${clientOf(c.clientId)?`<span class="cl-chip">${esc(clientOf(c.clientId).name)}</span>`:''}</div>
     <h4>${esc(c.title)}</h4>
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
@@ -994,9 +1074,9 @@ function renderFinance(){
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="finCur">Currency: ${esc(F().currency)}</button>
       <button class="btn" id="addOut">&minus; Expense</button><button class="btn primary" id="addIn">+ Income</button></div></div>
     <div class="stats">
-      <div class="stat ${bal<0?'red':'blue'}"><b>${money(bal)}</b><span>Current balance</span></div>
-      <div class="stat green"><b>${money(inM)}</b><span>Income this month</span></div>
-      <div class="stat red"><b>${money(outM)}</b><span>Expenses this month</span></div>
+      <div class="stat ${bal<0?'red':'blue'}"><b data-count="f-bal" data-val="${bal}" data-fmt="money">${money(bal)}</b><span>Current balance</span></div>
+      <div class="stat green"><b data-count="f-in" data-val="${inM}" data-fmt="money">${money(inM)}</b><span>Income this month</span></div>
+      <div class="stat red"><b data-count="f-out" data-val="${outM}" data-fmt="money">${money(outM)}</b><span>Expenses this month</span></div>
     </div>
     ${billsHTML()}
     ${rateHTML()}
@@ -1557,6 +1637,7 @@ function stopTimer(quiet){
     if (!quiet) toast(`Logged ${fmtDur(dur)}`);
   } else if (!quiet) toast('Under 1 minute, not logged');
   save(); render();
+  setTimeout(() => checkFocusGoal(), 600);
 }
 const spent = cardId => sessions().filter(x=>x.cardId===cardId).reduce((a,x)=>a+x.end-x.start,0) + (state.timer && state.timer.cardId===cardId ? elapsed() : 0);
 function focusStats(fromTs, toTs){
@@ -1708,7 +1789,7 @@ const CARD_TEMPLATES = [
   {id:'study', name:'Study session', tag:'t-study', priority:'low', items:['Watch','Take notes','Practice what I learned']}
 ];
 const userTemplates = () => Array.isArray(state.cardTemplates) ? state.cardTemplates : (state.cardTemplates = []);
-const allTemplates = () => [...CARD_TEMPLATES, ...userTemplates()];
+const allTemplates = () => ensureTemplates();
 
 /* ---------- clients (mini CRM) ---------- */
 const clients = () => Array.isArray(state.clients) ? state.clients : (state.clients = []);
@@ -1825,6 +1906,411 @@ function closeFocusMode(){
 }
 document.addEventListener('keydown', e => { if (e.key==='Escape' && document.getElementById('focusMode')) closeFocusMode(); });
 
+/* ================= interactive layer ================= */
+const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const isTouch = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+const since = k => Date.now() - (ui[k] || 0);
+// Android vibrates; iPhone (iOS 18+) gives a light tap through a hidden switch control
+function haptic(){
+  try {
+    if (navigator.vibrate){ navigator.vibrate(12); return; }
+    const lbl = document.createElement('label'); lbl.setAttribute('aria-hidden','true'); lbl.style.display = 'none';
+    const inp = document.createElement('input'); inp.type = 'checkbox'; inp.setAttribute('switch','');
+    lbl.appendChild(inp); document.head.appendChild(lbl); lbl.click(); lbl.remove();
+  } catch(e){}
+}
+
+/* ---------- celebration burst ---------- */
+function burst(x, y, big){
+  if (reduceMotion()) return;
+  const cv = document.createElement('canvas'); cv.className = 'fx';
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W*dpr; cv.height = H*dpr;
+  const ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
+  ctx.scale(dpr, dpr); document.body.appendChild(cv);
+  const COLS = ['#ff2e4d','#ff7a45','#ffcc4d','#ffffff','#ff8a98'];
+  const ps = Array.from({length: big ? 80 : 24}, () => {
+    const a = Math.random()*Math.PI*2, s = (big?4:2.5) + Math.random()*(big?7:3.5);
+    return {x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - (big?4:2.2), r:1.4 + Math.random()*(big?3.6:2.2), c:COLS[Math.random()*COLS.length|0], rot:Math.random()*6, sq:Math.random()<.5};
+  });
+  const t0 = performance.now(), dur = big ? 1500 : 850;
+  const step = now => {
+    const k = (now - t0)/dur; ctx.clearRect(0, 0, W, H); ctx.globalAlpha = Math.max(0, 1 - k*k);
+    for (const p of ps){
+      p.vy += .17; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += .2; ctx.fillStyle = p.c;
+      if (p.sq){ ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    }
+    if (k < 1) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
+}
+function celebrate(target, big){
+  let x = innerWidth/2, y = innerHeight*0.42;
+  if (target && target.getBoundingClientRect){ const r = target.getBoundingClientRect(); if (r.width || r.height){ x = r.left + r.width/2; y = r.top + r.height/2; } }
+  else if (target && typeof target.x === 'number'){ x = target.x; y = target.y; }
+  if (big){ if (since('lastBig') < 1500) return; ui.lastBig = Date.now(); }
+  burst(x, y, big); haptic();
+}
+// check pops, then the task is marked done
+function completeFx(id, el){
+  const c = cardOf(id); if (!c) return;
+  if (c.status === 'done') return toggleDone(id);
+  const item = el && el.closest('.item');
+  if (item){ if (item.classList.contains('completing')) return; item.classList.add('completing'); }
+  celebrate(el);
+  setTimeout(() => toggleDone(id), reduceMotion() ? 0 : 260);
+}
+function checkTop3(){
+  const sod = startOfDay(0);
+  const pins = state.cards.filter(x => x.pinned && (x.status !== 'done' || (x.doneAt && x.doneAt >= sod)));
+  if (pins.length && pins.every(x => x.status === 'done') && ui.top3Day !== todayStr()){
+    ui.top3Day = todayStr(); celebrate(null, true);
+    toast(pins.length === 3 ? 'Top 3 complete! 🎉' : 'All your starred tasks are done! 🎉');
+  }
+}
+function checkFocusGoal(silent){
+  const g = goalFor(todayStr()); if (!g || ui.goalDay === todayStr()) return;
+  if (focusStats(startOfDay(0), Date.now()).total >= g*60000){
+    ui.goalDay = todayStr();
+    if (!silent){ celebrate(null, true); toast(`Focus goal reached: ${fmtDur(g*60000)} 🎉`); }
+  }
+}
+setInterval(() => { if (state && state.timer) checkFocusGoal(); }, 15000);
+
+/* ---------- today's rings ---------- */
+const RING_COLORS = ['#ff2e4d','#ff7a45','#ffcc4d'];
+function ringData(){
+  const t = todayStr(), sod = startOfDay(0);
+  const doneToday = state.cards.filter(c => c.status === 'done' && c.doneAt && c.doneAt >= sod);
+  const pending = state.cards.filter(c => c.status !== 'done' && c.due && c.due <= t);
+  const tasks = {done: doneToday.length, total: doneToday.length + pending.length};
+  const g = goalFor(t), focus = {done: focusStats(sod, Date.now()).total, total: g*60000};
+  const pins = state.cards.filter(c => c.pinned && (c.status !== 'done' || (c.doneAt && c.doneAt >= sod)));
+  const top = {done: pins.filter(c => c.status === 'done').length, total: pins.length};
+  const pct = x => x.total ? Math.min(1, x.done/x.total) : 0;
+  return {tasks, focus, top, g, p:[pct(tasks), pct(focus), pct(top)]};
+}
+function ringsSVG(p, from, size){
+  return `<svg class="rings" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${[28,20,12].map((r,i) => {
+    const L = 2*Math.PI*r, f = from ? from[i] : 0;
+    return `<circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>
+      <circle class="ring-arc ${p[i] < .004 && f < .004 ? 'zero' : ''}" data-to="${(L*(1-p[i])).toFixed(2)}" cx="32" cy="32" r="${r}" fill="none" stroke="${RING_COLORS[i]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${(L*(1-f)).toFixed(2)}" transform="rotate(-90 32 32)"/>`; }).join('')}</svg>`;
+}
+function animateRings(root){
+  (root || document).querySelectorAll('.ring-arc').forEach(a => requestAnimationFrame(() => requestAnimationFrame(() => { a.style.strokeDashoffset = a.dataset.to; })));
+}
+function ringsLabel(d){
+  return `Today's progress: tasks ${d.tasks.done} of ${d.tasks.total}, focus ${fmtDur(d.focus.done)}${d.g?' of '+fmtDur(d.focus.total):''}, Top 3 ${d.top.done} of ${d.top.total}`;
+}
+function fxAfterToday(d){
+  animateRings($('#view-today'));
+  animateCounts($('#view-today'));
+  const prev = ui.ringPrev; ui.ringPrev = d.p.slice();
+  if (!prev) return;
+  const all = d.p.every(x => x >= 1), wasAll = prev.every(x => x >= 1);
+  if (all && !wasAll && ui.allRings !== todayStr()){ ui.allRings = todayStr(); setTimeout(() => { celebrate(null, true); toast('All 3 rings closed. You won the day! 🏆'); }, 550); }
+  else if (d.p[0] >= 1 && prev[0] < 1 && d.tasks.total){ setTimeout(() => { celebrate($('#ringsBtn')); toast('Everything due today is done ✓'); }, 450); }
+}
+function openRings(){
+  const d = ringData();
+  const row = (i, label, val, action) => `<div class="ring-row"><span class="dot" style="background:${RING_COLORS[i]}"></span><div><b>${label}</b><span>${val}</span></div>${action||''}</div>`;
+  openModal(`<h2>Today's rings</h2>
+    <div class="rings-big">${ringsSVG(d.p, null, 150)}</div>
+    ${row(0, 'Tasks', d.tasks.total ? `${d.tasks.done} of ${d.tasks.total} done (due today and overdue)` : 'Nothing due today')}
+    ${row(1, 'Focus', d.g ? `${fmtDur(d.focus.done)} of ${fmtDur(d.focus.total)}` : `${fmtDur(d.focus.done)} · no goal for today`, `<button class="btn sm" id="rg-goal">${d.g ? 'Change goal' : 'Set goal'}</button>`)}
+    ${row(2, 'Top 3', d.top.total ? `${d.top.done} of ${d.top.total} done` : 'No starred tasks yet')}
+    <p class="fin-help">Close all three rings to win the day.</p>
+    <div class="actions"><button class="btn" id="rg-week">Week review</button><button class="btn primary" id="rg-ok">Close</button></div>`, m => {
+    animateRings(m);
+    m.querySelector('#rg-ok').onclick = closeModal;
+    m.querySelector('#rg-week').onclick = () => { closeModal(); setTimeout(weekReview, 200); };
+    m.querySelector('#rg-goal').onclick = () => { closeModal(); setTimeout(() => editFocusGoal(), 200); };
+  });
+}
+
+/* ---------- checklist templates ---------- */
+// built-in templates are copied into your data once, so you can edit or delete them
+function ensureTemplates(){
+  if (!state.tplSeeded){
+    const own = userTemplates().filter(t => !CARD_TEMPLATES.some(b => b.id === t.id));
+    state.cardTemplates = [...CARD_TEMPLATES.map(t => ({...t, items:[...t.items]})), ...own];
+    state.tplSeeded = true;
+  }
+  return state.cardTemplates;
+}
+function manageTemplates(){
+  const list = ensureTemplates();
+  const missing = CARD_TEMPLATES.filter(b => !list.some(t => t.id === b.id));
+  openModal(`<h2>Checklist templates</h2>
+    <p class="fin-help">Pick one on any card, new or old, to add its checklist. Tap a template to edit it.</p>
+    <div class="sheet-list">${list.map(t => `<button class="sheet-item" data-tpe="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(tagOf(t.tag).name)} · ${t.items.length} item${t.items.length===1?'':'s'}</span></button>`).join('') || '<div class="empty">No templates yet.</div>'}</div>
+    <div class="actions">${missing.length ? '<button class="btn left" id="tp-restore">Restore defaults</button>' : ''}<button class="btn" id="tp-close">Close</button><button class="btn primary" id="tp-new">+ New template</button></div>`, m => {
+    m.querySelector('#tp-close').onclick = closeModal;
+    m.querySelector('#tp-new').onclick = () => { closeModal(); setTimeout(() => editTemplate(null), 200); };
+    const rs = m.querySelector('#tp-restore'); if (rs) rs.onclick = () => { missing.forEach(b => list.push({...b, items:[...b.items]})); save(); toast('Default templates restored'); closeModal(); setTimeout(manageTemplates, 200); };
+    m.querySelectorAll('[data-tpe]').forEach(b => b.onclick = () => { closeModal(); setTimeout(() => editTemplate(b.dataset.tpe), 200); });
+  });
+}
+function editTemplate(id){
+  const list = ensureTemplates(), existing = id ? list.find(t => t.id === id) : null;
+  const t = existing ? {...existing, items:[...existing.items]} : {id:'u'+uid(), name:'', tag:(state.tags[0]||{}).id||'', priority:'medium', items:[]};
+  const back = () => { closeModal(); setTimeout(manageTemplates, 200); };
+  openModal(`<h2>${existing ? 'Edit template' : 'New template'}</h2>
+    <div class="field"><label>Name</label><input id="tp-name" value="${esc(t.name)}" autofocus placeholder="e.g. Podcast edit"></div>
+    <div class="row">
+      <div class="field"><label>Tag</label><select id="tp-tag">${state.tags.map(x => `<option value="${x.id}" ${x.id===t.tag?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Priority</label><select id="tp-prio">${PRIOS.map(x => `<option value="${x.id}" ${x.id===t.priority?'selected':''}>${x.name}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>Checklist items, one per line</label><textarea id="tp-items" style="min-height:200px" placeholder="Download raw files&#10;Rough cut&#10;Captions">${esc(t.items.join('\n'))}</textarea></div>
+    <div class="actions">${existing ? '<button class="btn danger left" id="tp-del">Delete</button>' : ''}<button class="btn" id="tp-cancel">Back</button><button class="btn primary" id="tp-save">Save</button></div>`, m => {
+    m.querySelector('#tp-cancel').onclick = back;
+    if (existing) m.querySelector('#tp-del').onclick = () => askConfirm(`Delete the “${t.name}” template? Cards that used it keep their checklists.`, () => {
+      state.cardTemplates = list.filter(x => x.id !== t.id); save(); toast('Template deleted'); back(); }, 'Delete');
+    m.querySelector('#tp-save').onclick = () => {
+      t.name = m.querySelector('#tp-name').value.trim(); if (!t.name){ toast('Name is required'); return; }
+      t.tag = m.querySelector('#tp-tag').value; t.priority = m.querySelector('#tp-prio').value;
+      t.items = m.querySelector('#tp-items').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!t.items.length){ toast('Add at least one item'); return; }
+      if (existing) Object.assign(existing, t); else list.push(t);
+      save(); toast('Template saved'); back();
+    };
+  });
+}
+
+/* ---------- quick actions (hold on phone, right-click on PC) ---------- */
+function quickActions(id){
+  const c = cardOf(id); if (!c) return;
+  const content = ui.view === 'board' && ui.boardMode === 'content' && isContent(c);
+  const cols = content ? STAGES : COLUMNS, cur = content ? stageOf(c) : c.status;
+  const running = state.timer && state.timer.cardId === c.id;
+  openModal(`<h2 class="qa-title">${esc(c.title)}</h2>
+    <div class="meta" style="margin:0 0 14px">${tagHTML(tagOf(c.tagId))}${prioHTML(c.priority)}${dueHTML(c)}</div>
+    <div class="field"><label>Move to</label><div class="seg qa-move">${cols.map(x => `<button data-qmove="${x.id}" class="${x.id===cur?'on':''}">${esc(x.name)}</button>`).join('')}</div></div>
+    <div class="sheet-list">
+      ${c.status !== 'done' ? `<button class="sheet-item" data-qa="timer"><b>${running ? '&#9632; Stop timer' : '&#9654; Start focus timer'}</b><span>${running ? 'Log the time spent' : 'Track how long this takes'}</span></button>` : ''}
+      <button class="sheet-item" data-qa="pin"><b>&#9733; ${c.pinned ? 'Remove from Top 3' : 'Add to Top 3'}</b><span>${c.pinned ? 'It leaves today\'s priorities' : 'Make it one of today\'s 3 priorities'}</span></button>
+      ${c.due !== todayStr() ? '<button class="sheet-item" data-qa="today"><b>Do it today</b><span>Set the due date to today</span></button>' : ''}
+      <button class="sheet-item" data-qa="edit"><b>Edit card</b><span>Title, checklist, client and more</span></button>
+      <button class="sheet-item qa-del" data-qa="del"><b>Delete</b><span>Remove this card</span></button>
+    </div>`, m => {
+    m.querySelectorAll('[data-qmove]').forEach(b => b.onclick = () => {
+      const v = b.dataset.qmove, wasDone = c.status === 'done'; closeModal();
+      if (content) setStage(c, v); else setStatus(c, v);
+      save(); render(); toast(`Moved to ${cols.find(x => x.id === v).name}`);
+      if (c.status === 'done' && !wasDone) celebrate(document.querySelector(`.card[data-id="${c.id}"], .swipe[data-sid="${c.id}"]`));
+    });
+    m.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => {
+      const k = b.dataset.qa; closeModal();
+      setTimeout(() => {
+        if (k === 'timer') startTimer(c.id);
+        else if (k === 'pin') togglePin(c.id);
+        else if (k === 'today'){ c.due = todayStr(); save(); render(); toast('Due today'); }
+        else if (k === 'edit') editCard(c.id);
+        else if (k === 'del') askConfirm('Delete this card? This cannot be undone.', () => {
+          state.cards = state.cards.filter(x => x.id !== c.id);
+          state.goals.forEach(g => g.cardIds = g.cardIds.filter(x => x !== c.id));
+          if (state.timer && state.timer.cardId === c.id) state.timer = null;
+          save(); render(); toast('Card deleted'); }, 'Delete');
+      }, 180);
+    });
+  });
+}
+
+/* ---------- swipe on Today (touch) ---------- */
+let sw = null;
+$('#view-today').addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const wrap = e.target.closest('.swipe'); if (!wrap) return;
+  sw = {wrap, item: wrap.querySelector('.item'), id: wrap.dataset.sid, x0: e.clientX, y0: e.clientY, dx: 0, active: false, armed: false, pid: e.pointerId};
+});
+window.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.pid) return;
+  const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+  if (!sw.active){
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }
+    if (Math.abs(dx) < 12) return;
+    sw.active = true; sw.item.style.transition = 'none';
+    if (lp){ clearTimeout(lp.t); lp = null; }
+    try { sw.item.setPointerCapture(e.pointerId); } catch(_){}
+  }
+  const c = cardOf(sw.id);
+  let d = dx;
+  if (d < 0 && (!c || c.status === 'done')) d = dx/5;          // no timer on finished tasks
+  if (Math.abs(d) > 150) d = Math.sign(d)*(150 + (Math.abs(d) - 150)/4);
+  sw.dx = d;
+  sw.item.style.transform = `translateX(${d}px)`;
+  sw.wrap.classList.toggle('sw-right', d > 0); sw.wrap.classList.toggle('sw-left', d < 0);
+  const armed = Math.abs(d) >= 90 && !(d < 0 && c && c.status === 'done');
+  if (armed !== sw.armed){ sw.armed = armed; sw.wrap.classList.toggle('armed', armed); if (armed && navigator.vibrate) navigator.vibrate(8); }
+}, {passive:true});
+function swEnd(e){
+  if (!sw || (e && e.pointerId !== sw.pid)) return;
+  const s = sw; sw = null;
+  if (!s.active) return;
+  ui.justSwiped = Date.now();
+  s.item.style.transition = '';
+  if (s.armed && e.type !== 'pointercancel'){
+    if (!(state.tips && state.tips.swipe)) state.tips = {...(state.tips||{}), swipe:true};
+    haptic();
+    if (s.dx > 0){
+      const c = cardOf(s.id), finishing = c && c.status !== 'done';
+      s.item.style.transform = 'translateX(110%)'; s.item.style.opacity = '0';
+      if (finishing){ const r = s.wrap.getBoundingClientRect(); celebrate({x: r.right - 40, y: r.top + r.height/2}); }
+      setTimeout(() => toggleDone(s.id), 200);
+    } else {
+      s.item.style.transform = '';
+      setTimeout(() => startTimer(s.id), 150);
+    }
+  } else {
+    s.item.style.transform = '';
+    setTimeout(() => s.wrap.classList.remove('sw-left','sw-right','armed'), 280);
+  }
+}
+window.addEventListener('pointerup', swEnd);
+window.addEventListener('pointercancel', swEnd);
+
+/* ---------- long press (touch) and right-click (mouse) ---------- */
+const LP_SEL = '#board .card, #view-today .swipe';
+let lp = null;
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const host = e.target.closest(LP_SEL); if (!host) return;
+  const id = host.dataset.id || host.dataset.sid;
+  lp = {x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    lp = null; ui.justLong = Date.now();
+    if (sw){ sw.item.style.transform = ''; sw = null; }
+    if (navigator.vibrate) navigator.vibrate(15);
+    if (!(state.tips && state.tips.hold)) state.tips = {...(state.tips||{}), hold:true};
+    quickActions(id);
+  }, 480)};
+}, {passive:true});
+document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9){ clearTimeout(lp.t); lp = null; } }, {passive:true});
+['pointerup','pointercancel'].forEach(t => document.addEventListener(t, () => { if (lp){ clearTimeout(lp.t); lp = null; } }));
+document.addEventListener('contextmenu', e => {
+  const host = e.target.closest(LP_SEL); if (!host) return;
+  e.preventDefault();
+  if (since('justLong') < 900) return;
+  ui.justLong = Date.now();
+  quickActions(host.dataset.id || host.dataset.sid);
+});
+
+/* ---------- hover glow that follows the mouse ---------- */
+if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){
+  const SPOT = '.card,.item,.goal,.doc,.client,.ev,.rw,.bill,.stat';
+  let raf = 0, last = null;
+  document.addEventListener('pointermove', e => {
+    last = e; if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0; const el = last.target && last.target.closest && last.target.closest(SPOT); if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (last.clientX - r.left) + 'px'); el.style.setProperty('--my', (last.clientY - r.top) + 'px');
+    });
+  }, {passive:true});
+}
+
+/* ---------- numbers that count up ---------- */
+const countMem = {};
+function animateCounts(root, fromZero){
+  if (!root) return;
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const key = el.dataset.count, to = Number(el.dataset.val) || 0, isMoney = el.dataset.fmt === 'money';
+    const from = fromZero ? 0 : countMem[key]; countMem[key] = to;
+    if (from === undefined || from === to || reduceMotion()) return;
+    const t0 = performance.now(), dur = 650;
+    const step = now => {
+      if (!el.isConnected) return;
+      const k = Math.min(1, (now - t0)/dur), v = from + (to - from)*(1 - Math.pow(1 - k, 3));
+      el.textContent = isMoney ? money(v) : Math.round(v);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- entrance motion when you open a tab ---------- */
+function stagger(root){
+  if (reduceMotion()) return;
+  const els = [...root.querySelectorAll('.hello,.quick,.focus,.stat,.group > h3,.swipe,.events,.card,.goal,.doc,.client,.rw,.bill,.plan,.tx,.ag-row,.review-banner')].slice(0, 40);
+  els.forEach((el, i) => { el.style.setProperty('--i', Math.min(i, 16)); el.classList.add('rise'); });
+  setTimeout(() => els.forEach(el => el.classList.remove('rise')), 1300);
+  root.querySelectorAll('.bar i').forEach(b => {
+    const w = b.style.width; if (!w || w === '0%') return;
+    b.style.transition = 'none'; b.style.width = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = 'width .9s cubic-bezier(.2,.9,.25,1)'; b.style.width = w; }));
+  });
+}
+
+/* ---------- sliding tab indicator ---------- */
+function placeNavInd(){
+  const nav = document.querySelector('nav.views'); if (!nav) return;
+  let ind = nav.querySelector('.nav-ind');
+  if (!ind){ ind = document.createElement('span'); ind.className = 'nav-ind'; ind.setAttribute('aria-hidden','true'); nav.prepend(ind); }
+  const b = nav.querySelector('button.active'); if (!b || !b.offsetWidth) return;
+  if (isPhone()){ ind.style.width = '26px'; ind.style.transform = `translateX(${b.offsetLeft + b.offsetWidth/2 - 13}px)`; }
+  else { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
+}
+addEventListener('resize', placeNavInd);
+
+function afterRender(){
+  const entering = ui.lastView !== ui.view; ui.lastView = ui.view;
+  const root = document.getElementById('view-' + ui.view); if (!root) return;
+  animateCounts(root, entering);
+  placeNavInd();
+  if (entering) stagger(root);
+}
+
+/* ---------- pull down to sync (phone) ---------- */
+(function(){
+  if (!('ontouchstart' in window)) return;
+  const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<span class="ptr-spin"></span><b>Pull to sync</b>';
+  document.body.appendChild(ind);
+  let y0 = null, dist = 0, busy = false;
+  const label = t => ind.querySelector('b').textContent = t;
+  addEventListener('touchstart', e => {
+    y0 = null;
+    if (busy || !isPhone() || !syncOn() || window.scrollY > 0 || e.touches.length > 1) return;
+    if ($('#overlay').classList.contains('open') || document.getElementById('focusMode') || e.target.closest('.board,.filters,.ev-row,nav.views')) return;
+    y0 = e.touches[0].clientY; dist = 0;
+  }, {passive:true});
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    if (sw && sw.active){ y0 = null; ind.removeAttribute('style'); return; }
+    dist = e.touches[0].clientY - y0;
+    if (dist <= 0 || window.scrollY > 0){ ind.removeAttribute('style'); return; }
+    ind.classList.add('pulling');
+    ind.style.transform = `translate(-50%, ${Math.min(130, dist*0.5) - 60}px)`;
+    ind.classList.toggle('ready', dist > 140); label(dist > 140 ? 'Release to sync' : 'Pull to sync');
+  }, {passive:true});
+  addEventListener('touchend', async () => {
+    if (y0 === null) return; y0 = null; ind.classList.remove('pulling');
+    if (dist > 140){
+      busy = true; ind.classList.add('busy'); ind.style.transform = 'translate(-50%, 10px)'; label('Syncing…'); haptic();
+      try { await syncPull(); } catch(e){}
+      label(SY.error ? 'Offline' : 'Up to date ✓');
+      setTimeout(() => { ind.classList.remove('busy','ready'); ind.removeAttribute('style'); busy = false; }, 700);
+    } else { ind.classList.remove('ready'); ind.removeAttribute('style'); }
+    dist = 0;
+  });
+})();
+
+/* ---------- keyboard shortcuts (PC) ---------- */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tg = e.target, tag = (tg.tagName || '').toLowerCase();
+  if (['input','textarea','select'].includes(tag) || tg.isContentEditable) return;
+  if ($('#overlay').classList.contains('open') || document.querySelector('.confirm') || document.getElementById('focusMode')) return;
+  const VIEWS = ['today','board','agenda','goals','docs','finance'], k = e.key;
+  if (k >= '1' && k <= '6'){ ui.view = VIEWS[Number(k) - 1]; render(); return; }
+  if (k === 'n' || k === 'N'){ e.preventDefault(); fabAction(); return; }
+  if (k === '/'){ e.preventDefault(); if (ui.view !== 'today'){ ui.view = 'today'; render(); } const q = $('#quickIn'); if (q) q.focus(); return; }
+  if (k === 's' || k === 'S'){ const s = $('#search'); if (s && s.offsetParent){ e.preventDefault(); s.focus(); } return; }
+  if ((k === 'f' || k === 'F') && state.timer){ openFocusMode(); return; }
+  if (k === 'w' || k === 'W'){ weekReview(); return; }
+  if (k === 'r' || k === 'R'){ if (ui.view === 'today') openRings(); return; }
+  if (k === '?'){ $('#helpBtn').click(); }
+});
+
 /* ---------- phone helpers ---------- */
 const isPhone = () => window.matchMedia ? matchMedia('(max-width:760px)').matches : innerWidth <= 760;
 function fabAction(){
@@ -1850,10 +2336,11 @@ function openMenu(){
     <button class="sheet-item" data-mi="help"><b>How it works</b><span>A quick guide to every tab</span></button>
     <button class="sheet-item" data-mi="export"><b>Export data</b><span>Copy a backup or move it to another device</span></button>
     <button class="sheet-item" data-mi="import"><b>Import data</b><span>Paste a backup</span></button>
+    <button class="sheet-item" data-mi="tpl"><b>Checklist templates</b><span>Create and edit your ready-made checklists</span></button>
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -1919,6 +2406,7 @@ function render(){
   if (ui.view==='goals') renderGoals();
   if (ui.view==='docs') renderDocs();
   if (ui.view==='finance') renderFinance();
+  afterRender();
 }
 
 /* ---------- modal ---------- */
@@ -1929,7 +2417,7 @@ function openModal(html, onMount){
   setTimeout(()=>{ const f = $('#modal').querySelector('[autofocus]'); f && f.focus(); }, 60);
 }
 function closeModal(){ $('#overlay').classList.remove('open'); }
-$('#overlay').addEventListener('mousedown', e => { if (e.target.id==='overlay') closeModal(); });
+$('#overlay').addEventListener('mousedown', e => { if (e.target.id==='overlay' && since('justLong') > 900) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
 
 /* ---------- card editor ---------- */
@@ -1960,10 +2448,10 @@ function editCard(id, presetStatus, preset){
     <div class="field"><label>Checklist <span id="cl-prog"></span></label>
       <div id="cl"></div>
       <div style="display:flex;gap:8px;margin-top:6px"><input id="cl-new" placeholder="Add a subtask and press Enter" style="flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;outline:none"><button class="btn" id="cl-add">Add</button></div>
+      <div class="cl-tools"><select id="cl-tpl" aria-label="Add a ready-made checklist"><option value="">+ Add a ready-made checklist…</option>${allTemplates().map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${t.items.length} items</option>`).join('')}</select><button class="btn ghost sm" id="cl-savetpl" type="button">Save as template</button></div>
     </div>
     <div class="actions">
       ${existing?'<button class="btn danger left" id="f-del">Delete</button>':''}
-      ${existing && c.checklist.length ? '<button class="btn" id="f-savetpl">Save as template</button>' : ''}
       ${existing && c.status!=='done' ? `<button class="btn" id="f-timer">${state.timer&&state.timer.cardId===c.id?'&#9632; Stop timer':'&#9654; Start timer'}</button>`:''}
       ${existing && spent(c.id) ? `<span class="spent">&#9201; ${fmtDur(spent(c.id))}</span>`:''}
       <button class="btn" id="f-cancel">Cancel</button>
@@ -1974,6 +2462,7 @@ function editCard(id, presetStatus, preset){
         <input type="checkbox" ${i.done?'checked':''}><input type="text" value="${esc(i.text)}"><button class="btn ghost sm" data-rm>✕</button></div>`).join('');
       const d = c.checklist.filter(i=>i.done).length;
       m.querySelector('#cl-prog').textContent = c.checklist.length ? `· ${d}/${c.checklist.length} (${Math.round(d/c.checklist.length*100)}%)` : '';
+      const sb = m.querySelector('#cl-savetpl'); if (sb) sb.hidden = !c.checklist.length;
     };
     drawCL();
     const addItem = () => { const inp = m.querySelector('#cl-new'); const v = inp.value.trim(); if (!v) return; c.checklist.push({id:uid(),text:v,done:false}); inp.value=''; drawCL(); inp.focus(); };
@@ -2000,10 +2489,18 @@ function editCard(id, presetStatus, preset){
       drawCL(); stageVis();
       const ti = m.querySelector('#f-title'); if (!ti.value.trim()) ti.value = t.name+': '; ti.focus();
     });
-    const stb = m.querySelector('#f-savetpl'); if (stb) stb.onclick = () => {
-      const name = m.querySelector('#f-title').value.trim() || 'My template';
-      userTemplates().push({id:'u'+uid(), name, tag:m.querySelector('#f-tag').value, priority:m.querySelector('#f-prio').value, items:c.checklist.map(i=>i.text).filter(Boolean)});
-      save(); toast('Saved as template');
+    const tplSel = m.querySelector('#cl-tpl');
+    tplSel.onchange = () => {
+      const t = allTemplates().find(x=>x.id===tplSel.value); tplSel.value = ''; if (!t) return;
+      const have = new Set(c.checklist.map(i=>i.text.trim().toLowerCase()));
+      let n = 0; t.items.forEach(x => { if (!have.has(x.trim().toLowerCase())){ c.checklist.push({id:uid(), text:x, done:false}); n++; } });
+      drawCL(); toast(n ? `Added ${n} item${n===1?'':'s'} from “${t.name}”` : 'Those items are already here');
+    };
+    m.querySelector('#cl-savetpl').onclick = () => {
+      const items = c.checklist.map(i=>i.text.trim()).filter(Boolean); if (!items.length){ toast('Add some checklist items first'); return; }
+      const name = (m.querySelector('#f-title').value.trim() || 'My checklist').replace(/:\s*$/,'');
+      ensureTemplates().push({id:'u'+uid(), name, tag:m.querySelector('#f-tag').value, priority:m.querySelector('#f-prio').value, items});
+      save(); toast(`Saved “${name}” as a template`);
     };
     const tb = m.querySelector('#f-timer'); if (tb) tb.onclick = () => { closeModal(); startTimer(c.id); };
     if (existing) m.querySelector('#f-del').onclick = () => {
@@ -2152,6 +2649,7 @@ function setStatus(c, status){
   if (c.status === status) return null;
   const was = c.status; c.status = status;
   if (status === 'done' && c.tagId === 't-edit' && !c.paidTx) setTimeout(() => askPayment(c.id), 350);
+  if (status === 'done' && c.pinned) setTimeout(checkTop3, 420);
   if (was === 'done' && c.paidTx){
     F().entries = F().entries.filter(e => e.id !== c.paidTx); c.paidTx = null;
     setTimeout(() => toast('Payment for this card removed from Finances'), 400);
@@ -2218,10 +2716,13 @@ document.querySelector('nav.views').addEventListener('click', () => { if (isPhon
 $('#filters').addEventListener('click', e => {
   if (e.target.id==='clearTags'){ ui.tagFilter.clear(); return render(); }
   if (e.target.id==='manageTags') return editTags();
+  if (e.target.id==='manageTpl') return manageTemplates();
   const chip = e.target.closest('.chip'); if (!chip) return;
   const id = chip.dataset.tag; ui.tagFilter.has(id) ? ui.tagFilter.delete(id) : ui.tagFilter.add(id); render();
 });
 $('#view-today').addEventListener('click', e => {
+  if (since('justSwiped') < 450 || since('justLong') < 800) return;
+  if (e.target.closest('#ringsBtn')) return openRings();
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
   if (e.target.closest('#setFocusGoal')) return editFocusGoal();
@@ -2229,7 +2730,7 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.closest('[data-stop]')) return stopTimer();
   const pl = e.target.closest('[data-play]'); if (pl) return startTimer(pl.dataset.play);
   const pn = e.target.closest('[data-pin]'); if (pn) return togglePin(pn.dataset.pin);
-  const t = e.target.closest('[data-toggle]'); if (t) return toggleDone(t.dataset.toggle);
+  const t = e.target.closest('[data-toggle]'); if (t) return completeFx(t.dataset.toggle, t);
   const o = e.target.closest('[data-open]'); if (o) editCard(o.dataset.open);
 });
 $('#view-goals').addEventListener('click', e => {
@@ -2238,6 +2739,7 @@ $('#view-goals').addEventListener('click', e => {
   const g = e.target.closest('[data-goal]'); if (g) editGoal(g.dataset.goal);
 });
 $('#board').addEventListener('click', e => {
+  if (since('justLong') < 800) return;
   if (e.target.id==='toggleArchived'){ ui.showArchived = !ui.showArchived; return render(); }
   const as = e.target.closest('[data-addstage]'); if (as) return editCard(null, as.dataset.addstage==='posted'?'done':as.dataset.addstage==='idea'?'todo':'doing', {tagId:'t-own', stage:as.dataset.addstage});
   const a = e.target.closest('[data-add]'); if (a) return editCard(null, a.dataset.add);
@@ -2275,7 +2777,7 @@ $('#board').addEventListener('dragover', e => {
 $('#board').addEventListener('drop', e => {
   const col = e.target.closest('.column'); if (!col || !dragId) return;
   e.preventDefault();
-  const card = cardOf(dragId); const status = col.dataset.status, stage = col.dataset.stage;
+  const card = cardOf(dragId); const status = col.dataset.status, stage = col.dataset.stage, wasDone = card.status==='done';
   // find the card the drop lands before
   const others = [...col.querySelectorAll('.card:not(.dragging)')];
   const before = others.find(el => { const r = el.getBoundingClientRect(); return e.clientY < r.top + r.height/2; });
@@ -2286,6 +2788,7 @@ $('#board').addEventListener('drop', e => {
   const movedId = dragId; dragId=null;
   save(); render();
   document.querySelector(`.card[data-id="${movedId}"]`)?.classList.add('drop-in');
+  if (card.status==='done' && !wasDone) celebrate({x:e.clientX, y:e.clientY});
 });
 
 /* ---------- export / import ---------- */
@@ -2330,6 +2833,9 @@ $('#helpBtn').onclick = () => openModal(`<h2>How Cavern Board fits together</h2>
     <p><b>4. Goals</b> are either <b>tasks goals</b> (link cards: done / total) or <b>money goals</b> (follow your Finances balance).</p>
     <p><b>5. Finances</b>: log income and expenses. Add your <b>monthly bills</b> once and the planner tells you how much you still need to earn this month and per day. <b>Unlocks</b> are rewards that open when your balance reaches a level, or after a goal or another unlock.</p>
     <p><b>6. Documents</b> hold notes and links. Start from a <b>template</b> to type less, and press <b>Create in Claude Docs</b> to get a full editable doc whose link is saved here.</p>
+    <p><b>On the phone:</b> swipe a task right to finish it, left to start the timer. Press and hold a task or card for quick actions (move, star, timer). Pull down at the top to sync.</p>
+    <p><b>Rings:</b> the three rings next to the greeting are today's tasks, focus goal and Top 3. Tap them for details.</p>
+    <p><b>Keyboard (PC):</b> <b>N</b> new · <b>/</b> quick add · <b>S</b> search · <b>1–6</b> tabs · <b>F</b> full-screen focus · <b>R</b> rings · <b>W</b> week review · <b>?</b> this guide. Right-click a card for quick actions.</p>
     <p><b>Backup:</b> Export → Copy JSON now and then, and Import to move your data between Claude and Chrome.</p>
   </div>
   <div class="actions"><button class="btn primary" id="h-ok">Got it</button></div>`, m => { m.querySelector('#h-ok').onclick = closeModal; });
@@ -2398,6 +2904,8 @@ SY.applying = true; load(); SY.applying = false;
 render();
 setTimeout(dailyCheck, 1500);
 syncPull(true);
+checkFocusGoal(true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeNavInd);
 agendaInit();
 // refresh "today" at midnight-ish if the tab stays open
 setInterval(() => { if (ui.view==='today' && !$('#overlay').classList.contains('open')) renderToday(); }, 60000);
