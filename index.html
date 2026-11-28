@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cavern">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" href="icons/icon-192-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -506,6 +506,34 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .fgoal .ok{color:var(--green)}
 .rate-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .card .rate{color:var(--green)}
+.board-mode{margin-bottom:12px}
+.board.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card .stage{font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(34,211,238,.12);color:#67e8f9}
+.card .cl-chip{font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--text)}
+.clients{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:22px}
+.client{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.18s;min-width:0}
+.client:hover{border-color:rgba(255,46,77,.4)}
+.cl-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.cl-top strong{font-family:var(--display);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-due{font-size:11px;font-weight:600;color:var(--p-medium);background:rgba(240,180,76,.12);padding:2px 8px;border-radius:999px}
+.cl-contact{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.client .rate{color:var(--green)}
+.streak{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:10px;font-size:13px}
+.streak b{color:#ffb35c}
+.streak span{color:var(--muted);font-size:12px}
+.fm{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  background:radial-gradient(900px 600px at 50% 20%,rgba(255,46,77,.18),transparent 70%),#08050a;opacity:0;transition:opacity .3s}
+.fm.open{opacity:1}
+.fm-in{width:100%;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.fm h1{font-family:var(--display);font-size:clamp(22px,5vw,34px);margin:0;text-wrap:balance}
+.fm-clock{font-family:var(--display);font-size:clamp(56px,16vw,104px);font-weight:600;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 40px rgba(255,46,77,.45)}
+.fm-goal{width:100%;max-width:360px;color:var(--muted);font-size:13px}
+.fm-goal .bar.big{height:8px;margin-bottom:6px}.fm-goal .bar.big i{background:var(--grad)}
+.fm-list{width:100%;max-width:420px;text-align:left;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.fm-list label{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fm-list label.done{color:var(--muted);text-decoration:line-through}
+.fm-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+@media (max-width:760px){ .board.five{display:flex} .clients{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -538,6 +566,7 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 
   <section class="view active" id="view-today"></section>
   <section class="view" id="view-board">
+    <div class="seg board-mode" id="boardMode"></div>
     <div class="col-tabs" id="colTabs"></div>
     <div class="board" id="board"></div>
   </section>
@@ -764,22 +793,27 @@ const ARCHIVE_DAYS = 7;
 const isArchived = c => c.status==='done' && c.doneAt && (Date.now() - c.doneAt) > ARCHIVE_DAYS*86400000;
 function renderBoard(){
   const archived = state.cards.filter(isArchived).length;
-  $('#colTabs').innerHTML = COLUMNS.map(col =>
-    `<button data-col="${col.id}" class="${ui.mobileCol===col.id?'active':''}">${col.name} · ${state.cards.filter(c=>c.status===col.id&&matches(c)).length}</button>`).join('');
-  $('#board').innerHTML = COLUMNS.map(col => {
-    const list = state.cards.filter(c => c.status === col.id && matches(c) && (ui.showArchived || !isArchived(c)));
-    return `<div class="column" data-status="${col.id}" id="col-${col.id}">
+  const content = ui.boardMode==='content', cols = boardCols();
+  if (!cols.some(x=>x.id===ui.mobileCol)) ui.mobileCol = cols[0].id;
+  $('#boardMode').innerHTML = `<button data-bm="tasks" class="${content?'':'on'}">Tasks</button><button data-bm="content" class="${content?'on':''}">Content pipeline</button>`;
+  const inCol = (c, col) => content ? (isContent(c) && stageOf(c)===col.id && (col.id!=='posted' || ui.showArchived || !isArchived(c))) : (c.status === col.id && (ui.showArchived || !isArchived(c)));
+  $('#colTabs').innerHTML = cols.map(col =>
+    `<button data-col="${col.id}" class="${ui.mobileCol===col.id?'active':''}">${col.name} · ${state.cards.filter(c=>inCol(c,col)&&matches(c)).length}</button>`).join('');
+  $('#board').classList.toggle('five', content);
+  $('#board').innerHTML = cols.map(col => {
+    const list = state.cards.filter(c => inCol(c, col) && matches(c));
+    return `<div class="column" ${content?`data-stage="${col.id}"`:`data-status="${col.id}"`} id="col-${col.id}">
       <div class="col-head"><h3>${col.name}</h3><span class="count">${list.length}</span></div>
-      ${col.id==='done' && archived ? `<button class="btn ghost sm arch" id="toggleArchived">${ui.showArchived?'Hide':'Show'} ${archived} archived</button>`:''}
+      ${(col.id==='done' || col.id==='posted') && archived ? `<button class="btn ghost sm arch" id="toggleArchived">${ui.showArchived?'Hide':'Show'} ${archived} archived</button>`:''}
       <div class="cards">${list.map(cardHTML).join('') || `<div class="empty">Drop cards here</div>`}</div>
-      <button class="add-inline" data-add="${col.id}">+ Add card</button>
+      <button class="add-inline" ${content?`data-addstage="${col.id}"`:`data-add="${col.id}"`}>+ Add ${content?'idea':'card'}</button>
     </div>`;
   }).join('');
 }
 function cardHTML(c){
   const t = tagOf(c.tagId);
   return `<div class="card ${c.status==='done'?'done':''}" draggable="true" data-id="${c.id}" style="--tc:${t.color}">
-    <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}</div>
+    <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}${isContent(c)&&ui.boardMode!=='content'?`<span class="stage">${esc(STAGES.find(x=>x.id===stageOf(c)).name)}</span>`:''}${clientOf(c.clientId)?`<span class="cl-chip">${esc(clientOf(c.clientId).name)}</span>`:''}</div>
     <h4>${esc(c.title)}</h4>
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
     <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${cardRate(c)?`<span class="rate">${money(cardRate(c))}/h</span>`:''}${state.timer&&state.timer.cardId===c.id?'<span class="live">&#9679; live</span>':''}</div>
@@ -966,6 +1000,7 @@ function renderFinance(){
     </div>
     ${billsHTML()}
     ${rateHTML()}
+    ${clientsHTML()}
     <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
     <p class="fin-help">Things you earn when your balance reaches a level. An unlock can also require buying another unlock or finishing a goal first.</p>
     <div class="ladder">${rewards.map(r => {
@@ -1048,6 +1083,8 @@ function editCurrency(){
 $('#view-finance').addEventListener('click', e => {
   const id = e.target.id;
   if (id==='addBill') return editBill(null);
+  if (id==='addClient') return editClient(null);
+  const clk = e.target.closest('[data-client]'); if (clk) return editClient(clk.dataset.client);
   const pb = e.target.closest('[data-paybill]'); if (pb) return payBill(pb.dataset.paybill);
   const eb = e.target.closest('[data-bill]'); if (eb) return editBill(eb.dataset.bill);
   if (id==='addIn') return editEntry('in');
@@ -1539,10 +1576,11 @@ function focusHTML(){
   const avg = week.days ? week.total / week.days : 0;
   const c = state.timer && cardOf(state.timer.cardId);
   return `<div class="focus">
-    ${c ? `<div class="focus-live"><span class="pulse"></span><div><small>Focusing on</small><b>${esc(c.title)}</b></div><em id="focusClock">${fmtDur(elapsed())}</em><button class="btn primary sm" data-stop>Stop</button></div>` : ''}
+    ${c ? `<div class="focus-live"><span class="pulse"></span><div><small>Focusing on</small><b>${esc(c.title)}</b></div><em id="focusClock">${fmtDur(elapsed())}</em><button class="btn sm" data-fm>Full screen</button><button class="btn primary sm" data-stop>Stop</button></div>` : ''}
     <div class="focus-nums"><div><span>Focus today</span><b>${fmtDur(today.total)}</b></div><div><span>This week</span><b>${fmtDur(week.total)}</b></div>
       <div><span>Daily average</span><b>${fmtDur(avg)}</b></div><div><span>Best hour</span><b>${week.best<0?'—':String(week.best).padStart(2,'0')+':00'}</b></div></div>
     ${goalBarHTML(today.total)}
+    ${(()=>{ const st = focusStreak(); return st.n || st.best ? `<div class="streak"><b>&#128293; ${st.n}-day streak</b><span>${st.today?'Today counts ✓':'Reach today\'s goal to keep it'} · best ${st.best}</span></div>` : ''; })()}
     ${!c && !sessions().length ? '<div class="quick-hint">Press ▶ on a task when you start working on it. Average counts only days you tracked.</div>' : ''}
   </div>`;
 }
@@ -1576,6 +1614,7 @@ function weekReview(){
     ${goals.length ? `<h3 class="wr-h">Goals</h3>${goals.map(({g,p})=>`<div class="wr-tag"><span class="wr-gt">${esc(g.title)}</span><div class="bar"><i style="width:${p.pct}%"></i></div><b>${p.pct}%</b></div>`).join('')}` : ''}
     ${(()=>{ const rs = rateSummary(rateRows(from)); return rs.n ? `<h3 class="wr-h">Earnings per hour</h3><p class="fin-help"><b style="color:var(--green)">${money(rs.rate)}/h</b> across ${rs.n} paid edit${rs.n===1?'':'s'} (${fmtDur(rs.ms)})</p>` : ''; })()}
     ${(()=>{ let hit=0, set=0; for (let i=0;i<7;i++){ const g = goalFor(addDays(-i)); if (!g) continue; set++; if (focusStats(startOfDay(-i), startOfDay(-i+1)).total >= g*60000) hit++; } return set ? `<h3 class="wr-h">Focus goal</h3><p class="fin-help">You reached your goal on <b style="color:var(--text)">${hit} of ${set} day${set===1?'':'s'}</b> with a goal.</p>` : ''; })()}
+    ${focusStreak().best ? `<p class="fin-help">Focus streak: <b style="color:var(--text)">${focusStreak().n} day${focusStreak().n===1?'':'s'}</b> · best ${focusStreak().best}</p>` : ''}
     <h3 class="wr-h">Coming up</h3>
     <p class="fin-help">${overdue?`<b style="color:var(--red)">${overdue} overdue</b> · `:''}${next} due in the next 7 days${P.bills.length?` · bills: ${P.toEarn>0?money(P.toEarn)+' still to earn this month':'all covered ✓'}`:''}</p>
     <div class="actions"><button class="btn primary" id="wr-ok">Close</button></div>`, m => {
@@ -1660,6 +1699,132 @@ function rateHTML(){
     </div>`;
 }
 
+/* ---------- card templates ---------- */
+const CARD_TEMPLATES = [
+  {id:'edit', name:'Client edit', tag:'t-edit', priority:'medium', items:['Download raw files','Rough cut','Captions','Color','Audio and music','Export','Deliver to client','Revisions']},
+  {id:'reel', name:'My reel', tag:'t-own', priority:'medium', stage:'idea', items:['Hook','Script','Record','Edit','Caption and hashtags','Post']},
+  {id:'clips', name:'Clipping batch', tag:'t-clip', priority:'medium', items:['Watch VOD and mark timestamps','Cut clips','Captions','Export','Upload']},
+  {id:'pros', name:'Outreach session', tag:'t-pros', priority:'medium', items:['Find 10 leads','Send DMs','Log replies','Schedule follow-ups']},
+  {id:'study', name:'Study session', tag:'t-study', priority:'low', items:['Watch','Take notes','Practice what I learned']}
+];
+const userTemplates = () => Array.isArray(state.cardTemplates) ? state.cardTemplates : (state.cardTemplates = []);
+const allTemplates = () => [...CARD_TEMPLATES, ...userTemplates()];
+
+/* ---------- clients (mini CRM) ---------- */
+const clients = () => Array.isArray(state.clients) ? state.clients : (state.clients = []);
+const clientOf = id => clients().find(x => x.id === id);
+function clientStats(cl){
+  const jobs = state.cards.filter(c => c.clientId === cl.id);
+  const paidTx = jobs.map(c => c.paidTx && F().entries.find(e => e.id === c.paidTx)).filter(Boolean);
+  const paid = paidTx.reduce((a,e)=>a+Number(e.amount||0),0);
+  const unpaid = jobs.filter(c => c.status==='done' && !c.paidTx);
+  const ms = jobs.reduce((a,c)=>a+spent(c.id),0);
+  const last = jobs.reduce((a,c)=>Math.max(a, c.doneAt||c.createdAt||0),0);
+  return {jobs:jobs.length, open:jobs.filter(c=>c.status!=='done').length, paid, unpaid, ms, last, rate: ms>=5*60000 && paid ? paid/(ms/3600000) : 0};
+}
+function clientsHTML(){
+  const list = clients().slice().sort((a,b)=>clientStats(b).last-clientStats(a).last);
+  return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Clients</h2><button class="btn" id="addClient">+ Client</button></div>
+    ${list.length ? `<div class="clients">${list.map(cl => { const S = clientStats(cl);
+      return `<div class="client" data-client="${cl.id}">
+        <div class="cl-top"><strong>${esc(cl.name)}</strong>${S.unpaid.length?`<span class="cl-due">${S.unpaid.length} unpaid</span>`:''}</div>
+        <div class="meta"><span>${S.jobs} job${S.jobs===1?'':'s'}${S.open?` · ${S.open} open`:''}</span><span>· ${money(S.paid)} paid</span>${S.rate?`<span class="rate">· ${money(S.rate)}/h</span>`:''}${S.last?`<span>· last ${new Date(S.last).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</div>
+        ${cl.contact?`<div class="cl-contact">${esc(cl.contact)}</div>`:''}
+      </div>`; }).join('')}</div>`
+      : '<div class="empty">Add the people you edit for. Link cards to a client to see jobs, payments, unpaid work and your rate per client.</div>'}`;
+}
+function editClient(id){
+  const existing = id ? clientOf(id) : null;
+  const cl = existing ? {...existing} : {id:uid(), name:'', contact:'', price:'', notes:'', link:''};
+  const S = existing ? clientStats(existing) : null;
+  const jobs = existing ? state.cards.filter(c=>c.clientId===cl.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)) : [];
+  openModal(`<h2>${existing?esc(cl.name):'New client'}</h2>
+    ${S?`<div class="wr-grid"><div><span>Jobs</span><b>${S.jobs}</b></div><div><span>Paid</span><b class="ok">${money(S.paid)}</b></div><div><span>Time</span><b>${fmtDur(S.ms)}</b></div><div><span>Per hour</span><b>${S.rate?money(S.rate):'—'}</b></div></div>`:''}
+    <div class="field"><label>Name</label><input id="cl-name" value="${esc(cl.name)}" autofocus placeholder="e.g. Lucas – fitness channel"></div>
+    <div class="row"><div class="field"><label>Contact (Discord, WhatsApp, email)</label><input id="cl-contact" value="${esc(cl.contact)}" placeholder="@lucas"></div>
+    <div class="field"><label>Usual price (${esc(F().currency)})</label><input id="cl-price" type="number" min="0" step="0.01" value="${esc(cl.price)}" placeholder="per video"></div></div>
+    <div class="field"><label>Link (channel, Drive folder)</label><input id="cl-link" value="${esc(cl.link)}" placeholder="https://…"></div>
+    <div class="field"><label>Notes</label><textarea id="cl-notes" placeholder="Style, deadlines, preferences…">${esc(cl.notes)}</textarea></div>
+    ${jobs.length?`<h3 class="wr-h">Jobs</h3><div class="fg-list">${jobs.slice(0,8).map(c=>`<div class="tx"><span class="tx-desc">${esc(c.title)}</span><span class="tx-date" style="width:auto">${c.status==='done'?(c.paidTx?'paid':'<span style="color:var(--p-medium)">unpaid</span>'):'open'}</span></div>`).join('')}</div>`:''}
+    <div class="actions">${existing?'<button class="btn danger left" id="cl-del">Delete</button>':''}
+      ${safeUrl(cl.link)?`<a class="btn" href="${esc(cl.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open link</a>`:''}
+      <button class="btn" id="cl-cancel">Cancel</button><button class="btn primary" id="cl-save">Save</button></div>`, m => {
+    m.querySelector('#cl-cancel').onclick = closeModal;
+    if (existing) m.querySelector('#cl-del').onclick = () => askConfirm('Delete this client? Their cards stay, without the client.', () => {
+      state.clients = clients().filter(x=>x.id!==cl.id); state.cards.forEach(c=>{ if (c.clientId===cl.id) c.clientId=''; });
+      save(); closeModal(); render(); toast('Client deleted'); }, 'Delete');
+    m.querySelector('#cl-save').onclick = () => {
+      cl.name = m.querySelector('#cl-name').value.trim(); if (!cl.name){ toast('Name is required'); return; }
+      cl.contact = m.querySelector('#cl-contact').value.trim(); cl.price = Number(m.querySelector('#cl-price').value)||'';
+      cl.link = m.querySelector('#cl-link').value.trim(); cl.notes = m.querySelector('#cl-notes').value;
+      if (existing) Object.assign(existing, cl); else clients().push(cl);
+      save(); closeModal(); render(); toast('Client saved');
+    };
+  });
+}
+
+/* ---------- content pipeline ---------- */
+const STAGES = [{id:'idea',name:'Idea'},{id:'script',name:'Script'},{id:'recorded',name:'Recorded'},{id:'edited',name:'Edited'},{id:'posted',name:'Posted'}];
+const isContent = c => c.tagId === 't-own';
+const stageOf = c => c.stage || (c.status==='done' ? 'posted' : 'idea');
+const boardCols = () => ui.boardMode==='content' ? STAGES : COLUMNS;
+function setStage(c, stage){
+  c.stage = stage;
+  if (stage==='posted') setStatus(c,'done');
+  else if (c.status==='done') setStatus(c,'doing');
+  else if (stage!=='idea' && c.status==='todo') c.status = 'doing';
+}
+
+/* ---------- focus streak ---------- */
+function focusStreak(){
+  const hit = i => { const g = goalFor(addDays(-i)); return g && focusStats(startOfDay(-i), startOfDay(-i+1)).total >= g*60000; };
+  let n = 0, i = hit(0) ? 0 : 1;          // today still counts as "in progress"
+  for (; i < 365; i++){ if (hit(i)) n++; else break; }
+  const best = Math.max(n, state.bestStreak||0);
+  if (best !== (state.bestStreak||0)) state.bestStreak = best;
+  return {n, best, today: hit(0)};
+}
+
+/* ---------- full-screen focus mode ---------- */
+let fmTick = 0;
+function openFocusMode(){
+  const tm = state.timer, c = tm && cardOf(tm.cardId); if (!c) return;
+  closeFocusMode();
+  const el = document.createElement('div'); el.id = 'focusMode'; el.className = 'fm';
+  const draw = () => {
+    const cc = cardOf(tm.cardId); if (!cc || !state.timer) return closeFocusMode();
+    const g = goalFor(todayStr()), today = focusStats(startOfDay(0), Date.now()).total;
+    el.innerHTML = `<div class="fm-in">
+      <div class="fm-tag">${tagHTML(tagOf(cc.tagId))}</div>
+      <h1>${esc(cc.title)}</h1>
+      <div class="fm-clock" id="fmClock"></div>
+      ${g?`<div class="fm-goal"><div class="bar big"><i style="width:${Math.min(100,Math.round(today/60000/g*100))}%"></i></div><span>${fmtDur(today)} of today's ${fmtDur(g*60000)}</span></div>`:''}
+      ${cc.checklist.length?`<div class="fm-list">${cc.checklist.map(i=>`<label class="${i.done?'done':''}"><input type="checkbox" data-fmi="${i.id}" ${i.done?'checked':''}> ${esc(i.text)}</label>`).join('')}</div>`:''}
+      <div class="fm-actions"><button class="btn" id="fmExit">Exit full screen</button><button class="btn" id="fmStop">Stop timer</button><button class="btn primary" id="fmDone">Mark done</button></div>
+    </div>`;
+    tickClock();
+  };
+  const tickClock = () => { const k = el.querySelector('#fmClock'); if (!k || !state.timer) return; const s = Math.floor(elapsed()/1000);
+    k.textContent = `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+  el.addEventListener('click', e => {
+    if (e.target.id==='fmExit') return closeFocusMode();
+    if (e.target.id==='fmStop'){ closeFocusMode(); return stopTimer(); }
+    if (e.target.id==='fmDone'){ closeFocusMode(); return toggleDone(tm.cardId); }
+  });
+  el.addEventListener('change', e => { const id = e.target.dataset.fmi; if (!id) return; const it = cardOf(tm.cardId).checklist.find(x=>x.id===id); if (it){ it.done = e.target.checked; save(); draw(); } });
+  document.body.appendChild(el); draw();
+  requestAnimationFrame(()=>el.classList.add('open'));
+  fmTick = setInterval(tickClock, 1000);
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => el._lock = l).catch(()=>{}); } catch(e){}
+}
+function closeFocusMode(){
+  clearInterval(fmTick);
+  const el = document.getElementById('focusMode'); if (!el) return;
+  try { el._lock && el._lock.release(); } catch(e){}
+  el.remove();
+}
+document.addEventListener('keydown', e => { if (e.key==='Escape' && document.getElementById('focusMode')) closeFocusMode(); });
+
 /* ---------- phone helpers ---------- */
 const isPhone = () => window.matchMedia ? matchMedia('(max-width:760px)').matches : innerWidth <= 760;
 function fabAction(){
@@ -1669,8 +1834,9 @@ function fabAction(){
       <button class="sheet-item" data-fa="in"><b>+ Income</b><span>Client payment, salary…</span></button>
       <button class="sheet-item" data-fa="out"><b>&minus; Expense</b><span>Something you paid</span></button>
       <button class="sheet-item" data-fa="bill"><b>Monthly bill</b><span>Rent, phone, subscriptions</span></button>
+      <button class="sheet-item" data-fa="client"><b>Client</b><span>Someone you edit for</span></button>
       <button class="sheet-item" data-fa="reward"><b>Unlock</b><span>A reward for a balance level</span></button></div>`, m => {
-      m.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const k=b.dataset.fa; closeModal(); setTimeout(()=> k==='bill'?editBill(null):k==='reward'?editReward(null):editEntry(k), 180); });
+      m.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const k=b.dataset.fa; closeModal(); setTimeout(()=> k==='bill'?editBill(null):k==='client'?editClient(null):k==='reward'?editReward(null):editEntry(k), 180); });
     });
   if (ui.view==='agenda') return window.open('https://calendar.google.com/calendar/r/eventedit','_blank','noopener');
   return editCard(null, ui.view==='board' ? ui.mobileCol : undefined);
@@ -1720,8 +1886,8 @@ async function enableNotify(){
 async function showNote(title, body){
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) return reg.showNotification(title, {body, icon:'icons/icon-192.png', badge:'icons/icon-192.png', tag:'cavern-daily'});
-    new Notification(title, {body, icon:'icons/icon-192.png'});
+    if (reg) return reg.showNotification(title, {body, icon:'icons/icon-192-v2.png', badge:'icons/icon-192-v2.png', tag:'cavern-daily'});
+    new Notification(title, {body, icon:'icons/icon-192-v2.png'});
   } catch(e){}
 }
 function dailyCheck(force){
@@ -1766,13 +1932,14 @@ $('#overlay').addEventListener('mousedown', e => { if (e.target.id==='overlay') 
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
 
 /* ---------- card editor ---------- */
-function editCard(id, presetStatus){
+function editCard(id, presetStatus, preset){
   const existing = id ? cardOf(id) : null;
   const c = existing ? JSON.parse(JSON.stringify(existing)) :
-    {id:uid(), title:'', desc:'', tagId: [...ui.tagFilter][0] || state.tags[0]?.id || '', priority:'medium', due:'', status:presetStatus||'todo', checklist:[], createdAt:Date.now(), doneAt:null};
+    {id:uid(), title:'', desc:'', tagId: [...ui.tagFilter][0] || state.tags[0]?.id || '', priority:'medium', due:'', status:presetStatus||'todo', checklist:[], createdAt:Date.now(), doneAt:null, ...(preset||{})};
   const opts = (arr, sel) => arr.map(o=>`<option value="${o.id}" ${o.id===sel?'selected':''}>${esc(o.name)}</option>`).join('');
   openModal(`
     <h2>${existing?'Edit card':'New card'}</h2>
+    ${existing?'':`<div class="field"><label>Start from a template</label><div class="tpl-row">${allTemplates().map(t=>`<button class="chip" data-ctpl="${t.id}">${esc(t.name)}</button>`).join('')}</div></div>`}
     <div class="field"><label>Title</label><input id="f-title" value="${esc(c.title)}" autofocus placeholder="What needs to happen?"></div>
     <div class="field"><label>Description</label><textarea id="f-desc" placeholder="Details, links, notes…">${esc(c.desc)}</textarea></div>
     <div class="row3">
@@ -1784,6 +1951,10 @@ function editCard(id, presetStatus){
       <div class="field"><label>Due date (optional)</label><input type="date" id="f-due" value="${esc(c.due)}"></div>
       <div class="field"><label>Repeat</label><select id="f-rep">${opts(REPEATS,c.repeat||'')}</select></div>
     </div>
+    <div class="row">
+      <div class="field"><label>Client (optional)</label><select id="f-client"><option value="">No client</option>${clients().map(x=>`<option value="${x.id}" ${x.id===c.clientId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+      <div class="field" id="f-stage-wrap"><label>Content stage</label><select id="f-stage">${STAGES.map(x=>`<option value="${x.id}" ${x.id===stageOf(c)?'selected':''}>${x.name}</option>`).join('')}</select></div>
+    </div>
     <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
     <div class="field"><label>Checklist <span id="cl-prog"></span></label>
       <div id="cl"></div>
@@ -1791,6 +1962,7 @@ function editCard(id, presetStatus){
     </div>
     <div class="actions">
       ${existing?'<button class="btn danger left" id="f-del">Delete</button>':''}
+      ${existing && c.checklist.length ? '<button class="btn" id="f-savetpl">Save as template</button>' : ''}
       ${existing && c.status!=='done' ? `<button class="btn" id="f-timer">${state.timer&&state.timer.cardId===c.id?'&#9632; Stop timer':'&#9654; Start timer'}</button>`:''}
       ${existing && spent(c.id) ? `<span class="spent">&#9201; ${fmtDur(spent(c.id))}</span>`:''}
       <button class="btn" id="f-cancel">Cancel</button>
@@ -1815,6 +1987,23 @@ function editCard(id, presetStatus){
       const row = e.target.closest('.cl-item'); c.checklist = c.checklist.filter(i=>i.id!==row.dataset.i); drawCL();
     });
     m.querySelector('#f-cancel').onclick = closeModal;
+    const stageVis = () => { m.querySelector('#f-stage-wrap').hidden = m.querySelector('#f-tag').value !== 't-own'; };
+    stageVis(); m.querySelector('#f-tag').addEventListener('change', stageVis);
+    m.querySelectorAll('[data-ctpl]').forEach(b => b.onclick = () => {
+      const t = allTemplates().find(x=>x.id===b.dataset.ctpl); if (!t) return;
+      if (state.tags.some(x=>x.id===t.tag)) m.querySelector('#f-tag').value = t.tag;
+      m.querySelector('#f-prio').value = t.priority || 'medium';
+      if (t.stage) m.querySelector('#f-stage').value = t.stage;
+      const have = new Set(c.checklist.map(i=>i.text));
+      t.items.forEach(x => { if (!have.has(x)) c.checklist.push({id:uid(), text:x, done:false}); });
+      drawCL(); stageVis();
+      const ti = m.querySelector('#f-title'); if (!ti.value.trim()) ti.value = t.name+': '; ti.focus();
+    });
+    const stb = m.querySelector('#f-savetpl'); if (stb) stb.onclick = () => {
+      const name = m.querySelector('#f-title').value.trim() || 'My template';
+      userTemplates().push({id:'u'+uid(), name, tag:m.querySelector('#f-tag').value, priority:m.querySelector('#f-prio').value, items:c.checklist.map(i=>i.text).filter(Boolean)});
+      save(); toast('Saved as template');
+    };
     const tb = m.querySelector('#f-timer'); if (tb) tb.onclick = () => { closeModal(); startTimer(c.id); };
     if (existing) m.querySelector('#f-del').onclick = () => {
       askConfirm('Delete this card? This cannot be undone.', () => {
@@ -1836,9 +2025,12 @@ function editCard(id, presetStatus){
       const wantPin = m.querySelector('#f-pin').checked;
       if (wantPin && !c.pinned && state.cards.filter(x=>x.pinned && x.status!=='done' && x.id!==c.id).length >= 3){ toast('Top 3 is full. Unstar one first.'); return; }
       c.pinned = wantPin;
+      c.clientId = m.querySelector('#f-client').value;
+      if (m.querySelector('#f-tag').value==='t-own') c.stage = m.querySelector('#f-stage').value;
       c.checklist = c.checklist.filter(i=>i.text.trim());
       if (existing) Object.assign(existing, c); else state.cards.push(c);
       setStatus(existing || c, st);
+      const cc = existing || c; if (cc.tagId==='t-own' && cc.stage==='posted' && cc.status!=='done') setStatus(cc,'done');
       save(); closeModal(); render(); toast(existing?'Card saved':'Card created');
     };
     m.querySelector('#f-title').onkeydown = e => { if (e.key==='Enter') m.querySelector('#f-save').click(); };
@@ -1985,14 +2177,14 @@ function askPayment(id){
   const c = cardOf(id); if (!c || c.status!=='done' || c.paidTx) return;
   openModal(`<h2>Client payment</h2>
     <p class="fin-help">You finished <b style="color:var(--text)">${esc(c.title)}</b>. How much did you receive? It goes to Finances as income.</p>
-    <div class="row"><div class="field"><label>Amount (${esc(F().currency)})</label><input id="p-amt" type="number" min="0" step="0.01" inputmode="decimal" autofocus placeholder="0.00"></div>
+    <div class="row"><div class="field"><label>Amount (${esc(F().currency)})</label><input id="p-amt" type="number" min="0" step="0.01" inputmode="decimal" autofocus placeholder="0.00" value="${esc((clientOf(c.clientId)||{}).price||'')}"></div>
     <div class="field"><label>Date</label><input id="p-date" type="date" value="${todayStr()}"></div></div>
     <div class="actions"><button class="btn" id="p-skip">Not paid yet</button><button class="btn primary" id="p-save">Add income</button></div>`, m => {
     m.querySelector('#p-skip').onclick = () => { closeModal(); toast('You can log it later in Finances'); };
     const go = () => {
       const amt = Number(m.querySelector('#p-amt').value);
       if (!(amt>0)){ toast('Enter an amount above zero'); return; }
-      const tx = {id:uid(), type:'in', amount:amt, date:m.querySelector('#p-date').value||todayStr(), desc:'Client: '+c.title, createdAt:Date.now(), cardId:c.id};
+      const tx = {id:uid(), type:'in', amount:amt, date:m.querySelector('#p-date').value||todayStr(), desc:'Client: '+(clientOf(c.clientId)?clientOf(c.clientId).name+' – ':'')+c.title, createdAt:Date.now(), cardId:c.id};
       F().entries.push(tx); c.paidTx = tx.id;
       save(); closeModal(); render();
       const h = spent(c.id) >= 5*60000 ? amt/(spent(c.id)/3600000) : 0;
@@ -2014,6 +2206,7 @@ document.querySelector('nav.views').addEventListener('click', e => { const b=e.t
 $('#search').addEventListener('input', e => { ui.search = e.target.value; render(); });
 $('#newCard').onclick = () => editCard(null);
 $('#fab').onclick = fabAction;
+$('#boardMode').addEventListener('click', e => { const bm = e.target.closest('[data-bm]'); if (bm){ ui.boardMode = bm.dataset.bm; ui.mobileCol = boardCols()[0].id; render(); } });
 document.addEventListener('submit', e => { if (e.target.id==='quickForm') quickAdd(e); });
 document.addEventListener('input', e => { if (e.target.id==='quickIn') quickPreview(); });
 $('#syncBtn').onclick = openSync;
@@ -2031,6 +2224,7 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
   if (e.target.closest('#setFocusGoal')) return editFocusGoal();
+  if (e.target.closest('[data-fm]')) return openFocusMode();
   if (e.target.closest('[data-stop]')) return stopTimer();
   const pl = e.target.closest('[data-play]'); if (pl) return startTimer(pl.dataset.play);
   const pn = e.target.closest('[data-pin]'); if (pn) return togglePin(pn.dataset.pin);
@@ -2044,6 +2238,7 @@ $('#view-goals').addEventListener('click', e => {
 });
 $('#board').addEventListener('click', e => {
   if (e.target.id==='toggleArchived'){ ui.showArchived = !ui.showArchived; return render(); }
+  const as = e.target.closest('[data-addstage]'); if (as) return editCard(null, as.dataset.addstage==='posted'?'done':as.dataset.addstage==='idea'?'todo':'doing', {tagId:'t-own', stage:as.dataset.addstage});
   const a = e.target.closest('[data-add]'); if (a) return editCard(null, a.dataset.add);
   const c = e.target.closest('.card'); if (c) editCard(c.dataset.id);
 });
@@ -2056,7 +2251,7 @@ $('#colTabs').addEventListener('click', e => {
 $('#board').addEventListener('scroll', () => {
   const board = $('#board'); const w = board.clientWidth; if (!w) return;
   const idx = Math.round(board.scrollLeft / (board.firstElementChild?.offsetWidth || w));
-  const col = COLUMNS[Math.min(idx, COLUMNS.length-1)].id;
+  const cs = boardCols(); const col = cs[Math.min(idx, cs.length-1)].id;
   if (col!==ui.mobileCol){ ui.mobileCol=col; document.querySelectorAll('#colTabs button').forEach(x=>x.classList.toggle('active', x.dataset.col===col)); }
 }, {passive:true});
 
@@ -2079,11 +2274,11 @@ $('#board').addEventListener('dragover', e => {
 $('#board').addEventListener('drop', e => {
   const col = e.target.closest('.column'); if (!col || !dragId) return;
   e.preventDefault();
-  const card = cardOf(dragId); const status = col.dataset.status;
+  const card = cardOf(dragId); const status = col.dataset.status, stage = col.dataset.stage;
   // find the card the drop lands before
   const others = [...col.querySelectorAll('.card:not(.dragging)')];
   const before = others.find(el => { const r = el.getBoundingClientRect(); return e.clientY < r.top + r.height/2; });
-  setStatus(card, status);
+  if (stage) setStage(card, stage); else setStatus(card, status);
   state.cards.splice(state.cards.indexOf(card),1);
   const idx = before ? state.cards.findIndex(c=>c.id===before.dataset.id) : -1;
   if (idx<0) state.cards.push(card); else state.cards.splice(idx,0,card);
