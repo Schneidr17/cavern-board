@@ -1839,6 +1839,7 @@ function fabAction(){
       m.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const k=b.dataset.fa; closeModal(); setTimeout(()=> k==='bill'?editBill(null):k==='client'?editClient(null):k==='reward'?editReward(null):editEntry(k), 180); });
     });
   if (ui.view==='agenda') return window.open('https://calendar.google.com/calendar/r/eventedit','_blank','noopener');
+  if (ui.view==='board' && ui.boardMode==='content'){ const st = ui.mobileCol; return editCard(null, st==='posted'?'done':st==='idea'?'todo':'doing', {tagId:'t-own', stage:st}); }
   return editCard(null, ui.view==='board' ? ui.mobileCol : undefined);
 }
 function openMenu(){
