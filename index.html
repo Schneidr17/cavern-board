@@ -1724,20 +1724,45 @@ function evParts(e){
   return {all, date, endDate, start: all ? '09:00' : (e.start.dateTime || '').slice(11,16), end: all ? '10:00' : ((e.end && e.end.dateTime) || '').slice(11,16)};
 }
 function agRefreshAll(){ AG.month = {}; agendaLoad(true); }
+function deleteEvent(ev, when){
+  const go = async series => {
+    try { await bcall('delete', {calendarId:ev._calId, id:ev.id, when, series:!!series}); sfx('delete'); closeModal(); toast(series ? 'All repeats deleted' : 'Event deleted'); agRefreshAll(); }
+    catch(err){ toast(err.message || 'Could not delete the event'); }
+  };
+  if (!ev.recurring) return askConfirm('Delete this event from Google Calendar? You cannot undo this here.', () => go(false), 'Delete');
+  closeModal();
+  setTimeout(() => openModal(`<h2>Delete repeating event</h2>
+    <p class="fin-help">“${esc(ev.summary || '(No title)')}” repeats. What do you want to delete?</p>
+    <div class="sheet-list">
+      <button class="sheet-item" data-dl="one"><b>Only this day</b><span>${esc(dayLabel(evDay(ev)))}</span></button>
+      <button class="sheet-item qa-del" data-dl="all"><b>All repeats</b><span>Removes the whole series from Google Calendar</span></button>
+    </div>
+    <div class="actions"><button class="btn primary" id="dl-cancel">Cancel</button></div>`, m => {
+    m.querySelector('#dl-cancel').onclick = closeModal;
+    m.querySelector('[data-dl="one"]').onclick = () => go(false);
+    m.querySelector('[data-dl="all"]').onclick = () => askConfirm('Delete every repeat of this event? You cannot undo this here.', () => go(true), 'Delete all');
+  }), 200);
+}
 function editEvent(ev, presetDate){
   if (!bridgeOn()){
     if (ev && httpsUrl(ev.htmlLink)) return window.open(ev.htmlLink, '_blank', 'noopener');
     return openBridgeSetup();
   }
   const writable = AG.cals.filter(c => c.writable), p = ev ? evParts(ev) : null;
-  const multi = p && p.endDate !== p.date;
-  if (ev && (ev.recurring || multi || !writable.some(c => c.id === ev._calId))){
+  const multi = p && p.endDate !== p.date, canWrite = ev && writable.some(c => c.id === ev._calId);
+  const when = ev ? (ev.start.dateTime || (ev.start.date + 'T12:00:00')) : '';
+  const oldScript = ev && ev.recurring && (!state.gcalBridge || (state.gcalBridge.version||1) < 2);
+  if (ev && (multi || !canWrite || oldScript)){
     return openModal(`<h2>${esc(ev.summary || '(No title)')}</h2>
       <div class="meta" style="margin-bottom:10px"><span class="ag-dot" style="background:${ev._color}"></span><span>${esc(ev._cal || '')}</span></div>
       <p class="fin-help">${esc(dayLabel(p.date))} · ${esc(evTime(ev))}${ev.location ? ' · ' + esc(ev.location) : ''}</p>
       ${ev.description ? `<p class="ev-desc">${esc(ev.description)}</p>` : ''}
-      <p class="fin-help">${ev.recurring ? 'Repeating events are changed in Google Calendar.' : multi ? 'Events that span several days are changed in Google Calendar.' : 'This calendar is read-only.'}</p>
-      <div class="actions">${httpsUrl(ev.htmlLink) ? `<a class="btn" href="${esc(ev.htmlLink)}" target="_blank" rel="noopener" style="text-decoration:none">Open in Google Calendar</a>` : ''}<button class="btn primary" id="ev-ok">Close</button></div>`, m => { m.querySelector('#ev-ok').onclick = closeModal; });
+      <p class="fin-help">${!canWrite ? 'This calendar is read-only (holidays or a calendar someone shared with you).' : oldScript ? 'To change repeating events here, update the calendar script once: ⚙ → Google Calendar editing → Update script.' : 'Events that span several days are changed in Google Calendar. You can delete it here.'}</p>
+      <div class="actions">${canWrite && !oldScript ? '<button class="btn danger left" id="ev-del">Delete</button>' : ''}${httpsUrl(ev.htmlLink) ? `<a class="btn" href="${esc(ev.htmlLink)}" target="_blank" rel="noopener" style="text-decoration:none">Open in Google Calendar</a>` : ''}${oldScript ? '<button class="btn" id="ev-upd">Update script</button>' : ''}<button class="btn primary" id="ev-ok">Close</button></div>`, m => {
+      m.querySelector('#ev-ok').onclick = closeModal;
+      const up = m.querySelector('#ev-upd'); if (up) up.onclick = () => { closeModal(); setTimeout(() => openBridgeSetup(true), 200); };
+      const dl = m.querySelector('#ev-del'); if (dl) dl.onclick = () => deleteEvent(ev, when);
+    });
   }
   if (!writable.length){ toast('No calendar can be edited yet. Press Refresh in Agenda.'); return; }
   const s0 = nextHalfHour();
@@ -1754,23 +1779,21 @@ function editEvent(ev, presetDate){
     </div>
     <div class="field"><label>Location (optional)</label><input id="ev-loc" value="${esc(e.location)}" placeholder="Address or meeting link"></div>
     <div class="field"><label>Notes (optional)</label><textarea id="ev-desc">${esc(e.description)}</textarea></div>
+    ${ev && ev.recurring ? '<p class="fin-help">This is a repeating event. Saving changes only this day.</p>' : ''}
     <div class="field"><label>Reminder</label><select id="ev-rem">${REM.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
     <div class="actions">${ev ? '<button class="btn danger left" id="ev-del">Delete</button>' : ''}<button class="btn" id="ev-cancel">Cancel</button><button class="btn primary" id="ev-save">Save</button></div>`, m => {
     const allBox = m.querySelector('#ev-all'), times = m.querySelector('.ev-times');
     const sync = () => { times.hidden = allBox.checked; }; sync(); allBox.onchange = sync;
     m.querySelector('#ev-start').onchange = ev2 => { const en = m.querySelector('#ev-end'); if (!en.value || en.value <= ev2.target.value) en.value = plusHour(ev2.target.value); };
     m.querySelector('#ev-cancel').onclick = closeModal;
-    if (ev) m.querySelector('#ev-del').onclick = () => askConfirm('Delete this event from Google Calendar? You cannot undo this here.', async () => {
-      try { await bcall('delete', {calendarId:ev._calId, id:ev.id}); sfx('delete'); toast('Event deleted'); closeModal(); agRefreshAll(); }
-      catch(err){ toast(err.message || 'Could not delete the event'); }
-    }, 'Delete');
+    if (ev) m.querySelector('#ev-del').onclick = () => deleteEvent(ev, when);
     m.querySelector('#ev-save').onclick = async () => {
       const title = m.querySelector('#ev-title').value.trim(); if (!title){ toast('Add a title'); return; }
       const all = allBox.checked, date = m.querySelector('#ev-date').value, start = m.querySelector('#ev-start').value, end = m.querySelector('#ev-end').value;
       if (!date){ toast('Choose a date'); return; }
       if (!all && (!start || !end || end <= start)){ toast('The end time must be after the start'); return; }
       const btn = m.querySelector('#ev-save'); btn.disabled = true; btn.textContent = 'Saving…';
-      const payload = {calendarId: ev ? ev._calId : m.querySelector('#ev-cal').value, id: ev ? ev.id : '', title, allDay:all, date, start, end,
+      const payload = {calendarId: ev ? ev._calId : m.querySelector('#ev-cal').value, id: ev ? ev.id : '', when, title, allDay:all, date, start, end,
         location:m.querySelector('#ev-loc').value.trim(), description:m.querySelector('#ev-desc').value, reminder:m.querySelector('#ev-rem').value};
       try { await bcall(ev ? 'update' : 'create', payload); sfx('add'); toast(ev ? 'Event updated' : 'Event added to Google Calendar'); closeModal(); agRefreshAll(); }
       catch(err){ btn.disabled = false; btn.textContent = 'Save'; toast(err.message || 'Could not save the event'); }
@@ -1794,6 +1817,7 @@ const BRIDGE_SCRIPT = String.raw`// Cavern Board - Google Calendar bridge
 // Lets your Cavern app read and edit your Google calendars. It only answers requests that carry your key.
 // Deploy: Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone.
 var KEY = '__KEY__';
+var VERSION = 2;
 
 function doGet(e) { return reply_(route_((e && e.parameter) || {})); }
 function doPost(e) {
@@ -1808,7 +1832,7 @@ function route_(p) {
   if (!p || p.key !== KEY) return { ok: false, error: 'bad_key' };
   try {
     switch (p.action) {
-      case 'ping': return { ok: true, email: Session.getEffectiveUser().getEmail() };
+      case 'ping': return { ok: true, email: Session.getEffectiveUser().getEmail(), version: VERSION };
       case 'list': return { ok: true, calendars: calendars_(), events: list_(p) };
       case 'create': return { ok: true, event: create_(p) };
       case 'update': return { ok: true, event: update_(p) };
@@ -1872,9 +1896,17 @@ function create_(p) {
   return shape_(ev, cal, tz);
 }
 function find_(p) {
-  var cal = cal_(p.calendarId), ev = cal.getEventById(p.id);
+  var cal = cal_(p.calendarId), ev = null;
+  if (p.when) {
+    // one occurrence of a repeating event: look it up by its start time
+    var w = new Date(p.when), list = cal.getEvents(new Date(w.getTime() - 60000), new Date(w.getTime() + 86400000));
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i].isAllDayEvent() ? list[i].getAllDayStartDate() : list[i].getStartTime();
+      if (list[i].getId() === p.id && Math.abs(s.getTime() - w.getTime()) < 43200000) { ev = list[i]; break; }
+    }
+  }
+  if (!ev) ev = cal.getEventById(p.id);
   if (!ev) throw new Error('Event not found');
-  if (ev.isRecurringEvent()) throw new Error('Repeating events are changed in Google Calendar');
   return { cal: cal, ev: ev };
 }
 function update_(p) {
@@ -1887,20 +1919,49 @@ function update_(p) {
   remind_(ev, p.reminder);
   return shape_(ev, f.cal, tz);
 }
-function remove_(p) { find_(p).ev.deleteEvent(); }
+function remove_(p) {
+  var ev = find_(p).ev;
+  if (p.series && ev.isRecurringEvent()) ev.getEventSeries().deleteEventSeries();
+  else ev.deleteEvent();
+}
 `;
-function openBridgeSetup(){
+function openBridgeSetup(update){
   if (window.claude){ toast('Calendar editing works in the app on your phone and PC.'); return; }
   const b = bridge();
-  if (b) return openModal(`<h2>Google Calendar editing</h2>
+  if (b && !update) return openModal(`<h2>Google Calendar editing</h2>
     <p class="fin-help">Connected${b.email ? ' as <b style="color:var(--text)">' + esc(b.email) + '</b>' : ''}. Create, change and delete events from the Agenda tab on every device.</p>
-    <div class="actions"><button class="btn danger left" id="br-off">Disconnect</button><button class="btn" id="br-test">Test</button><button class="btn primary" id="br-ok">Done</button></div>`, m => {
+    ${(b.version||1) < 2 ? '<p class="fin-help">A newer script lets you change and delete repeating events. Press Update script.</p>' : ''}
+    <div class="actions"><button class="btn danger left" id="br-off">Disconnect</button><button class="btn" id="br-upd">Update script</button><button class="btn" id="br-test">Test</button><button class="btn primary" id="br-ok">Done</button></div>`, m => {
     m.querySelector('#br-ok').onclick = closeModal;
-    m.querySelector('#br-test').onclick = async () => { try { await bcall('ping'); toast('Google Calendar answers ✓'); } catch(err){ toast(err.message); } };
+    m.querySelector('#br-test').onclick = async () => { try { const r = await bcall('ping'); state.gcalBridge.version = r.version || 1; save(); toast('Google Calendar answers ✓'); } catch(err){ toast(err.message); } };
+    m.querySelector('#br-upd').onclick = () => { closeModal(); setTimeout(() => openBridgeSetup(true), 200); };
     m.querySelector('#br-off').onclick = () => askConfirm('Stop editing Google Calendar from Cavern on all your devices? Your events stay in Google.', () => {
       state.gcalBridge = null; save(); closeModal(); AG.source = ''; AG.month = {}; agendaInit(); toast('Calendar editing turned off'); }, 'Disconnect');
   });
   const script = BRIDGE_SCRIPT.replace('__KEY__', bridgeKey());
+  if (update) return openModal(`<h2>Update the calendar script</h2>
+    <ol class="steps">
+      <li>Press <b>Copy script</b>, then open your Cavern project on <b>script.google.com</b>.</li>
+      <li>Select all the old code, paste over it and press <b>Save</b> (Ctrl+S).</li>
+      <li>Press <b>Deploy → Manage deployments</b>, click the pencil ✏️, set <b>Version: New version</b> (keep <b>Who has access: Anyone</b>) and press <b>Deploy</b>.</li>
+      <li>If Google asks again, press <b>Authorize access</b> → <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>.</li>
+      <li>Come back and press <b>Check</b>. The link stays the same.</li>
+    </ol>
+    <div class="br-copy"><button class="btn primary" id="br-copy">Copy script</button><a class="btn" href="https://script.google.com/home" target="_blank" rel="noopener" style="text-decoration:none">Open script.google.com</a></div>
+    <details class="br-raw"><summary>Show the script</summary><textarea id="br-text" readonly spellcheck="false">${esc(script)}</textarea></details>
+    <div class="actions"><button class="btn" id="br-cancel">Cancel</button><button class="btn primary" id="br-check">Check</button></div>`, m => {
+    m.querySelector('#br-cancel').onclick = closeModal;
+    m.querySelector('#br-copy').onclick = () => {
+      const fallback = () => { m.querySelector('.br-raw').open = true; const t = m.querySelector('#br-text'); t.focus(); t.select(); toast('Press Ctrl+C to copy'); };
+      try { navigator.clipboard.writeText(script).then(() => toast('Script copied'), fallback); } catch(e){ fallback(); }
+    };
+    m.querySelector('#br-check').onclick = async () => {
+      try { const r = await bcall('ping'); state.gcalBridge.version = r.version || 1; save();
+        if ((r.version||1) >= 2){ closeModal(); toast('Script updated ✓ You can now change repeating events'); agRefreshAll(); }
+        else toast('Still the old script. Make sure you chose "New version" when deploying.');
+      } catch(err){ toast(err.message); }
+    };
+  });
   openModal(`<h2>Edit Google Calendar in Cavern</h2>
     <p class="fin-help">One-time setup, about 3 minutes, easiest on the PC. It puts a small private script in your own Google account that lets Cavern read and edit your calendars. You do not need Google Cloud.</p>
     <ol class="steps">
@@ -1928,7 +1989,7 @@ function openBridgeSetup(){
       state.gcalBridge = {url, key};
       try {
         const r = await bcall('ping');
-        state.gcalBridge = {url, key, email: r.email || ''}; save();
+        state.gcalBridge = {url, key, email: r.email || '', version: r.version || 1}; save();
         try { localStorage.removeItem(BRIDGE_LS); } catch(e){}
         closeModal(); sfx('add'); toast('Google Calendar connected');
         AG.mode = 'live'; AG.source = 'bridge'; AG.month = {}; agendaLoad(true);
