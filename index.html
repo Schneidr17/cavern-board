@@ -1500,7 +1500,7 @@ async function bcall(action, params){
   } catch(e){
     if (e && e.name === 'AbortError') throw {code:'timeout', message:'Google took too long to answer. Try again.'};
     if (e && e.code) throw e;
-    throw {code:'network', message:'Could not reach Google Calendar. Check your internet.'};
+    throw {code:'network', message:'The calendar script did not let Cavern in. In Apps Script: Deploy → Manage deployments → ✏️ → Who has access: Anyone → Deploy. Then try again.'};
   } finally { clearTimeout(tm); }
 }
 async function agendaInit(){
