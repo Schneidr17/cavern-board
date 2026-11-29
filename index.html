@@ -882,6 +882,7 @@ button.ag-row:hover,a.ag-row:hover{background:rgba(255,255,255,.05);transform:no
 @media (prefers-reduced-motion:reduce){ #bgRidge .rg-back,#bgRidge .rg-front{transition:none} }
 header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2}
 #menuBtn svg{stroke-width:3.4}
+.qt-btn{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -2331,9 +2332,10 @@ function startTimer(cardId, mode){
   save(); render(); sfx('start'); toast('Focus timer started');
 }
 function stopTimer(quiet){
-  const hadPomo = !!state.pomo;
+  const hadPomo = !!state.pomo, qc = cardOf((state.timer && state.timer.cardId) || (state.pomo && state.pomo.cardId) || '');
   const dur = logFocus(Date.now());
   state.pomo = null;
+  if (qc && qc.quick){ if (dur >= 60000 || spent(qc.id) >= 60000) setStatus(qc, 'done'); else state.cards = state.cards.filter(x => x.id !== qc.id); }
   if (!quiet){ sfx('stop'); toast(dur >= 60000 ? `Logged ${fmtDur(dur)}` : hadPomo && !dur ? 'Pomodoro stopped' : 'Under 1 minute, not logged'); }
   save(); render();
   setTimeout(() => checkFocusGoal(), 600);
@@ -2406,7 +2408,7 @@ function focusHTML(){
   return `<div class="focus">
     <div class="focus-top"><div class="seg mini" id="timerMode"><button data-tmode="free" class="${cfg.mode==='free'?'on':''}">Timer</button><button data-tmode="pomo" class="${cfg.mode==='pomo'?'on':''}">Pomodoro</button></div>
       ${cfg.mode==='pomo' ? `<button class="btn ghost sm" id="pomoSet">${cfg.focus} / ${cfg.short} min</button>` : ''}</div>
-    ${live}
+    ${live || '<button class="btn primary sm qt-btn" id="quickTimer">&#9654; Start timer for something else</button>'}
     <div class="focus-nums"><div><span>Focus today</span><b>${fmtDur(today.total)}</b></div><div><span>This week</span><b>${fmtDur(week.total)}</b></div>
       <div><span>Daily average</span><b>${fmtDur(avg)}</b></div><div><span>Best hour</span><b>${week.best<0?'—':String(week.best).padStart(2,'0')+':00'}</b></div></div>
     ${goalBarHTML(today.total)}
@@ -3726,6 +3728,16 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.closest('[data-pnext]')) return pomoNext();
   if (e.target.closest('[data-pbreak]')) return pomoStartBreak();
   if (e.target.closest('#pomoSet')) return editPomoSettings();
+  if (e.target.closest('#quickTimer')) return openModal(`<h2>What are you working on?</h2>
+    <div class="field"><label>Name (optional)</label><input id="qt-name" autofocus placeholder="e.g. Answering clients"></div>
+    <div class="field"><label>Tag</label><select id="qt-tag">${state.tags.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>
+    <p class="fin-help">The time is saved in Focus and in the week review. When you stop, it is kept as a finished task.</p>
+    <div class="actions"><button class="btn" id="qt-cancel">Cancel</button><button class="btn primary" id="qt-go">Start</button></div>`, m => {
+    m.querySelector('#qt-cancel').onclick = closeModal;
+    const go = () => { const c = {id:uid(), title:m.querySelector('#qt-name').value.trim() || 'Free focus', desc:'', tagId:m.querySelector('#qt-tag').value, priority:'low', due:todayStr(), status:'todo', checklist:[], createdAt:Date.now(), doneAt:null, quick:true};
+      state.cards.push(c); closeModal(); startTimer(c.id); };
+    m.querySelector('#qt-go').onclick = go; m.querySelector('#qt-name').onkeydown = e2 => { if (e2.key==='Enter') go(); };
+  });
   const tmo = e.target.closest('[data-tmode]'); if (tmo){ setPomoCfg({mode: tmo.dataset.tmode}); render(); return; }
   if (e.target.closest('[data-pitem]')) return;
   const pl = e.target.closest('[data-play]'); if (pl) return startTimer(pl.dataset.play);
