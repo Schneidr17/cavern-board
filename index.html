@@ -1112,13 +1112,13 @@ function renderToday(){
   const cntToday = notDone(day(0));
   const cnt3 = [0,1,2,3,4,5,6].reduce((s,n)=>s+notDone(day(n)),0);
 
-  const item = (c, isOver) => `<div class="swipe" data-sid="${c.id}"><div class="swipe-bg" aria-hidden="true"><span class="sb-done">${c.status==='done'?'&#8634; Undo':'&#10003; Done'}</span><span class="sb-timer">${state.timer&&state.timer.cardId===c.id?'&#9632; Stop':'&#9654; Focus'}</span></div><div class="item ${isOver?'overdue':''} ${c.status==='done'?'done':''} ${c.pinned?'pinned':''}">
+  const item = (c, isOver) => `<div class="swipe" data-sid="${c.id}"><div class="swipe-bg" aria-hidden="true"><span class="sb-done">${c.status==='done'?'&#8634; Undo':'&#10003; Done'}</span><span class="sb-timer">${isRunning(c.id)?'&#9632; Stop':'&#9654; Focus'}</span></div><div class="item ${isOver?'overdue':''} ${c.status==='done'?'done':''} ${c.pinned?'pinned':''}">
       <button class="check ${c.status==='done'?'on':''}" data-toggle="${c.id}" title="Mark done"></button>
       <div class="t" data-open="${c.id}"><strong>${esc(c.title)}</strong>
         <div class="meta">${tagHTML(tagOf(c.tagId))}${prioHTML(c.priority)}${isOver?dueHTML(c):''}
         ${c.checklist.length?`<span>☑ ${c.checklist.filter(i=>i.done).length}/${c.checklist.length}</span>`:''}
         ${c.repeat?`<span title="Repeats ${c.repeat}">&#8635; ${c.repeat}</span>`:''}${c.pinned&&c.due?dueHTML(c):''}</div></div>
-      ${c.status!=='done'?`<button class="play ${state.timer&&state.timer.cardId===c.id?'on':''}" data-play="${c.id}" title="${state.timer&&state.timer.cardId===c.id?'Stop timer':'Start focus timer'}">${state.timer&&state.timer.cardId===c.id?'&#9632;':'&#9654;'}</button>`:''}
+      ${c.status!=='done'?`<button class="play ${isRunning(c.id)?'on':''}" data-play="${c.id}" title="${isRunning(c.id)?'Stop timer':'Start focus timer'}">${isRunning(c.id)?'&#9632;':'&#9654;'}</button>`:''}
       <button class="pin ${c.pinned?'on':''}" data-pin="${c.id}" title="${c.pinned?'Remove from Top 3':'Add to Top 3'}">&#9733;</button>
     </div></div>`;
   const groupHTML = (title, list, cls, isOver) => `<div class="group ${cls||''}"><h3>${title} <span class="count">${list.length}</span></h3>
@@ -1177,7 +1177,7 @@ function cardHTML(c){
     <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}${isContent(c)&&ui.boardMode!=='content'?`<span class="stage">${esc(STAGES.find(x=>x.id===stageOf(c)).name)}</span>`:''}${clientOf(c.clientId)?`<span class="cl-chip">${esc(clientOf(c.clientId).name)}</span>`:''}</div>
     <h4>${esc(c.title)}</h4>
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
-    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${cardRate(c)?`<span class="rate">${money(cardRate(c))}/h</span>`:''}${state.timer&&state.timer.cardId===c.id?'<span class="live">&#9679; live</span>':''}</div>
+    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${cardRate(c)?`<span class="rate">${money(cardRate(c))}/h</span>`:''}${isRunning(c.id)?'<span class="live">&#9679; live</span>':''}</div>
     ${checklistHTML(c)}
   </div>`;
 }
@@ -2294,10 +2294,13 @@ function quickAdd(e){
 const sessions = () => Array.isArray(state.sessions) ? state.sessions : (state.sessions = []);
 const fmtDur = ms => { const m = Math.round(ms/60000); return m < 60 ? `${m}m` : `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`; };
 const elapsed = () => state.timer ? Date.now() - state.timer.start : 0;
-const spent = cardId => sessions().filter(x=>x.cardId===cardId).reduce((a,x)=>a+x.end-x.start,0) + (state.timer && state.timer.cardId===cardId ? elapsed() : 0);
+const spent = cardId => sessions().filter(x=>x.cardId===cardId).reduce((a,x)=>a+x.end-x.start,0) + (state.timer && state.timer.cardId===cardId ? elapsed() : 0) + (state.extra && state.extra.cardId === cardId ? Date.now() - state.extra.start : 0);
 function focusStats(fromTs, toTs){
   const list = sessions().filter(x => x.end > fromTs && x.start < toTs);
-  const total = list.reduce((a,x)=>a + Math.min(x.end,toTs) - Math.max(x.start,fromTs), 0) + (state.timer && state.timer.start < toTs ? Math.min(Date.now(),toTs) - Math.max(state.timer.start,fromTs) : 0);
+  const spans = list.map(x => [x.start, x.end]);
+  [state.timer, state.extra].forEach(t => { if (t) spans.push([t.start, Date.now()]); });
+  let total = 0, upto = fromTs;
+  spans.sort((p,q) => p[0]-q[0]).forEach(([st,en]) => { const from = Math.max(st, upto), to = Math.min(en, toTs); if (to > from){ total += to - from; upto = to; } });
   const byTag = {}; list.forEach(x => byTag[x.tagId] = (byTag[x.tagId]||0) + Math.min(x.end,toTs) - Math.max(x.start,fromTs));
   const days = new Set(list.map(x => ymd(new Date(x.start)))).size;
   // best hour of the day across these sessions
@@ -2312,7 +2315,45 @@ const POMO_DEF = {mode:'free', focus:25, short:5, long:15, every:4, autoBreak:tr
 const pomoCfg = () => ({...POMO_DEF, ...(state.pomoCfg || {})});
 const setPomoCfg = patch => { state.pomoCfg = {...pomoCfg(), ...patch}; save(); };
 const focusMinFor = c => Math.max(1, Number(c && c.pomoPlan && c.pomoPlan.focus) || pomoCfg().focus);
-const isRunning = id => !!((state.timer && state.timer.cardId === id) || (state.pomo && state.pomo.cardId === id));
+const isRunning = id => !!((state.timer && state.timer.cardId === id) || (state.pomo && state.pomo.cardId === id) || (state.extra && state.extra.cardId === id));
+// second timer, running in parallel: state.extra {cardId, start}
+function stopExtra(quiet){
+  const x = state.extra; if (!x) return;
+  const dur = Date.now() - x.start, c = cardOf(x.cardId); state.extra = null;
+  if (dur >= 60000) sessions().push({id:uid(), cardId:x.cardId, tagId:c?c.tagId:'', title:c?c.title:'', start:x.start, end:Date.now()});
+  if (c && c.quick){ if (dur >= 60000 || spent(c.id) >= 60000) setStatus(c, 'done'); else state.cards = state.cards.filter(y => y.id !== c.id); }
+  if (!quiet){ sfx('stop'); toast(dur >= 60000 ? `Logged ${fmtDur(dur)}` : 'Under 1 minute, not logged'); }
+  save(); render();
+  setTimeout(() => checkFocusGoal(), 600);
+}
+function startExtra(cardId){
+  const c = cardOf(cardId); if (!c) return;
+  if (state.extra) stopExtra(true);
+  state.extra = {cardId, start:Date.now()};
+  if (c.status === 'todo') c.status = 'doing';
+  save(); render(); sfx('start'); toast('Counting both tasks');
+}
+// one timer already running: keep it too, or switch
+function askSecondTimer(cardId, mode){
+  const c = cardOf(cardId), name = id => esc((cardOf(id) || {}).title || 'Task');
+  const mainId = (state.pomo && state.pomo.cardId) || (state.timer && state.timer.cardId);
+  openModal(`<h2>A timer is already running</h2>
+    <p class="fin-help">You are starting <b style="color:var(--text)">${esc(c.title)}</b>.</p>
+    <div class="sheet-list">
+      ${state.extra ? `<button class="sheet-item" data-two="second"><b>Replace the second one</b><span>Stops “${name(state.extra.cardId)}” and keeps “${name(mainId)}”</span></button>`
+        : `<button class="sheet-item" data-two="both"><b>Count both at the same time</b><span>Keeps “${name(mainId)}” running</span></button>`}
+      <button class="sheet-item" data-two="switch"><b>Switch to this one</b><span>Stops “${name(mainId)}”</span></button>
+    </div>
+    <div class="actions"><button class="btn primary" id="two-cancel">Cancel</button></div>`, m => {
+    m.querySelector('#two-cancel').onclick = () => { if (c.quick && !spent(c.id)){ state.cards = state.cards.filter(y => y.id !== c.id); save(); render(); } closeModal(); };
+    m.querySelectorAll('[data-two]').forEach(b => b.onclick = () => {
+      closeModal();
+      if (b.dataset.two !== 'switch') return startExtra(cardId);
+      const keep = state.extra; state.extra = null;       // only the main timer is replaced
+      stopTimer(true); startTimer(cardId, mode); if (keep){ state.extra = keep; save(); render(); }
+    });
+  });
+}
 // ends the running focus period at endTs and logs it on the task
 function logFocus(endTs){
   const tm = state.timer; if (!tm) return 0;
@@ -2326,8 +2367,9 @@ function logFocus(endTs){
 }
 function startTimer(cardId, mode){
   const c = cardOf(cardId); if (!c) return;
+  if (state.extra && state.extra.cardId === cardId) return stopExtra();
   if (isRunning(cardId)) return stopTimer();
-  if (state.timer || state.pomo) stopTimer(true);
+  if (state.timer || state.pomo) return askSecondTimer(cardId, mode);
   if ((mode || pomoCfg().mode) === 'pomo') return startPomo(cardId);
   state.timer = {cardId, start:Date.now()};
   if (c.status === 'todo') c.status = 'doing';
@@ -2337,6 +2379,7 @@ function stopTimer(quiet){
   const hadPomo = !!state.pomo, qc = cardOf((state.timer && state.timer.cardId) || (state.pomo && state.pomo.cardId) || '');
   const dur = logFocus(Date.now());
   state.pomo = null;
+  if (state.extra){ state.timer = state.extra; state.extra = null; }
   if (qc && qc.quick){ if (dur >= 60000 || spent(qc.id) >= 60000) setStatus(qc, 'done'); else state.cards = state.cards.filter(x => x.id !== qc.id); }
   if (!quiet){ sfx('stop'); toast(dur >= 60000 ? `Logged ${fmtDur(dur)}` : hadPomo && !dur ? 'Pomodoro stopped' : 'Under 1 minute, not logged'); }
   save(); render();
@@ -2407,10 +2450,14 @@ function focusHTML(){
       <div class="fl-body"><small>${phaseLabel(c)}</small><b>${esc(c.title)}</b>${itemPicker(c)}${P ? pomoDots(c) : ''}</div>
       <em data-pclock>${clockText()}</em>
       <div class="fl-btns">${phaseButtons(c)}</div></div>` : '';
+  const xc = state.extra && cardOf(state.extra.cardId);
+  const second = xc ? `<div class="focus-live second"><span class="pulse"></span><div class="fl-body"><small>Also counting</small><b>${esc(xc.title)}</b></div>
+      <em data-xclock>${mmss(Date.now() - state.extra.start)}</em><div class="fl-btns"><button class="btn sm" data-stopx>Stop</button></div></div>` : '';
   return `<div class="focus">
     <div class="focus-top"><div class="seg mini" id="timerMode"><button data-tmode="free" class="${cfg.mode==='free'?'on':''}">Timer</button><button data-tmode="pomo" class="${cfg.mode==='pomo'?'on':''}">Pomodoro</button></div>
       ${cfg.mode==='pomo' ? `<button class="btn ghost sm" id="pomoSet">${cfg.focus} / ${cfg.short} min</button>` : ''}</div>
-    ${live || '<button class="btn primary sm qt-btn" id="quickTimer">&#9654; Start timer for something else</button>'}
+    ${live}${second}
+    ${second ? '' : `<button class="btn ${live?'':'primary '}sm qt-btn" id="quickTimer">&#9654; ${live ? 'Add a second timer' : 'Start timer for something else'}</button>`}
     <div class="focus-nums"><div><span>Focus today</span><b>${fmtDur(today.total)}</b></div><div><span>This week</span><b>${fmtDur(week.total)}</b></div>
       <div><span>Daily average</span><b>${fmtDur(avg)}</b></div><div><span>Best hour</span><b>${week.best<0?'—':String(week.best).padStart(2,'0')+':00'}</b></div></div>
     ${goalBarHTML(today.total)}
@@ -2503,7 +2550,8 @@ function editPomoSettings(){
 }
 // one ticker drives every clock and ring on screen
 setInterval(() => {
-  if (!state || (!state.timer && !state.pomo)) return;
+  if (!state || (!state.timer && !state.pomo && !state.extra)) return;
+  if (state.extra) document.querySelectorAll('[data-xclock]').forEach(el => { el.textContent = mmss(Date.now() - state.extra.start); });
   pomoTransition();
   const txt = clockText(), p = clockProgress();
   document.querySelectorAll('[data-pclock]').forEach(el => { el.textContent = txt; });
@@ -2938,7 +2986,7 @@ function quickActions(id){
   const c = cardOf(id); if (!c) return;
   const content = ui.view === 'board' && ui.boardMode === 'content' && isContent(c);
   const cols = content ? STAGES : COLUMNS, cur = content ? stageOf(c) : c.status;
-  const running = state.timer && state.timer.cardId === c.id;
+  const running = isRunning(c.id);
   openModal(`<h2 class="qa-title">${esc(c.title)}</h2>
     <div class="meta" style="margin:0 0 14px">${tagHTML(tagOf(c.tagId))}${prioHTML(c.priority)}${dueHTML(c)}</div>
     <div class="field"><label>Move to</label><div class="seg qa-move">${cols.map(x => `<button data-qmove="${x.id}" class="${x.id===cur?'on':''}">${esc(x.name)}</button>`).join('')}</div></div>
@@ -2965,7 +3013,7 @@ function quickActions(id){
         else if (k === 'del') askConfirm('Delete this card? This cannot be undone.', () => {
           state.cards = state.cards.filter(x => x.id !== c.id);
           state.goals.forEach(g => g.cardIds = g.cardIds.filter(x => x !== c.id));
-          if (state.timer && state.timer.cardId === c.id) state.timer = null;
+          if (isRunning(c.id)) state.timer = null;
           save(); render(); toast('Card deleted'); }, 'Delete');
       }, 180);
     });
@@ -3444,7 +3492,7 @@ function editCard(id, presetStatus, preset){
     </div>
     <div class="actions">
       ${existing?'<button class="btn danger left" id="f-del">Delete</button>':''}
-      ${existing && c.status!=='done' ? `<button class="btn" id="f-timer">${state.timer&&state.timer.cardId===c.id?'&#9632; Stop timer':'&#9654; Start timer'}</button>`:''}
+      ${existing && c.status!=='done' ? `<button class="btn" id="f-timer">${isRunning(c.id)?'&#9632; Stop timer':'&#9654; Start timer'}</button>`:''}
       ${existing && spent(c.id) ? `<span class="spent">&#9201; ${fmtDur(spent(c.id))}</span>`:''}
       <button class="btn" id="f-cancel">Cancel</button>
       <button class="btn primary" id="f-save">Save</button>
@@ -3653,6 +3701,7 @@ function setStatus(c, status){
     setTimeout(() => toast('Payment for this card removed from Finances'), 400);
   }
   if (status === 'done' && state.timer && state.timer.cardId === c.id) setTimeout(() => stopTimer(), 0);
+  if (status === 'done' && state.extra && state.extra.cardId === c.id) setTimeout(() => stopExtra(), 0);
   if (status === 'done'){
     c.doneAt = Date.now();
     if (c.repeat && !c.nextId){
@@ -3726,6 +3775,7 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
   if (e.target.closest('#setFocusGoal')) return editFocusGoal();
   if (e.target.closest('[data-fm]')) return openFocusMode();
+  if (e.target.closest('[data-stopx]')) return stopExtra();
   if (e.target.closest('[data-stop]')) return stopTimer();
   if (e.target.closest('[data-pnext]')) return pomoNext();
   if (e.target.closest('[data-pbreak]')) return pomoStartBreak();
