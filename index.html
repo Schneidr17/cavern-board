@@ -968,7 +968,7 @@ function seed(){
     pros:{id:'t-pros',name:'Prospecting',color:'#3ecf8e',desc:'Outreach and job hunting, including Discord DMs.'},
     clip:{id:'t-clip',name:'Clipping',color:'#f472b6',desc:'Cutting short clips from long videos (streams, podcasts) for Shorts, Reels and TikTok.'},
     study:{id:'t-study',name:'Study/Watch',color:'#f0b44c',desc:'Videos to watch or study.'},
-    altar:{id:'t-altar',name:'Coroinhas',color:'#a78bfa',desc:'Altar server duties: masses, schedules and rehearsals.'},
+    altar:{id:'t-altar',name:'Igreja',color:'#a78bfa',desc:'Church: masses, altar server duties, schedules and rehearsals.'},
     own:{id:'t-own',name:'Content Creation',color:'#22d3ee',desc:'My own content for my personal brand.'},
     pers:{id:'t-pers',name:'Personal',color:'#a3e635',desc:'Personal things I need to do for myself.'},
     eng:{id:'t-eng',name:'English',color:'#38bdf8',desc:'English study and practice.'}
@@ -1029,6 +1029,8 @@ function load(){
   let changed = false;
   const altar = state.tags.find(t=>t.id==='t-altar');
   if (altar && altar.name==='Altar Servers'){ altar.name='Coroinhas'; altar.desc='Altar server duties: masses, schedules and rehearsals.'; changed = true; }
+  const ig = state.tags.find(t=>t.id==='t-altar');
+  if (ig && (ig.name==='Coroinhas' || ig.name==='Altar Servers')){ ig.name='Igreja'; ig.desc='Church: masses, altar server duties, schedules and rehearsals.'; changed = true; }
   if (!state.tags.some(t=>t.id==='t-own')){ state.tags.push({id:'t-own',name:'Content Creation',color:'#22d3ee',desc:'My own content for my personal brand.'}); changed = true; }
   if (!state.tags.some(t=>t.id==='t-pers')){ state.tags.push({id:'t-pers',name:'Personal',color:'#a3e635',desc:'Personal things I need to do for myself.'}); changed = true; }
   if (state.tags.some(t=>t.id==='t-cal')){
