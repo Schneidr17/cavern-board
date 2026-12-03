@@ -883,6 +883,15 @@ button.ag-row:hover,a.ag-row:hover{background:rgba(255,255,255,.05);transform:no
 header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2}
 #menuBtn svg{stroke-width:3.4}
 .qt-btn{margin:0 0 12px}
+.board{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.column,.card{min-width:0}
+.card h4,.card p{overflow-wrap:anywhere}
+.focus-title{font-family:var(--display);font-size:15px}
+.goal-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.goal-pick span{font-size:13px;color:var(--muted);margin-right:4px}
+.goal-pick button{border:0;cursor:pointer}
+@media (max-width:760px){ .board,.board.five{display:flex} .column{min-width:0} }
 </style>
 </head>
 <body>
@@ -1041,6 +1050,7 @@ function load(){
   if (!Array.isArray(state.docs)){ state.docs = []; changed = true; }
   state.cards.forEach(c => { if (c.pinned && c.status==='done' && c.doneAt && ymd(new Date(c.doneAt)) < todayStr()){ c.pinned=false; changed=true; } });
   if (!Array.isArray(state.finance.bills)){ state.finance.bills = []; changed = true; }
+  if (state.pomo){ state.pomo = null; changed = true; }   // a running Pomodoro continues as a normal timer
   if (changed) save();
 }
 function save(){ if (!SY.applying) state.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} schedulePush(); }
@@ -1078,7 +1088,8 @@ function dueHTML(c){
   const n = diffDays(c.due);
   const cls = c.status!=='done' && n<0 ? 'over' : (n===0 && c.status!=='done' ? 'today' : '');
   const sd = c.start && c.start < c.due ? parseDate(c.start).toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' → ' : '';
-  return `<span class="due ${cls}">📅 ${esc(sd)}${esc(fmtDate(c.due))}</span>`;
+  const end = c.status==='done' ? parseDate(c.due).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : fmtDate(c.due);
+  return `<span class="due ${cls}">📅 ${esc(sd)}${esc(end)}</span>`;
 }
 function checklistHTML(c){
   if (!c.checklist.length) return '';
@@ -2312,7 +2323,7 @@ const startOfDay = (n=0) => { const d = new Date(); d.setHours(0,0,0,0); d.setDa
 // Free timer counts up; Pomodoro counts down in rounds. Only focus time is logged on the task,
 // so the task's tracked time, focus goal, rings and R$/h all stay in step with the pomodoros.
 const POMO_DEF = {mode:'free', focus:25, short:5, long:15, every:4, autoBreak:true, autoFocus:false};
-const pomoCfg = () => ({...POMO_DEF, ...(state.pomoCfg || {})});
+const pomoCfg = () => ({...POMO_DEF, ...(state.pomoCfg || {}), mode:'free'});   // Pomodoro was removed from the screen
 const setPomoCfg = patch => { state.pomoCfg = {...pomoCfg(), ...patch}; save(); };
 const focusMinFor = c => Math.max(1, Number(c && c.pomoPlan && c.pomoPlan.focus) || pomoCfg().focus);
 const isRunning = id => !!((state.timer && state.timer.cardId === id) || (state.pomo && state.pomo.cardId === id) || (state.extra && state.extra.cardId === id));
@@ -2454,15 +2465,14 @@ function focusHTML(){
   const second = xc ? `<div class="focus-live second"><span class="pulse"></span><div class="fl-body"><small>Also counting</small><b>${esc(xc.title)}</b></div>
       <em data-xclock>${mmss(Date.now() - state.extra.start)}</em><div class="fl-btns"><button class="btn sm" data-stopx>Stop</button></div></div>` : '';
   return `<div class="focus">
-    <div class="focus-top"><div class="seg mini" id="timerMode"><button data-tmode="free" class="${cfg.mode==='free'?'on':''}">Timer</button><button data-tmode="pomo" class="${cfg.mode==='pomo'?'on':''}">Pomodoro</button></div>
-      ${cfg.mode==='pomo' ? `<button class="btn ghost sm" id="pomoSet">${cfg.focus} / ${cfg.short} min</button>` : ''}</div>
+    <div class="focus-top"><b class="focus-title">Work timer</b>${goalFor(todayStr()) ? '<button class="btn ghost sm" id="setFocusGoal2">Change goal</button>' : ''}</div>
     ${live}${second}
     ${second ? '' : `<button class="btn ${live?'':'primary '}sm qt-btn" id="quickTimer">&#9654; ${live ? 'Add a second timer' : 'Start timer for something else'}</button>`}
     <div class="focus-nums"><div><span>Focus today</span><b>${fmtDur(today.total)}</b></div><div><span>This week</span><b>${fmtDur(week.total)}</b></div>
       <div><span>Daily average</span><b>${fmtDur(avg)}</b></div><div><span>Best hour</span><b>${week.best<0?'—':String(week.best).padStart(2,'0')+':00'}</b></div></div>
     ${goalBarHTML(today.total)}
     ${(()=>{ const st = focusStreak(); return st.n || st.best ? `<div class="streak"><b>&#128293; ${st.n}-day streak</b><span>${st.today?'Today counts ✓':'Reach today\'s goal to keep it'} · best ${st.best}</span></div>` : ''; })()}
-    ${!c && !sessions().length ? `<div class="quick-hint">Press ▶ on a task when you start working on it.${cfg.mode==='pomo' ? ` Each round is ${cfg.focus} min of focus, then a ${cfg.short} min break. Only focus time counts on the task.` : ' Average counts only days you tracked.'}</div>` : ''}
+    ${!c && !sessions().length ? `<div class="quick-hint">Press ▶ on a task when you start working on it. Average counts only days you tracked.</div>` : ''}
   </div>`;
 }
 // phase changes happen here, also when you come back to the app after it ended
@@ -2631,11 +2641,11 @@ function editFocusGoal(date){
 }
 function goalBarHTML(todayMs){
   const g = goalFor(todayStr());
-  if (!g) return '<button class="link-btn" id="setFocusGoal">+ Set a focus goal for today</button>';
+  if (!g) return `<div class="goal-pick"><span>Today's work goal</span>${[2,4,6,8].map(h=>`<button class="chip" data-ghours="${h}">${h}h</button>`).join('')}<button class="chip" id="setFocusGoal">Other…</button></div>`;
   const pct = Math.min(100, Math.round(todayMs/60000/g*100)), left = g*60000 - todayMs;
   return `<div class="fgoal" id="setFocusGoal" title="Change goal">
     <div class="bar big"><i style="width:${pct}%"></i></div>
-    <div class="meta"><span>${pct>=100?'<b class="ok">Goal reached 🎉</b>':`${fmtDur(left)} left of today's ${fmtDur(g*60000)} goal`}</span><span>${pct}%</span></div></div>`;
+    <div class="meta"><span>${pct>=100?'<b class="ok">Goal reached 🎉</b>':`${fmtDur(left)} left of today's ${fmtDur(g*60000)} work goal`}</span><span>${pct}%</span></div></div>`;
 }
 
 /* ---------- earnings per hour ---------- */
@@ -3364,7 +3374,6 @@ function openMenu(){
     <button class="sheet-item" data-mi="history"><b>Version history</b><span>Bring back your data from an earlier time</span></button>
     <button class="sheet-item" data-mi="gcal"><b>Google Calendar editing</b><span>${bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern'}</span></button>
     <button class="sheet-item" data-mi="sound"><b>Sounds</b><span>${soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'}</span></button>
-    <button class="sheet-item" data-mi="pomo"><b>Pomodoro times</b><span>${pomoCfg().focus} min focus · ${pomoCfg().short} min break</span></button>
     <button class="sheet-item" data-mi="notify"><b>Notifications</b><span>${esc(n.label)}</span></button>
     <button class="sheet-item" data-mi="help"><b>How it works</b><span>A quick guide to every tab</span></button>
     <button class="sheet-item" data-mi="export"><b>Export data</b><span>Copy a backup or move it to another device</span></button>
@@ -3480,10 +3489,6 @@ function editCard(id, presetStatus, preset){
       <div class="field"><label>Client (optional)</label><select id="f-client"><option value="">No client</option>${clients().map(x=>`<option value="${x.id}" ${x.id===c.clientId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
       <div class="field" id="f-stage-wrap"><label>Content stage</label><select id="f-stage">${STAGES.map(x=>`<option value="${x.id}" ${x.id===stageOf(c)?'selected':''}>${x.name}</option>`).join('')}</select></div>
     </div>
-    <div class="row">
-      <div class="field"><label>Pomodoro round for this task (min)</label><input id="f-pfocus" type="number" min="1" max="180" inputmode="numeric" value="${esc((c.pomoPlan&&c.pomoPlan.focus)||'')}" placeholder="Default ${pomoCfg().focus}"></div>
-      <div class="field"><label>Rounds planned</label><input id="f-prounds" type="number" min="1" max="40" inputmode="numeric" value="${esc((c.pomoPlan&&c.pomoPlan.rounds)||'')}" placeholder="${c.pomoDone?c.pomoDone+' done':'Optional'}"></div>
-    </div>
     <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
     <div class="field"><label>Checklist <span id="cl-prog"></span></label>
       <div id="cl"></div>
@@ -3568,8 +3573,6 @@ function editCard(id, presetStatus, preset){
       if (wantPin && !c.pinned && state.cards.filter(x=>x.pinned && x.status!=='done' && x.id!==c.id).length >= 3){ toast('Top 3 is full. Unstar one first.'); return; }
       c.pinned = wantPin;
       c.clientId = m.querySelector('#f-client').value;
-      { const pf = Math.round(Number(m.querySelector('#f-pfocus').value)||0), pr = Math.round(Number(m.querySelector('#f-prounds').value)||0);
-        c.pomoPlan = (pf || pr) ? {focus: pf ? Math.min(180, pf) : 0, rounds: pr ? Math.min(40, pr) : 0} : null; }
       if (m.querySelector('#f-tag').value==='t-own') c.stage = m.querySelector('#f-stage').value;
       c.checklist = c.checklist.filter(i=>i.text.trim());
       if (existing) Object.assign(existing, c); else state.cards.push(c);
@@ -3773,7 +3776,8 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.closest('#ringsBtn')) return openRings();
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
-  if (e.target.closest('#setFocusGoal')) return editFocusGoal();
+  if (e.target.closest('#setFocusGoal,#setFocusGoal2')) return editFocusGoal();
+  const gh_ = e.target.closest('[data-ghours]'); if (gh_){ dayGoals()[todayStr()] = Number(gh_.dataset.ghours)*60; save(); render(); toast(`Today's goal: ${gh_.dataset.ghours}h`); return; }
   if (e.target.closest('[data-fm]')) return openFocusMode();
   if (e.target.closest('[data-stopx]')) return stopExtra();
   if (e.target.closest('[data-stop]')) return stopTimer();
