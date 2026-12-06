@@ -892,6 +892,28 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .goal-pick span{font-size:13px;color:var(--muted);margin-right:4px}
 .goal-pick button{border:0;cursor:pointer}
 @media (max-width:760px){ .board,.board.five{display:flex} .column{min-width:0} }
+.bud-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bud-donut{position:relative;width:132px;height:132px;flex:none}
+.bud-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bud-mid span{font-size:11px;color:var(--muted)}
+.bud-mid b{font-family:var(--rounded);font-size:15px}
+.bud-save{flex:1;min-width:180px;display:flex;flex-direction:column;gap:3px}
+.bud-save span{font-size:12px;color:var(--muted)}
+.bud-save>b{font-family:var(--rounded);font-size:30px;color:var(--green);letter-spacing:-.02em}
+.bud-save.bad>b,.budget .bad{color:var(--red)}
+.budget .ok{color:var(--green)}
+.bud-save small{font-size:12px;color:var(--muted)}
+.bud-cats,.bud-goals{display:flex;flex-direction:column;gap:12px}
+.bud-goals{margin-top:16px;padding-top:14px;border-top:.5px solid var(--sep)}
+.bud-row{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:5px}
+.bud-row .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.bud-row small,.bud-left,.bud-goal>small{color:var(--muted);font-size:12px}
+.bud-cat .bar,.bud-goal .bar{height:7px}
+.bud-goal .bar i{background:var(--green)}
+.bud-edit{display:grid;grid-template-columns:12px 1fr 110px auto;gap:8px;align-items:center;margin-bottom:6px}
+.bud-edit .dot{width:10px;height:10px;border-radius:50%}
+.bud-edit input{background:var(--fill2);border:0;border-radius:9px;padding:8px 10px;color:#fff;min-width:0}
+#bud-left .ok{color:var(--green)} #bud-left .bad{color:var(--red)}
 </style>
 </head>
 <body>
@@ -1370,6 +1392,7 @@ function renderFinance(){
       <div class="stat green"><b data-count="f-in" data-val="${inM}" data-fmt="money">${money(inM)}</b><span>Income this month</span></div>
       <div class="stat red"><b data-count="f-out" data-val="${outM}" data-fmt="money">${money(outM)}</b><span>Expenses this month</span></div>
     </div>
+    ${budgetHTML()}
     ${billsHTML()}
     ${rateHTML()}
     ${clientsHTML()}
@@ -1397,17 +1420,106 @@ function renderFinance(){
         <b class="${e.type}">${e.type==='in'?'+':'&minus;'} ${money(e.amount)}</b>
         <button class="btn ghost sm" data-deltx="${e.id}" title="Delete">&#10005;</button></div>`).join('') || '<div class="empty">No transactions yet. Add your current savings as your first income.</div>'}</div>`;
 }
+
+/* ---------- monthly budget: split your income into categories, the rest is savings ---------- */
+const BUDGET_COLORS = ['#ff453a','#ff9f0a','#ffd60a','#30d158','#64d2ff','#5e5ce6','#bf5af2','#ff2d55'];
+const BUDGET_DEFAULT = [['Rent',.30],['Subscriptions',.04],['Groceries',.15],['Transport',.08],['Shopping',.07]];
+const budget = () => F().budget || null;
+function budgetStats(){
+  const B = budget(); if (!B) return null;
+  const mk = monthKey();
+  const month = F().entries.filter(e => (e.date||'').slice(0,7) === mk);
+  const spentBy = id => month.filter(e => e.type==='out' && e.cat===id).reduce((a,e)=>a+Number(e.amount||0),0);
+  const cats = B.cats.map(c => ({...c, spent: spentBy(c.id)}));
+  const planned = cats.reduce((a,c)=>a+Number(c.amount||0),0);
+  const income = Number(B.income)||0;
+  const realIn = month.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0);
+  const realOut = month.filter(e=>e.type==='out').reduce((a,e)=>a+Number(e.amount||0),0);
+  const other = month.filter(e => e.type==='out' && !cats.some(c => c.id===e.cat)).reduce((a,e)=>a+Number(e.amount||0),0);
+  return {income, cats, planned, save: income - planned, realIn, realOut, saved: realIn - realOut, other};
+}
+function donutSVG(parts, total, size){
+  const r = 42, L = 2*Math.PI*r; let off = 0;
+  const segs = parts.filter(p => p.v > 0).map(p => { const len = total ? p.v/total*L : 0; const s = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${p.c}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(L-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`; off += len; return s; }).join('');
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>${segs}</svg>`;
+}
+function budgetHTML(){
+  const S = budgetStats();
+  if (!S) return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Monthly budget</h2></div>
+    <button class="ag-connect-card" id="budSetup"><b>Plan where your money goes</b><span>Type your monthly income, split it into rent, subscriptions, groceries, transport and shopping, and see how much is left to save.</span></button>`;
+  const parts = [...S.cats.map(c => ({v:Number(c.amount)||0, c:c.color})), {v:Math.max(0,S.save), c:'#30d158'}];
+  const goals = state.goals.filter(g => g.kind==='money');
+  return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Monthly budget</h2><button class="btn sm" id="budEdit">Edit</button></div>
+    <div class="plan budget">
+      <div class="bud-top">
+        <div class="bud-donut">${donutSVG(parts, Math.max(S.income, S.planned), 132)}<div class="bud-mid"><span>Income</span><b>${money(S.income)}</b></div></div>
+        <div class="bud-save ${S.save<0?'bad':''}"><span>${S.save<0?'Over your income by':'Left to save each month'}</span><b>${money(Math.abs(S.save))}</b>
+          <small>${S.income ? Math.round(Math.max(0,S.save)/S.income*100) : 0}% of your income</small>
+          <small>This month so far: ${money(S.realIn)} in · ${money(S.realOut)} out · <b class="${S.saved<0?'bad':'ok'}">${money(S.saved)} saved</b></small></div>
+      </div>
+      <div class="bud-cats">${S.cats.map(c => { const amt = Number(c.amount)||0, pct = amt ? Math.round(c.spent/amt*100) : 0, over = c.spent > amt;
+        return `<div class="bud-cat"><div class="bud-row"><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b><span class="spacer"></span><span class="${over?'bad':''}">${money(c.spent)} <small>of ${money(amt)}</small></span></div>
+          <div class="bar"><i style="width:${Math.min(100,pct)}%;background:${over?'var(--red)':c.color}"></i></div>
+          <small class="bud-left ${over?'bad':''}">${over ? money(c.spent-amt)+' over' : money(amt-c.spent)+' left'}</small></div>`; }).join('')}
+        ${S.other ? `<div class="bud-cat"><div class="bud-row"><span class="dot" style="background:#8e8e93"></span><b>Other expenses</b><span class="spacer"></span><span>${money(S.other)}</span></div></div>` : ''}
+      </div>
+      ${goals.length ? `<div class="bud-goals">${goals.map(g => { const p = goalProgress(g), left = p.target - p.have, months = S.save > 0 && left > 0 ? Math.ceil(left / S.save) : 0;
+        return `<div class="bud-goal"><div class="bud-row"><b>${esc(g.title)}</b><span class="spacer"></span><span>${money(p.have)} <small>of ${money(p.target)}</small></span></div>
+          <div class="bar"><i style="width:${p.pct}%"></i></div><small>${p.pct}% saved${months ? ` · about ${months} month${months===1?'':'s'} to go at ${money(S.save)}/month` : left<=0 ? ' · reached 🎉' : ''}</small></div>`; }).join('')}</div>`
+        : '<p class="fin-help" style="margin:12px 0 0">Tip: create a Money goal in Goals (like a trip) and it shows here with how many months are left.</p>'}
+      <p class="fin-help" style="margin:10px 0 0">When you add an expense, pick its category so it counts here.</p>
+    </div>`;
+}
+function editBudget(){
+  const B = budget() ? JSON.parse(JSON.stringify(budget())) : {income:'', cats:[]};
+  const draw = m => {
+    m.querySelector('#bud-rows').innerHTML = B.cats.map((c,i) => `<div class="bud-edit" data-i="${i}"><span class="dot" style="background:${c.color}"></span>
+      <input data-k="name" value="${esc(c.name)}" placeholder="Category" aria-label="Category name"><input data-k="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(c.amount)}" placeholder="0" aria-label="Amount"><button class="btn ghost sm" data-rm aria-label="Remove">✕</button></div>`).join('') || '<div class="empty">No categories yet.</div>';
+    const inc = Number(m.querySelector('#bud-inc').value)||0, sum = B.cats.reduce((a,c)=>a+(Number(c.amount)||0),0);
+    m.querySelector('#bud-left').innerHTML = inc ? `Left to save: <b class="${inc-sum<0?'bad':'ok'}">${money(inc-sum)}</b> (${Math.round((inc-sum)/inc*100)}%)` : '';
+  };
+  openModal(`<h2>Monthly budget</h2>
+    <div class="field"><label>Monthly income (${esc(F().currency)})</label><input id="bud-inc" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(B.income)}" placeholder="e.g. 5000" autofocus></div>
+    <div class="field"><label>Categories and how much each gets per month</label><div id="bud-rows"></div>
+      <div class="cl-tools"><button class="btn sm" id="bud-add">+ Category</button><button class="btn ghost sm" id="bud-suggest">Suggest a split</button></div></div>
+    <p class="fin-help" id="bud-left"></p>
+    <div class="actions">${budget() ? '<button class="btn danger left" id="bud-del">Remove budget</button>' : ''}<button class="btn" id="bud-cancel">Cancel</button><button class="btn primary" id="bud-save">Save</button></div>`, m => {
+    if (!B.cats.length) BUDGET_DEFAULT.forEach(([n],i) => B.cats.push({id:uid(), name:n, amount:'', color:BUDGET_COLORS[i]}));
+    draw(m);
+    m.querySelector('#bud-inc').oninput = () => draw(m);
+    m.querySelector('#bud-rows').addEventListener('input', e => { const row = e.target.closest('.bud-edit'); if (!row) return; B.cats[row.dataset.i][e.target.dataset.k] = e.target.value;
+      const inc = Number(m.querySelector('#bud-inc').value)||0, sum = B.cats.reduce((a,c)=>a+(Number(c.amount)||0),0);
+      m.querySelector('#bud-left').innerHTML = inc ? `Left to save: <b class="${inc-sum<0?'bad':'ok'}">${money(inc-sum)}</b> (${Math.round((inc-sum)/inc*100)}%)` : ''; });
+    m.querySelector('#bud-rows').addEventListener('click', e => { if (!e.target.hasAttribute('data-rm')) return; B.cats.splice(Number(e.target.closest('.bud-edit').dataset.i),1); draw(m); });
+    m.querySelector('#bud-add').onclick = () => { B.cats.push({id:uid(), name:'', amount:'', color:BUDGET_COLORS[B.cats.length % BUDGET_COLORS.length]}); draw(m); };
+    m.querySelector('#bud-suggest').onclick = () => {
+      const inc = Number(m.querySelector('#bud-inc').value)||0; if (!inc){ toast('Type your income first'); return; }
+      BUDGET_DEFAULT.forEach(([n,f]) => { let c = B.cats.find(x => x.name.toLowerCase()===n.toLowerCase()); if (!c){ c = {id:uid(), name:n, color:BUDGET_COLORS[B.cats.length % BUDGET_COLORS.length]}; B.cats.push(c); } c.amount = Math.round(inc*f); });
+      draw(m); toast('Suggested split: about 36% left to save. Adjust to your real costs.');
+    };
+    m.querySelector('#bud-cancel').onclick = closeModal;
+    const del = m.querySelector('#bud-del'); if (del) del.onclick = () => askConfirm('Remove the monthly budget? Your expenses stay.', () => { F().budget = null; save(); closeModal(); render(); }, 'Remove');
+    m.querySelector('#bud-save').onclick = () => {
+      const inc = Number(m.querySelector('#bud-inc').value)||0; if (!inc){ toast('Type your monthly income'); return; }
+      const cats = B.cats.filter(c => c.name.trim()).map(c => ({...c, name:c.name.trim(), amount:Number(c.amount)||0}));
+      if (!cats.length){ toast('Add at least one category'); return; }
+      F().budget = {income:inc, cats}; save(); closeModal(); render(); sfx('add'); toast('Budget saved');
+    };
+  });
+}
+
 function editEntry(type){
   openModal(`<h2>${type==='in'?'Add income':'Add expense'}</h2>
     <div class="row"><div class="field"><label>Amount (${esc(F().currency)})</label><input id="e-amt" type="number" min="0" step="0.01" autofocus placeholder="0.00"></div>
     <div class="field"><label>Date</label><input id="e-date" type="date" value="${todayStr()}"></div></div>
+    ${type==='out' && budget() ? `<div class="field"><label>Category</label><select id="e-cat"><option value="">Other</option>${budget().cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>` : ''}
     <div class="field"><label>Description</label><input id="e-desc" placeholder="${type==='in'?'e.g. Client payment – Reels pack':'e.g. Adobe subscription'}"></div>
     <div class="actions"><button class="btn" id="e-cancel">Cancel</button><button class="btn primary" id="e-save">Save</button></div>`, m => {
     m.querySelector('#e-cancel').onclick = closeModal;
     m.querySelector('#e-save').onclick = () => {
       const amt = Number(m.querySelector('#e-amt').value);
       if (!(amt>0)){ toast('Enter an amount above zero'); return; }
-      F().entries.push({id:uid(), type, amount:amt, date:m.querySelector('#e-date').value||todayStr(), desc:m.querySelector('#e-desc').value.trim(), createdAt:Date.now()});
+      F().entries.push({id:uid(), type, amount:amt, date:m.querySelector('#e-date').value||todayStr(), desc:m.querySelector('#e-desc').value.trim(), createdAt:Date.now(), cat:(m.querySelector('#e-cat')||{}).value||''});
       save(); closeModal(); render(); toast(type==='in'?'Income added':'Expense added');
     };
   });
@@ -1455,6 +1567,8 @@ function editCurrency(){
 $('#view-finance').addEventListener('click', e => {
   const id = e.target.id;
   if (id==='addBill') return editBill(null);
+  if (id==='budSetup' || id==='budEdit') return editBudget();
+  if (e.target.closest('#budSetup')) return editBudget();
   if (id==='addClient') return editClient(null);
   const clk = e.target.closest('[data-client]'); if (clk) return editClient(clk.dataset.client);
   const pb = e.target.closest('[data-paybill]'); if (pb) return payBill(pb.dataset.paybill);
