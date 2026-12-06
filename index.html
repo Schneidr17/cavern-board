@@ -985,6 +985,40 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .msg{background:var(--fill2);border-radius:14px;padding:10px 12px}
 .msg p{margin:6px 0 0;font-size:13.5px;color:rgba(235,235,245,.85);line-height:1.45}
 @media (max-width:760px){ .rwd-grid{grid-template-columns:1fr} .lvl-tx{min-width:70px} }
+.dlv{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(255,214,10,.12);color:#ffd60a}
+.dlv.warm{background:rgba(255,159,10,.16);color:#ff9f0a}.dlv.hot{background:rgba(255,69,58,.18);color:#ff6b5e}
+.dlv-strip{margin-bottom:18px}
+.dlv-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.dlv-card{flex:0 0 auto;width:170px;text-align:left;display:flex;flex-direction:column;gap:2px;border:.5px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;color:inherit;cursor:pointer;position:relative;overflow:hidden}
+.dlv-card b{font-family:var(--rounded);font-size:13px;color:#ffd60a}.dlv-card.warm b{color:#ff9f0a}.dlv-card.hot b{color:#ff6b5e}
+.dlv-card span{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlv-card small{font-size:11.5px;color:var(--muted)}
+.dlv-card i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--green)}
+.pf-row{display:grid!important;grid-template-columns:1fr auto;column-gap:8px;align-items:center}.pf-row span{grid-column:1}.pf-row .dc-btns{grid-column:2;grid-row:1/3}
+.pf-links{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.pf-links a{color:#64d2ff;font-size:13px;text-decoration:none;overflow-wrap:anywhere}
+.fcast{margin-bottom:14px}.fcast small{color:var(--muted);font-size:12px}.fcast .ok{color:var(--green)}.fcast .bad{color:var(--red)}
+.ach.secret{background:rgba(191,90,242,.08);box-shadow:inset 0 0 0 .5px rgba(191,90,242,.3)}
+.rep-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.rep-grid div{background:var(--fill2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rep-grid span{font-size:11.5px;color:var(--muted)}.rep-grid b{font-family:var(--rounded);font-size:19px}
+.rep-grid .ok{color:var(--green)}.rep-grid .bad{color:var(--red)}
+.rep-high p{margin:0 0 6px;font-size:14px;color:rgba(235,235,245,.85)}
+/* compact view */
+body.compact .hello h1{font-size:24px}
+body.compact .hello{margin-bottom:8px}
+body.compact .quick-hint,body.compact .hold-tip,body.compact .week-note{display:none}
+body.compact .focus,body.compact .plan,body.compact .events,body.compact .month,body.compact .mdaypanel{padding:10px 12px;margin-bottom:10px}
+body.compact .focus-nums b{font-size:15px}
+body.compact .stats{gap:8px;margin-bottom:10px}
+body.compact .stat{padding:10px 12px}body.compact .stat b{font-size:22px}body.compact .stat i{display:none}
+body.compact .group{margin-bottom:10px}body.compact .group h3{font-size:15px;margin-bottom:6px}
+body.compact .group > .swipe > .item{padding:8px 12px}
+body.compact .item .t strong{font-size:14px}
+body.compact .card{padding:9px 12px}body.compact .card p{display:none}
+body.compact .cards{gap:6px}
+body.compact .section-head h2{font-size:22px}
+body.compact .goal,body.compact .doc,body.compact .client{padding:12px}
+@media (max-width:760px){ .rep-grid{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body>
@@ -1232,6 +1266,7 @@ function renderToday(){
   $('#view-today').innerHTML = `
     <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button></p>${levelChip()}</div>
       <button class="rings-btn" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
+    ${reportDue() ? '<button class="review-banner" id="openReport"><b>Your monthly report is ready</b><span>Hours, money, best client and more from last month →</span></button>' : ''}
     ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
     ${quickHTML()}
@@ -1245,6 +1280,7 @@ function renderToday(){
     <div class="group top3"><h3>&#9733; Top 3 today <span class="count">${pinned.length}/3</span></h3>
       ${pinned.length ? sort(pinned).map(c=>item(c, c.status!=='done' && c.due && c.due < t)).join('') : '<div class="empty">Tap the star on any task to make it one of today\'s 3 priorities.</div>'}</div>
     ${todayAgendaHTML()}
+    ${deliveriesHTML()}
     ${followHTML()}
     ${overdue.length ? groupHTML('⚠ Overdue', overdue, 'overdue', true) : ''}
     ${groups.map(([n,label]) => { const l = day(n); return (n<2 || l.length) ? groupHTML(label, l) : ''; }).join('')}
@@ -1283,7 +1319,7 @@ function cardHTML(c){
     <div class="meta">${tagHTML(t)}${prioHTML(c.priority)}${isContent(c)&&ui.boardMode!=='content'?`<span class="stage">${esc(STAGES.find(x=>x.id===stageOf(c)).name)}</span>`:''}${clientOf(c.clientId)?`<span class="cl-chip">${esc(clientOf(c.clientId).name)}</span>`:''}</div>
     <h4>${esc(c.title)}</h4>
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
-    <div class="meta">${dueHTML(c)}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${cardRate(c)?`<span class="rate">${money(cardRate(c))}/h</span>`:''}${isRunning(c.id)?'<span class="live">&#9679; live</span>':''}</div>
+    <div class="meta">${deliveryChip(c)}${dueHTML(c)}${safeUrl(c.workLink)?'<span>&#128279; delivered</span>':''}${c.repeat?`<span>&#8635; ${c.repeat}</span>`:''}${c.pinned?'<span class="star">&#9733; Top 3</span>':''}${spent(c.id)?`<span>&#9201; ${fmtDur(spent(c.id))}</span>`:''}${cardRate(c)?`<span class="rate">${money(cardRate(c))}/h</span>`:''}${isRunning(c.id)?'<span class="live">&#9679; live</span>':''}</div>
     ${checklistHTML(c)}
   </div>`;
 }
@@ -1466,6 +1502,7 @@ function renderFinance(){
       <div class="stat red"><b data-count="f-out" data-val="${outM}" data-fmt="money">${money(outM)}</b><span>Expenses this month</span></div>
     </div>
     ${incomeGoalHTML()}
+    ${forecastHTML()}
     ${budgetHTML()}
     ${monthChartHTML()}
     ${billsHTML()}
@@ -2926,6 +2963,7 @@ function editClient(id){
     <div class="field"><label>Usual price (${esc(F().currency)})</label><input id="cl-price" type="number" min="0" step="0.01" value="${esc(cl.price)}" placeholder="per video"></div></div>
     <div class="field"><label>Link (channel, Drive folder)</label><input id="cl-link" value="${esc(cl.link)}" placeholder="https://…"></div>
     <div class="field"><label>Notes</label><textarea id="cl-notes" placeholder="Style, deadlines, preferences…">${esc(cl.notes)}</textarea></div>
+    ${existing && portfolioItems(cl.id).length ? `<h3 class="wr-h">Portfolio</h3><div class="pf-links">${portfolioItems(cl.id).slice(0,6).map(c=>`<a href="${esc(c.workLink)}" target="_blank" rel="noopener">&#128279; ${esc(c.title)}</a>`).join('')}</div>` : ''}
     ${jobs.length?`<h3 class="wr-h">Jobs</h3><div class="fg-list">${jobs.slice(0,8).map(c=>`<div class="tx"><span class="tx-desc">${esc(c.title)}</span><span class="tx-date" style="width:auto">${c.status==='done'?(c.paidTx?'paid':'<span style="color:var(--p-medium)">unpaid</span>'):'open'}</span></div>`).join('')}</div>`:''}
     <div class="actions">${existing?'<button class="btn danger left" id="cl-del">Delete</button>':''}
       ${safeUrl(cl.link)?`<a class="btn" href="${esc(cl.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open link</a>`:''}
@@ -3694,12 +3732,25 @@ const ACH = [
   {id:'m1k', name:'First thousand', desc:'Reach R$ 1.000 of balance', test: s => s.bal >= 1000},
   {id:'m10k', name:'Five figures', desc:'Reach R$ 10.000 of balance', test: s => s.bal >= 10000},
   {id:'g1', name:'Goal getter', desc:'Complete a goal', test: s => s.goals >= 1},
-  {id:'day', name:'Won the day', desc:'Close all 3 rings in one day', test: s => s.rings >= 1}
+  {id:'day', name:'Won the day', desc:'Close all 3 rings in one day', test: s => s.rings >= 1},
+  {id:'early', name:'Early bird', desc:'Start a focus session before 7:00', hidden:true, test: s => s.early},
+  {id:'night', name:'Night owl', desc:'Focus after 23:00', hidden:true, test: s => s.night},
+  {id:'marathon', name:'Marathon', desc:'8 hours of focus in one day', hidden:true, test: s => s.bestDay >= 8},
+  {id:'five', name:'Fully booked', desc:'5 paid client edits in one month', hidden:true, test: s => s.paidMonth >= 5},
+  {id:'saver', name:'Saver', desc:'End a month saving 30% of your income', hidden:true, test: s => s.saver},
+  {id:'collector', name:'Collector', desc:'Redeem your first XP reward', hidden:true, test: s => (state.xpLog||[]).length >= 1},
+  {id:'perfect', name:'Perfect week', desc:'Win all 5 weekly challenges in one week', hidden:true, test: s => s.perfect}
 ];
 function achStats(){
   return {done: state.cards.filter(c => c.status === 'done' && !c.quick).length, hours: sessions().reduce((a,x)=>a+x.end-x.start,0)/3600000,
     streak: Math.max(focusStreak().best || 0, focusStreak().n), paid: state.cards.filter(c => c.paidTx).length, bal: balance(),
-    goals: state.goals.filter(g => goalProgress(g).pct >= 100).length, rings: Object.keys(state.ringDays || {}).length};
+    goals: state.goals.filter(g => goalProgress(g).pct >= 100).length, rings: Object.keys(state.ringDays || {}).length,
+    early: sessions().some(x => new Date(x.start).getHours() < 7 && new Date(x.start).getHours() >= 4),
+    night: sessions().some(x => new Date(x.end).getHours() >= 23 || new Date(x.start).getHours() >= 23),
+    bestDay: (() => { const b = {}; sessions().forEach(x => { const d = ymd(new Date(x.start)); b[d] = (b[d]||0) + (x.end-x.start)/3600000; }); return Math.max(0, ...Object.values(b)); })(),
+    paidMonth: (() => { const b = {}; state.cards.filter(c => c.paidTx && c.doneAt).forEach(c => { const k = ymd(new Date(c.doneAt)).slice(0,7); b[k] = (b[k]||0) + 1; }); return Math.max(0, ...Object.values(b)); })(),
+    saver: (() => { const b = {}; F().entries.forEach(e => { const k = (e.date||'').slice(0,7); if (!k || k >= monthKey()) return; b[k] = b[k] || {i:0,o:0}; b[k][e.type==='in'?'i':'o'] += Number(e.amount)||0; }); return Object.values(b).some(x => x.i > 0 && (x.i - x.o)/x.i >= .3); })(),
+    perfect: (() => { const w = {}; Object.keys(state.chDone||{}).forEach(k => { const wk = k.split(':')[0]; w[wk] = (w[wk]||0) + 1; }); return Object.values(w).some(n => n >= 5); })()};
 }
 function checkLevel(){
   checkChallenges();
@@ -3828,7 +3879,7 @@ function openLevel(){
     <h3 class="wr-h">Ranks</h3>
     <div class="rank-row">${RANKS.map((r, i) => `<div class="rank ${l >= i*5 ? 'on' : ''}">${badgeSVG(i*5, 40)}<small>${esc(r.name)}</small></div>`).join('')}</div>
     <h3 class="wr-h">Achievements · ${Object.keys(got).length} of ${ACH.length}</h3>
-    <div class="ach-grid">${ACH.map(x => `<div class="ach ${got[x.id] ? 'on' : ''}"><b>${got[x.id] ? '🏅' : '🔒'} ${esc(x.name)}</b><span>${esc(x.desc)}</span>${got[x.id] ? `<small>${esc(fmtDate(got[x.id]))}</small>` : ''}</div>`).join('')}</div>
+    <div class="ach-grid">${ACH.map(x => `<div class="ach ${got[x.id] ? 'on' : ''} ${x.hidden && !got[x.id] ? 'secret' : ''}"><b>${got[x.id] ? '🏅' : x.hidden ? '❔' : '🔒'} ${x.hidden && !got[x.id] ? 'Secret achievement' : esc(x.name)}</b><span>${x.hidden && !got[x.id] ? 'Keep going to find out' : esc(x.desc)}</span>${got[x.id] ? `<small>${esc(fmtDate(got[x.id]))}</small>` : ''}</div>`).join('')}</div>
     <p class="fin-help" style="margin-top:12px">XP: 10 per task (15 if urgent), 10 per focused hour, 20 per paid client edit, 50 per goal reached, plus weekly challenges.</p>
     <div class="actions"><button class="btn primary" id="lv-ok">Close</button></div>`, m => {
     m.querySelector('#lv-ok').onclick = closeModal;
@@ -3950,6 +4001,99 @@ async function openFloat(){
   w.addEventListener('pagehide', () => { clearInterval(iv); ui.pip = null; });
 }
 
+/* ---------- client deliveries: countdown ---------- */
+const isClientWork = c => !!(c.clientId || c.tagId === 't-edit');
+function deliveryChip(c){
+  if (!isClientWork(c) || !c.due || c.status === 'done') return '';
+  const n = diffDays(c.due);
+  const txt = n < 0 ? `Delivery ${-n}d late` : n === 0 ? 'Deliver today' : n === 1 ? 'Deliver tomorrow' : `Deliver in ${n} days`;
+  return `<span class="dlv ${n <= 0 ? 'hot' : n === 1 ? 'warm' : ''}">&#9203; ${txt}</span>`;
+}
+function deliveriesHTML(){
+  const list = state.cards.filter(c => isClientWork(c) && c.status !== 'done' && c.due && c.due <= addDays(7) && matches(c)).sort((a,b) => a.due.localeCompare(b.due));
+  if (!list.length) return '';
+  return `<div class="dlv-strip"><div class="ev-head"><h3>Client deliveries</h3><span>next 7 days</span></div><div class="dlv-row">${list.map(c => { const n = diffDays(c.due), cl = clientOf(c.clientId);
+    return `<button class="dlv-card ${n <= 0 ? 'hot' : n === 1 ? 'warm' : ''}" data-open="${c.id}"><b>${n < 0 ? -n + 'd late' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days'}</b><span>${esc(c.title)}</span>${cl ? `<small>${esc(cl.name)}</small>` : ''}${c.checklist.length ? `<i style="--p:${Math.round(c.checklist.filter(x=>x.done).length/c.checklist.length*100)}%"></i>` : ''}</button>`; }).join('')}</div></div>`;
+}
+
+/* ---------- portfolio: delivered links per client ---------- */
+function portfolioItems(clientId){
+  return state.cards.filter(c => safeUrl(c.workLink) && (!clientId || c.clientId === clientId)).sort((a,b) => (b.doneAt||b.createdAt||0) - (a.doneAt||a.createdAt||0));
+}
+function openPortfolio(){
+  const items = portfolioItems(), groups = {};
+  items.forEach(c => { const k = clientOf(c.clientId) ? clientOf(c.clientId).name : 'No client'; (groups[k] = groups[k] || []).push(c); });
+  const all = items.map(c => c.workLink).join('\n');
+  openModal(`<h2>Portfolio</h2>
+    <p class="fin-help">Links of your delivered work. Add one in any card under “Delivered link”.</p>
+    ${Object.keys(groups).sort().map(k => `<h3 class="wr-h">${esc(k)} · ${groups[k].length}</h3><div class="sheet-list">${groups[k].map(c => `<div class="sheet-item pf-row"><b>${esc(c.title)}</b><span>${esc(c.workLink.replace(/^https?:\/\/(www\.)?/,'').slice(0,52))}</span>
+      <div class="dc-btns"><a class="btn sm" href="${esc(c.workLink)}" target="_blank" rel="noopener" style="text-decoration:none">Open</a><button class="btn primary sm" data-pfc="${c.id}">Copy</button></div></div>`).join('')}</div>`).join('') || '<div class="empty">No delivered links yet.</div>'}
+    <div class="actions">${items.length ? '<button class="btn left" id="pf-all">Copy all links</button>' : ''}<button class="btn primary" id="pf-ok">Close</button></div>`, m => {
+    m.querySelector('#pf-ok').onclick = closeModal;
+    const a = m.querySelector('#pf-all'); if (a) a.onclick = () => copyText(all);
+    m.querySelectorAll('[data-pfc]').forEach(b => b.onclick = () => copyText(cardOf(b.dataset.pfc).workLink));
+  });
+}
+
+/* ---------- month forecast ---------- */
+function forecastHTML(){
+  const now = new Date(), mk = monthKey(), day = now.getDate(), dim = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const month = F().entries.filter(e => (e.date||'').slice(0,7) === mk);
+  const inN = month.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0);
+  const billIds = new Set((F().bills||[]).map(b => b.paid && b.paid[mk]).filter(Boolean));
+  const outVar = month.filter(e=>e.type==='out' && !billIds.has(e.id)).reduce((a,e)=>a+Number(e.amount||0),0);
+  const outBills = month.filter(e=>billIds.has(e.id)).reduce((a,e)=>a+Number(e.amount||0),0);
+  if (!inN && !outVar && !outBills && !(F().bills||[]).length) return '';
+  const unpaid = (F().bills||[]).filter(b => !billPaid(b)).reduce((a,b)=>a+Number(b.amount||0),0);
+  const inF = day < 3 ? inN : inN / day * dim, outF = (day < 3 ? outVar : outVar / day * dim) + outBills + unpaid;
+  const net = inF - outF, end = balance() + (inF - inN) - (outF - outVar - outBills);
+  return `<div class="plan fcast"><div class="bud-row"><b>Forecast for ${esc(now.toLocaleDateString('en-US',{month:'long'}))}</b><span class="spacer"></span><small>at your current pace · day ${day} of ${dim}</small></div>
+    <div class="plan-nums"><div><span>Income by month end</span><b class="ok">${money(inF)}</b></div><div><span>Spending by month end</span><b>${money(outF)}</b></div>
+      <div><span>Month result</span><b class="${net<0?'bad':'ok'}">${money(net)}</b></div><div><span>Balance at month end</span><b class="${end<0?'bad':''}">${money(end)}</b></div></div>
+    ${day < 3 ? '<p class="fin-help" style="margin:4px 0 0">Early in the month: the forecast gets better after a few days.</p>' : net < 0 ? `<p class="fin-help" style="margin:4px 0 0">At this pace you spend ${money(-net)} more than you earn this month.</p>` : ''}</div>`;
+}
+
+/* ---------- monthly report ---------- */
+function monthReport(ym){
+  ym = ym || (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return ymd(d).slice(0,7); })();
+  const [y, mo] = ym.split('-').map(Number), from = new Date(y, mo-1, 1).getTime(), to = new Date(y, mo, 1).getTime();
+  const done = state.cards.filter(c => c.status==='done' && c.doneAt >= from && c.doneAt < to && !c.quick);
+  const fs = focusStats(from, Math.min(to, Date.now()));
+  const ent = F().entries.filter(e => (e.date||'').slice(0,7) === ym);
+  const inT = ent.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0), outT = ent.filter(e=>e.type==='out').reduce((a,e)=>a+Number(e.amount||0),0);
+  const rs = rateSummary(rateRows().filter(r => r.c.doneAt >= from && r.c.doneAt < to));
+  const byClient = {}; rateRows().filter(r => r.c.doneAt >= from && r.c.doneAt < to).forEach(r => { const k = clientOf(r.c.clientId) ? clientOf(r.c.clientId).name : 'Other'; byClient[k] = (byClient[k]||0) + r.amount; });
+  const best = Object.entries(byClient).sort((a,b)=>b[1]-a[1])[0];
+  const tagT = Object.entries(fs.byTag).sort((a,b)=>b[1]-a[1])[0];
+  const xpM = xpOf(from, to), days = new Set(done.map(c => ymd(new Date(c.doneAt)))).size;
+  const title = new Date(y, mo-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  state.lastReport = ym; SY.applying = true; save(); SY.applying = false;
+  openModal(`<h2>${esc(title)}</h2><p class="fin-help">Your month in numbers</p>
+    <div class="rep-grid">
+      <div><span>Tasks done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div>
+      <div><span>Earned</span><b class="ok">${money(inT)}</b></div><div><span>Spent</span><b>${money(outT)}</b></div>
+      <div><span>Saved</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>Per hour</span><b>${rs.n ? money(rs.rate) : '—'}</b></div>
+      <div><span>XP earned</span><b style="color:#ffd60a">+${xpM}</b></div><div><span>Active days</span><b>${days}</b></div>
+    </div>
+    <div class="rep-high">
+      ${best ? `<p>🏆 Best client: <b>${esc(best[0])}</b> · ${money(best[1])}</p>` : ''}
+      ${tagT ? `<p>⏱ Most time on: <b>${esc(tagOf(tagT[0]).name)}</b> · ${fmtDur(tagT[1])}</p>` : ''}
+      ${fs.best >= 0 ? `<p>🔥 Your best hour: <b>${String(fs.best).padStart(2,'0')}:00</b></p>` : ''}
+      ${F().incomeGoal ? `<p>🎯 Income goal: <b>${Math.round(inT / F().incomeGoal * 100)}%</b> of ${money(F().incomeGoal)}</p>` : ''}
+    </div>
+    <div class="actions"><button class="btn left" data-rep="-1">‹ Previous</button>${ym < monthKey() ? '<button class="btn" data-rep="1">Next ›</button>' : ''}<button class="btn primary" id="rep-ok">Close</button></div>`, m => {
+    m.querySelector('#rep-ok').onclick = closeModal;
+    m.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const d = new Date(y, mo - 1 + Number(b.dataset.rep), 1); closeModal(); setTimeout(() => monthReport(ymd(d).slice(0,7)), 200); });
+  });
+}
+const reportDue = () => new Date().getDate() <= 3 && state.lastReport !== (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return ymd(d).slice(0,7); })();
+
+/* ---------- compact mode ---------- */
+const DENS_LS = 'cavernboard.compact';
+const isCompact = () => { try { return localStorage.getItem(DENS_LS) === '1'; } catch(e){ return false; } };
+function applyDensity(){ document.body.classList.toggle('compact', isCompact()); }
+function toggleCompact(){ try { localStorage.setItem(DENS_LS, isCompact() ? '0' : '1'); } catch(e){} applyDensity(); render(); toast(isCompact() ? 'Compact view on' : 'Compact view off'); }
+
 /* ---------- year heatmap ---------- */
 function dayScores(){
   const sc = {};
@@ -3996,6 +4140,9 @@ function openMenu(){
   openModal(`<h2>Menu</h2><div class="sheet-list">
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
     <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
+    <button class="sheet-item" data-mi="report"><b>Monthly report</b><span>Your month in numbers</span></button>
+    <button class="sheet-item" data-mi="portfolio"><b>Portfolio</b><span>Links of your delivered work, ready to copy</span></button>
+    <button class="sheet-item" data-mi="compact"><b>Compact view</b><span>${isCompact() ? 'On · tap to turn off' : 'Off · fits more on the screen'}</span></button>
     <button class="sheet-item" data-mi="msgs"><b>Messages</b><span>Ready replies for clients, with Copy</span></button>
     <button class="sheet-item" data-mi="quote"><b>Quick quote</b><span>Price a video from your real R$/h</span></button>
     <button class="sheet-item" data-mi="level"><b>Level, rewards and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
@@ -4010,7 +4157,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -4117,6 +4264,7 @@ function editCard(id, presetStatus, preset){
       <div class="field"><label>Client (optional)</label><select id="f-client"><option value="">No client</option>${clients().map(x=>`<option value="${x.id}" ${x.id===c.clientId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
       <div class="field" id="f-stage-wrap"><label>Content stage</label><select id="f-stage">${STAGES.map(x=>`<option value="${x.id}" ${x.id===stageOf(c)?'selected':''}>${x.name}</option>`).join('')}</select></div>
     </div>
+    <div class="field"><label>Delivered link (portfolio, optional)</label><input id="f-work" value="${esc(c.workLink||'')}" placeholder="https://drive.google.com/… or YouTube link"></div>
     <div class="field"><label>Follow up on (optional)</label><div class="fu-pick"><input type="date" id="f-follow" value="${esc(c.followUp||'')}"><button class="btn sm" type="button" data-fuq="2">2 days</button><button class="btn sm" type="button" data-fuq="3">3 days</button><button class="btn sm" type="button" data-fuq="7">1 week</button></div></div>
     <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
     <div class="field"><label>Checklist <span id="cl-prog"></span></label>
@@ -4204,6 +4352,7 @@ function editCard(id, presetStatus, preset){
       c.pinned = wantPin;
       c.clientId = m.querySelector('#f-client').value;
       c.followUp = m.querySelector('#f-follow').value;
+      c.workLink = m.querySelector('#f-work').value.trim();
       if (m.querySelector('#f-tag').value==='t-own') c.stage = m.querySelector('#f-stage').value;
       c.checklist = c.checklist.filter(i=>i.text.trim());
       if (existing) Object.assign(existing, c); else state.cards.push(c);
@@ -4407,6 +4556,7 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.closest('#ringsBtn')) return openRings();
   if (e.target.closest('#lvlBtn')) return openLevel();
   if (e.target.closest('#openClose')) return dayClose();
+  if (e.target.closest('#openReport')) return monthReport();
   if (followAction(e)) return;
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
@@ -4642,6 +4792,7 @@ $('#importFile').onchange = e => {
 
 if ('serviceWorker' in navigator && location.protocol==='https:' && !(window.claude)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 SY.applying = true; load(); SY.applying = false;
+applyDensity();
 render();
 setTimeout(dailyCheck, 1500);
 syncPull(true);
