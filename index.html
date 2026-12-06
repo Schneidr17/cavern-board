@@ -914,6 +914,39 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .bud-edit .dot{width:10px;height:10px;border-radius:50%}
 .bud-edit input{background:var(--fill2);border:0;border-radius:9px;padding:8px 10px;color:#fff;min-width:0}
 #bud-left .ok{color:var(--green)} #bud-left .bad{color:var(--red)}
+.lvl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:var(--fill2);border-radius:12px;padding:7px 11px;color:#fff;cursor:pointer;margin-left:auto;margin-right:10px;min-width:96px}
+.lvl b{font-family:var(--rounded);font-size:13px;color:#ffd60a}
+.lvl-bar{display:block;width:100%;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.lvl-bar i{display:block;height:100%;background:#ffd60a;border-radius:3px}
+.lvl small{font-size:10.5px;color:var(--muted)}
+.lvl-big{margin-bottom:10px}.lvl-big .bar.big i{background:#ffd60a}.lvl-big span{font-size:13px;color:var(--muted)}
+.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ach{background:var(--fill2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;opacity:.55}
+.ach.on{opacity:1;background:rgba(255,214,10,.12);box-shadow:inset 0 0 0 .5px rgba(255,214,10,.4)}
+.ach span,.ach small{font-size:12px;color:var(--muted)}
+.review-banner.close{border-color:rgba(100,210,255,.4);background:linear-gradient(135deg,rgba(94,92,230,.22),rgba(100,210,255,.06))}
+.group.follow h3{color:#64d2ff}
+.fu-list{border-radius:14px;overflow:hidden;background:var(--panel-solid)}
+.fu-row{display:flex;align-items:center;gap:10px;padding:11px 14px;flex-wrap:wrap}
+.fu-row + .fu-row{box-shadow:inset 0 .5px 0 var(--sep)}
+.fu-row .t{flex:1;min-width:160px;cursor:pointer}
+.fu-btns{display:flex;gap:6px}
+.fu-pick{display:flex;gap:6px;flex-wrap:wrap}.fu-pick input{flex:1;min-width:140px}
+.dc-row{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+.dc-row span{grid-column:1}.dc-btns{grid-column:2;grid-row:1/3;display:flex;gap:4px}
+.mchart svg{width:100%;height:auto;display:block}
+.mc-t{fill:rgba(235,235,245,.55);font-size:11px}
+.mc-sum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:8px;color:var(--muted)}
+.mc-sum i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.mc-sum i.mc-line{height:2px;width:12px;background:#ffd60a;vertical-align:middle}
+.heat-scroll{overflow-x:auto;padding-bottom:4px}
+.heat-m{display:grid;grid-template-columns:repeat(53,12px);gap:3px;font-size:10.5px;color:var(--muted);margin-bottom:4px;min-width:max-content}
+.heat-g{display:grid;grid-template-columns:repeat(53,12px);grid-template-rows:repeat(7,12px);gap:3px;min-width:max-content}
+.heat-g i,.heat-leg i{width:12px;height:12px;border-radius:3px;display:block}
+.h0{background:rgba(255,255,255,.06)}.h1{background:rgba(255,69,58,.3)}.h2{background:rgba(255,69,58,.55)}.h3{background:rgba(255,69,58,.8)}.h4{background:#ff6b5e;box-shadow:0 0 6px rgba(255,69,58,.6)}
+.heat-leg{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.heat-leg small{margin-left:auto}
+@media (max-width:760px){ .ach-grid{grid-template-columns:1fr} .lvl{min-width:80px;margin-right:6px} .heat-leg small{margin-left:0;width:100%} }
 </style>
 </head>
 <body>
@@ -1159,8 +1192,9 @@ function renderToday(){
 
   const rd = ringData();
   $('#view-today').innerHTML = `
-    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button></p></div>
+    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button></p>${levelChip()}</div>
       <button class="rings-btn" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
+    ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
     ${quickHTML()}
     ${focusHTML()}
@@ -1173,6 +1207,7 @@ function renderToday(){
     <div class="group top3"><h3>&#9733; Top 3 today <span class="count">${pinned.length}/3</span></h3>
       ${pinned.length ? sort(pinned).map(c=>item(c, c.status!=='done' && c.due && c.due < t)).join('') : '<div class="empty">Tap the star on any task to make it one of today\'s 3 priorities.</div>'}</div>
     ${todayAgendaHTML()}
+    ${followHTML()}
     ${overdue.length ? groupHTML('⚠ Overdue', overdue, 'overdue', true) : ''}
     ${groups.map(([n,label]) => { const l = day(n); return (n<2 || l.length) ? groupHTML(label, l) : ''; }).join('')}
     <div class="week-note">Days with nothing due are hidden.</div>`;
@@ -1230,7 +1265,7 @@ function goalProgress(g){
 }
 function renderGoals(){
   const list = state.goals.slice().sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
-  $('#view-goals').innerHTML = `<div class="section-head"><h2>Goals</h2><button class="btn primary" id="newGoal">+ New goal</button></div>
+  $('#view-goals').innerHTML = `${heatmapHTML()}<div class="section-head"><h2>Goals</h2><button class="btn primary" id="newGoal">+ New goal</button></div>
     <div class="goals">${list.map(g => {
       const p = goalProgress(g);
       const n = g.deadline ? diffDays(g.deadline) : null;
@@ -1393,6 +1428,7 @@ function renderFinance(){
       <div class="stat red"><b data-count="f-out" data-val="${outM}" data-fmt="money">${money(outM)}</b><span>Expenses this month</span></div>
     </div>
     ${budgetHTML()}
+    ${monthChartHTML()}
     ${billsHTML()}
     ${rateHTML()}
     ${clientsHTML()}
@@ -1521,6 +1557,7 @@ function editEntry(type){
       if (!(amt>0)){ toast('Enter an amount above zero'); return; }
       F().entries.push({id:uid(), type, amount:amt, date:m.querySelector('#e-date').value||todayStr(), desc:m.querySelector('#e-desc').value.trim(), createdAt:Date.now(), cat:(m.querySelector('#e-cat')||{}).value||''});
       save(); closeModal(); render(); toast(type==='in'?'Income added':'Expense added');
+      { const ec = (m.querySelector('#e-cat')||{}).value; if (type==='out' && ec) budgetAlert(ec); }
     };
   });
 }
@@ -1568,6 +1605,7 @@ $('#view-finance').addEventListener('click', e => {
   const id = e.target.id;
   if (id==='addBill') return editBill(null);
   if (id==='budSetup' || id==='budEdit') return editBudget();
+  const fmon = e.target.closest('[data-fmon]'); if (fmon){ const [y, mo] = (ui.finMonth || monthKey()).split('-').map(Number); ui.finMonth = ymd(new Date(y, mo - 1 + Number(fmon.dataset.fmon), 1)).slice(0,7); return render(); }
   if (e.target.closest('#budSetup')) return editBudget();
   if (id==='addClient') return editClient(null);
   const clk = e.target.closest('[data-client]'); if (clk) return editClient(clk.dataset.client);
@@ -2400,13 +2438,16 @@ function quickHTML(){
 }
 function quickPreview(){
   const v = $('#quickIn').value.trim(), h = $('#quickHint'); if (!h) return;
-  if (!v){ h.textContent = 'Understands today, tomorrow, weekdays, 12/05, urgent, low and #tag (English or Portuguese).'; return; }
+  if (!v){ h.textContent = 'Tasks: today, tomorrow, weekdays, 12/05, urgent, #tag. Money: “mercado 85” or “+ cliente 300”.'; return; }
+  const mq = parseMoney(v);
+  if (mq){ h.innerHTML = `<b class="${mq.type==='in'?'ok':'bad'}">${mq.type==='in'?'+ Income':'− Expense'} ${esc(money(mq.amount))}</b> · ${esc(mq.desc)}${mq.catName?' · '+esc(mq.catName):''} · press Enter to log it`; return; }
   const q = parseQuick(v);
   h.innerHTML = `<b>${esc(q.title||'…')}</b> · ${esc(tagOf(q.tagId).name)} · ${esc(PRIOS.find(p=>p.id===q.priority).name)}${q.due?' · '+esc(fmtDate(q.due)):''}`;
 }
 function quickAdd(e){
   e.preventDefault();
   const v = $('#quickIn').value.trim(); if (!v) return;
+  const mq = parseMoney(v); if (mq){ $('#quickIn').value = ''; quickPreview(); addMoney(mq); return; }
   const q = parseQuick(v); if (!q.title){ toast('Type what needs to happen'); return; }
   state.cards.push({id:uid(), title:q.title, desc:'', tagId:q.tagId, priority:q.priority, due:q.due, status:'todo', checklist:[], createdAt:Date.now(), doneAt:null});
   $('#quickIn').value = ''; quickPreview();
@@ -3036,6 +3077,7 @@ function fxAfterToday(d){
   const prev = ui.ringPrev; ui.ringPrev = d.p.slice();
   if (!prev) return;
   const all = d.p.every(x => x >= 1), wasAll = prev.every(x => x >= 1);
+  if (all){ state.ringDays = state.ringDays || {}; if (!state.ringDays[todayStr()]){ state.ringDays[todayStr()] = 1; SY.applying = true; save(); SY.applying = false; } }
   if (all && !wasAll && ui.allRings !== todayStr()){ ui.allRings = todayStr(); setTimeout(() => { celebrate(null, true); toast('All 3 rings closed. You won the day! 🏆'); }, 550); }
   else if (d.p[0] >= 1 && prev[0] < 1 && d.tasks.total){ setTimeout(() => { celebrate($('#ringsBtn')); toast('Everything due today is done ✓'); }, 450); }
 }
@@ -3117,6 +3159,7 @@ function quickActions(id){
     <div class="sheet-list">
       ${c.status !== 'done' ? `<button class="sheet-item" data-qa="timer"><b>${running ? '&#9632; Stop timer' : '&#9654; Start focus timer'}</b><span>${running ? 'Log the time spent' : 'Track how long this takes'}</span></button>` : ''}
       <button class="sheet-item" data-qa="pin"><b>&#9733; ${c.pinned ? 'Remove from Top 3' : 'Add to Top 3'}</b><span>${c.pinned ? 'It leaves today\'s priorities' : 'Make it one of today\'s 3 priorities'}</span></button>
+      <button class="sheet-item" data-qa="follow"><b>&#8617; Follow up in 3 days</b><span>${c.followUp ? 'Now: ' + esc(fmtDate(c.followUp)) : 'It comes back to Today to remind you'}</span></button>
       ${c.due !== todayStr() ? '<button class="sheet-item" data-qa="today"><b>Do it today</b><span>Set the due date to today</span></button>' : ''}
       <button class="sheet-item" data-qa="edit"><b>Edit card</b><span>Title, checklist, client and more</span></button>
       <button class="sheet-item qa-del" data-qa="del"><b>Delete</b><span>Remove this card</span></button>
@@ -3133,6 +3176,7 @@ function quickActions(id){
         if (k === 'timer') startTimer(c.id);
         else if (k === 'pin') togglePin(c.id);
         else if (k === 'today'){ c.due = todayStr(); save(); render(); toast('Due today'); }
+        else if (k === 'follow'){ c.followUp = addDays(3); save(); render(); toast(`Follow up ${fmtDate(c.followUp)}`); }
         else if (k === 'edit') editCard(c.id);
         else if (k === 'del') askConfirm('Delete this card? This cannot be undone.', () => {
           state.cards = state.cards.filter(x => x.id !== c.id);
@@ -3287,6 +3331,7 @@ function afterRender(){
   animateCounts(root, entering);
   placeNavInd();
   if (window.__wall) window.__wall.view(ui.view);
+  checkLevel();
   if (entering) stagger(root);
 }
 
@@ -3464,6 +3509,200 @@ function sfx(k){
 }
 ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, sndInit, {once:true, capture:true}));
 
+/* ---------- quick money: "mercado 85", "+ cliente 300" ---------- */
+const MONEY_SYN = {
+  rent:['aluguel','rent','condominio','condomínio','luz','água','agua','internet'],
+  subscriptions:['assinatura','assinaturas','netflix','spotify','adobe','youtube','icloud','subscription','subscriptions','claude','chatgpt'],
+  groceries:['mercado','supermercado','groceries','comida','feira','padaria','ifood','lanche','food'],
+  transport:['uber','99','ônibus','onibus','gasolina','combustível','combustivel','transporte','transport','metrô','metro'],
+  shopping:['compras','shopping','roupa','roupas','loja','presente']
+};
+const IN_WORDS = /^(recebi|received|salário|salario|salary|cliente|client|pix recebido|venda|freela|freelance)\b/i;
+const OUT_WORDS = /^(gastei|paguei|spent|paid|comprei)\b/i;
+function parseMoney(text){
+  const m = text.trim().match(/^([+\-]|r\$|\$)?\s*(.*?)\s*(?:r\$\s*)?(\d{1,7}(?:[.,]\d{1,2})?)\s*(?:reais|r\$)?$/i);
+  if (!m) return null;
+  const sign = (m[1]||'').toLowerCase(), words = m[2].trim(), amount = Number(m[3].replace(',', '.'));
+  if (!(amount > 0)) return null;
+  let type = sign === '+' ? 'in' : (sign === '-' || sign === '$' || sign === 'r$') ? 'out' : IN_WORDS.test(words) ? 'in' : OUT_WORDS.test(words) ? 'out' : '';
+  let cat = null; const lw = words.toLowerCase();
+  const B = budget();
+  if (B){
+    cat = B.cats.find(c => c.name && lw.includes(c.name.toLowerCase())) || null;
+    if (!cat){ for (const [key, list] of Object.entries(MONEY_SYN)){ if (list.some(w => new RegExp('(^|\\s)'+w+'(\\s|$)','i').test(lw))){ cat = B.cats.find(c => c.name.toLowerCase().startsWith(key.slice(0,5))) || null; if (cat) break; } } }
+  }
+  if (!type && cat) type = 'out';
+  if (!type) return null;
+  const desc = words.replace(/^(recebi|received|gastei|paguei|spent|paid|comprei)\s*/i,'').trim() || (type === 'in' ? 'Income' : 'Expense');
+  return {type, amount, cat: type === 'out' && cat ? cat.id : '', catName: cat ? cat.name : '', desc: desc.charAt(0).toUpperCase() + desc.slice(1)};
+}
+function addMoney(q){
+  F().entries.push({id:uid(), type:q.type, amount:q.amount, date:todayStr(), desc:q.desc, cat:q.cat, createdAt:Date.now()});
+  save(); render(); sfx(q.type === 'in' ? 'coin' : 'add');
+  toast(`${q.type === 'in' ? '+' : '−'} ${money(q.amount)} · ${q.desc}${q.catName ? ' · ' + q.catName : ''}`);
+  if (q.cat) budgetAlert(q.cat);
+}
+
+/* ---------- budget alerts ---------- */
+function budgetAlert(catId){
+  const S = budgetStats(); if (!S) return;
+  const c = S.cats.find(x => x.id === catId); if (!c || !Number(c.amount)) return;
+  const pct = c.spent / Number(c.amount), key = monthKey() + ':' + catId;
+  state.budAlerts = state.budAlerts || {};
+  const lvl = pct >= 1 ? 100 : pct >= .8 ? 80 : 0;
+  if (!lvl || (state.budAlerts[key] || 0) >= lvl) return;
+  state.budAlerts[key] = lvl; save();
+  setTimeout(() => { sfx('ding'); toast(lvl === 100 ? `⚠ ${c.name}: over the monthly limit by ${money(c.spent - Number(c.amount))}` : `${c.name}: ${Math.round(pct*100)}% of this month's limit used · ${money(Number(c.amount) - c.spent)} left`); }, 900);
+}
+
+/* ---------- month chart (Finances) ---------- */
+function monthChartHTML(){
+  const mk = ui.finMonth || monthKey(), [y, mo] = mk.split('-').map(Number), dim = new Date(y, mo, 0).getDate();
+  const days = Array.from({length: dim}, (_, i) => ({d: mk + '-' + String(i+1).padStart(2,'0'), in:0, out:0}));
+  F().entries.forEach(e => { if ((e.date||'').slice(0,7) !== mk) return; const x = days[Number(e.date.slice(8)) - 1]; if (x) x[e.type === 'in' ? 'in' : 'out'] += Number(e.amount)||0; });
+  const max = Math.max(1, ...days.map(x => Math.max(x.in, x.out)));
+  const W = 680, H = 170, top = 14, base = 140, bw = (W - 40) / dim;
+  let cum = 0; const pts = [];
+  const inT = days.reduce((a,x)=>a+x.in,0), outT = days.reduce((a,x)=>a+x.out,0);
+  const span = Math.max(1, Math.abs(inT) + Math.abs(outT));
+  days.forEach((x, i) => { cum += x.in - x.out; pts.push([30 + i*bw + bw/2, base - (cum/span)*(base-top)*.9]); });
+  const bars = days.map((x, i) => { const cx = 30 + i*bw;
+    const hi = x.in/max*(base-top), ho = x.out/max*(base-top);
+    return `${hi ? `<rect x="${(cx + bw*.12).toFixed(1)}" y="${(base-hi).toFixed(1)}" width="${(bw*.36).toFixed(1)}" height="${hi.toFixed(1)}" rx="2" fill="#30d158"><title>${esc(x.d)} in ${esc(money(x.in))}</title></rect>` : ''}${ho ? `<rect x="${(cx + bw*.52).toFixed(1)}" y="${(base-ho).toFixed(1)}" width="${(bw*.36).toFixed(1)}" height="${ho.toFixed(1)}" rx="2" fill="#ff453a"><title>${esc(x.d)} out ${esc(money(x.out))}</title></rect>` : ''}${(i % 5 === 0 || i === dim-1) ? `<text x="${(cx + bw/2).toFixed(1)}" y="158" text-anchor="middle" class="mc-t">${i+1}</text>` : ''}`; }).join('');
+  const line = pts.filter(p => isFinite(p[1])).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + Math.max(top, Math.min(base, p[1])).toFixed(1)).join(' ');
+  const title = new Date(y, mo-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">${esc(title)}</h2><div class="ag-actions"><button class="btn sm" data-fmon="-1" aria-label="Previous month">&#8249;</button><button class="btn sm" data-fmon="1" aria-label="Next month">&#8250;</button></div></div>
+    <div class="plan mchart">
+      <div class="mc-sum"><span><i style="background:#30d158"></i>In ${money(inT)}</span><span><i style="background:#ff453a"></i>Out ${money(outT)}</span><span><i class="mc-line"></i>Balance of the month ${money(inT - outT)}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Money in and out each day of ${esc(title)}"><line x1="30" x2="${W-10}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.15)"/>${bars}${line ? `<path d="${line}" fill="none" stroke="#ffd60a" stroke-width="2" stroke-linejoin="round" opacity=".85"/>` : ''}</svg>
+      ${!inT && !outT ? '<p class="fin-help" style="margin:4px 0 0">Nothing logged this month yet.</p>' : ''}
+    </div>`;
+}
+
+/* ---------- follow-ups ---------- */
+const followDue = () => state.cards.filter(c => c.followUp && c.followUp <= todayStr() && c.status !== 'done' && matches(c));
+function followHTML(){
+  const list = followDue(); if (!list.length) return '';
+  return `<div class="group follow"><h3>&#8617; Follow up <span class="count">${list.length}</span></h3><div class="fu-list">${list.map(c => `<div class="fu-row">
+      <div class="t" data-open="${c.id}"><strong>${esc(c.title)}</strong><div class="meta">${tagHTML(tagOf(c.tagId))}${clientOf(c.clientId) ? `<span>${esc(clientOf(c.clientId).name)}${clientOf(c.clientId).contact ? ' · ' + esc(clientOf(c.clientId).contact) : ''}</span>` : ''}<span>${c.followUp < todayStr() ? 'since ' + esc(fmtDate(c.followUp)) : 'today'}</span></div></div>
+      <div class="fu-btns"><button class="btn sm" data-fu="${c.id}" data-fud="3">+3 days</button><button class="btn primary sm" data-fudone="${c.id}">Sent ✓</button></div></div>`).join('')}</div></div>`;
+}
+function followAction(e){
+  const sn = e.target.closest('[data-fu]');
+  if (sn){ const c = cardOf(sn.dataset.fu); c.followUp = addDays(Number(sn.dataset.fud)); save(); render(); toast(`Follow up again ${fmtDate(c.followUp)}`); return true; }
+  const dn = e.target.closest('[data-fudone]');
+  if (dn){ const c = cardOf(dn.dataset.fudone); c.followUp = ''; c.followed = (c.followed||0) + 1; save(); render(); sfx('done'); toast('Follow-up done ✓'); return true; }
+  return false;
+}
+
+/* ---------- day close ---------- */
+function dayClose(){
+  const sod = startOfDay(0), t = todayStr();
+  const done = state.cards.filter(c => c.status === 'done' && c.doneAt >= sod && !c.quick);
+  const left = state.cards.filter(c => c.status !== 'done' && c.due && c.due <= t);
+  const fs = focusStats(sod, Date.now()), g = goalFor(t);
+  const ent = F().entries.filter(e => e.date === t);
+  const inT = ent.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0), outT = ent.filter(e=>e.type==='out').reduce((a,e)=>a+Number(e.amount||0),0);
+  const gain = xpToday();
+  state.lastClose = t; SY.applying = true; save(); SY.applying = false;
+  openModal(`<h2>Closing the day</h2>
+    <p class="fin-help">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
+    <div class="wr-grid"><div><span>Done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div><div><span>Money</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>XP today</span><b>+${gain}</b></div></div>
+    ${g ? `<p class="fin-help">${fs.total >= g*60000 ? '✓ You reached your work goal.' : `Work goal: ${fmtDur(fs.total)} of ${fmtDur(g*60000)}.`}</p>` : ''}
+    ${done.length ? `<h3 class="wr-h">Finished today</h3><div class="sheet-list vh-cards">${done.slice(0,8).map(c => `<div class="sheet-item"><b>✓ ${esc(c.title)}</b><span>${esc(tagOf(c.tagId).name)}${spent(c.id) ? ' · ' + fmtDur(spent(c.id)) : ''}</span></div>`).join('')}</div>` : ''}
+    ${left.length ? `<h3 class="wr-h">Still open (${left.length})</h3><div class="sheet-list" id="dc-left">${left.map(c => `<div class="sheet-item dc-row"><b>${esc(c.title)}</b><span>${c.due < t ? 'late since ' + esc(fmtDate(c.due)) : 'due today'}</span>
+      <div class="dc-btns"><button class="btn sm" data-dcm="${c.id}">Tomorrow</button><button class="btn ghost sm" data-dcd="${c.id}">Done</button></div></div>`).join('')}</div>` : '<p class="fin-help">Nothing left open for today. 🎉</p>'}
+    <div class="actions">${left.length > 1 ? '<button class="btn left" id="dc-all">Move all to tomorrow</button>' : ''}<button class="btn primary" id="dc-ok">Good night</button></div>`, m => {
+    m.querySelector('#dc-ok').onclick = closeModal;
+    const moveOne = id => { const c = cardOf(id); if (!c) return; if (c.start && c.start > addDays(1)) c.start = ''; c.due = addDays(1); };
+    const rm = id => { const r = m.querySelector(`[data-dcm="${id}"]`); if (r) r.closest('.dc-row').remove(); };
+    m.querySelectorAll('[data-dcm]').forEach(b => b.onclick = () => { moveOne(b.dataset.dcm); save(); rm(b.dataset.dcm); toast('Moved to tomorrow'); });
+    m.querySelectorAll('[data-dcd]').forEach(b => b.onclick = () => { const c = cardOf(b.dataset.dcd); setStatus(c, 'done'); save(); rm(b.dataset.dcd); sfx('done'); });
+    const all = m.querySelector('#dc-all'); if (all) all.onclick = () => { left.forEach(c => { if (c.status !== 'done') moveOne(c.id); }); save(); closeModal(); render(); toast(`${left.length} tasks moved to tomorrow`); };
+  });
+}
+const closeDue = () => new Date().getHours() >= 19 && state.lastClose !== todayStr();
+
+/* ---------- XP, levels and achievements (computed from your data) ---------- */
+function xpOf(fromTs, toTs){
+  let xp = 0;
+  state.cards.forEach(c => { if (c.status === 'done' && c.doneAt && c.doneAt >= fromTs && c.doneAt < toTs && !c.quick) xp += c.priority === 'urgent' ? 15 : 10; });
+  xp += Math.floor(focusStats(fromTs, toTs).total / 360000);           // 10 XP per focused hour
+  (state.cards).forEach(c => { if (c.paidTx && c.doneAt >= fromTs && c.doneAt < toTs) xp += 20; });
+  return xp;
+}
+const xpTotal = () => xpOf(0, Date.now() + 1) + state.goals.filter(g => goalProgress(g).pct >= 100).length * 50;
+const xpToday = () => xpOf(startOfDay(0), Date.now() + 1);
+const levelOf = xp => { let l = 1; while (xp >= 100 * l * (l + 1) / 2 * 1) l++; return l; };
+const levelStart = l => 100 * (l - 1) * l / 2;
+const ACH = [
+  {id:'t1', name:'First step', desc:'Finish your first task', test: s => s.done >= 1},
+  {id:'t10', name:'On a roll', desc:'Finish 10 tasks', test: s => s.done >= 10},
+  {id:'t50', name:'Machine', desc:'Finish 50 tasks', test: s => s.done >= 50},
+  {id:'t200', name:'Legend', desc:'Finish 200 tasks', test: s => s.done >= 200},
+  {id:'h10', name:'Deep work', desc:'10 hours of tracked focus', test: s => s.hours >= 10},
+  {id:'h100', name:'Craftsman', desc:'100 hours of tracked focus', test: s => s.hours >= 100},
+  {id:'s7', name:'One week strong', desc:'7-day focus goal streak', test: s => s.streak >= 7},
+  {id:'s30', name:'Unstoppable', desc:'30-day focus goal streak', test: s => s.streak >= 30},
+  {id:'c1', name:'Paid', desc:'Log your first client payment', test: s => s.paid >= 1},
+  {id:'c10', name:'Pro editor', desc:'10 paid client edits', test: s => s.paid >= 10},
+  {id:'m1k', name:'First thousand', desc:'Reach R$ 1.000 of balance', test: s => s.bal >= 1000},
+  {id:'m10k', name:'Five figures', desc:'Reach R$ 10.000 of balance', test: s => s.bal >= 10000},
+  {id:'g1', name:'Goal getter', desc:'Complete a goal', test: s => s.goals >= 1},
+  {id:'day', name:'Won the day', desc:'Close all 3 rings in one day', test: s => s.rings >= 1}
+];
+function achStats(){
+  return {done: state.cards.filter(c => c.status === 'done' && !c.quick).length, hours: sessions().reduce((a,x)=>a+x.end-x.start,0)/3600000,
+    streak: Math.max(focusStreak().best || 0, focusStreak().n), paid: state.cards.filter(c => c.paidTx).length, bal: balance(),
+    goals: state.goals.filter(g => goalProgress(g).pct >= 100).length, rings: Object.keys(state.ringDays || {}).length};
+}
+function levelChip(){
+  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), pct = Math.round((xp - a)/(b - a)*100);
+  return `<button class="lvl" id="lvlBtn" title="Level and achievements"><b>Lv ${l}</b><span class="lvl-bar"><i style="width:${pct}%"></i></span><small>${xp - a}/${b - a} XP</small></button>`;
+}
+function checkLevel(){
+  const l = levelOf(xpTotal()), s = achStats(), got = state.ach || {};
+  const fresh = ACH.filter(x => !got[x.id] && x.test(s));
+  if (fresh.length){ state.ach = {...got}; fresh.forEach(x => state.ach[x.id] = todayStr()); }
+  const up = state.lvl && l > state.lvl;
+  if (up || fresh.length || !state.lvl){ state.lvl = l; SY.applying = true; save(); SY.applying = false; }
+  if (up){ setTimeout(() => { celebrate(null, true); toast(`Level up! You are now level ${l} 🎉`); }, 700); }
+  else if (fresh.length && Object.keys(got).length){ setTimeout(() => { sfx('big'); toast(`Achievement: ${fresh[0].name} 🏅`); }, 700); }
+}
+function openLevel(){
+  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), got = state.ach || {}, s = achStats();
+  openModal(`<h2>Level ${l}</h2>
+    <div class="lvl-big"><div class="bar big"><i style="width:${Math.round((xp-a)/(b-a)*100)}%"></i></div><span>${xp} XP · ${b - xp} XP to level ${l+1} · +${xpToday()} today</span></div>
+    <p class="fin-help">XP: 10 per task (15 if urgent), 10 per focused hour, 20 per paid client edit, 50 per goal reached.</p>
+    <h3 class="wr-h">Achievements · ${Object.keys(got).length} of ${ACH.length}</h3>
+    <div class="ach-grid">${ACH.map(x => `<div class="ach ${got[x.id] ? 'on' : ''}"><b>${got[x.id] ? '🏅' : '🔒'} ${esc(x.name)}</b><span>${esc(x.desc)}</span>${got[x.id] ? `<small>${esc(fmtDate(got[x.id]))}</small>` : ''}</div>`).join('')}</div>
+    <div class="actions"><button class="btn primary" id="lv-ok">Close</button></div>`, m => { m.querySelector('#lv-ok').onclick = closeModal; });
+}
+
+/* ---------- year heatmap ---------- */
+function dayScores(){
+  const sc = {};
+  state.cards.forEach(c => { if (c.status === 'done' && c.doneAt){ const d = ymd(new Date(c.doneAt)); sc[d] = (sc[d]||0) + 1; } });
+  sessions().forEach(x => { const d = ymd(new Date(x.start)); sc[d] = (sc[d]||0) + (x.end - x.start)/3600000; });
+  return sc;
+}
+function heatmapHTML(){
+  const sc = dayScores(), end = new Date(); end.setHours(0,0,0,0);
+  const start = new Date(end); start.setDate(start.getDate() - 7*52 - end.getDay());
+  const cells = [], months = [];
+  let lastM = -1, active = 0, total = 0;
+  for (let i = 0, d = new Date(start); d <= end; i++, d.setDate(d.getDate() + 1)){
+    const key = ymd(d), v = sc[key] || 0, lv = v <= 0 ? 0 : v < 1.5 ? 1 : v < 3 ? 2 : v < 5 ? 3 : 4;
+    if (v > 0){ active++; total += v; }
+    const col = Math.floor(i / 7);
+    if (d.getDate() <= 7 && d.getMonth() !== lastM && d.getDay() === 0){ months.push(`<span style="grid-column:${col+1}">${d.toLocaleDateString('en-US',{month:'short'})}</span>`); lastM = d.getMonth(); }
+    cells.push(`<i class="h${lv}" style="grid-column:${col+1};grid-row:${d.getDay()+1}" title="${esc(dayLabel(key))}: ${Math.round(v*10)/10} points"></i>`);
+  }
+  return `<div class="section-head" style="margin-top:6px"><h2 style="font-size:19px">Your year</h2><span class="fin-help" style="margin:0">${active} active days</span></div>
+    <div class="plan heat"><div class="heat-scroll"><div class="heat-m">${months.join('')}</div><div class="heat-g">${cells.join('')}</div></div>
+    <div class="heat-leg"><span>Less</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>More</span><small>Each finished task and each focused hour adds to the day.</small></div></div>`;
+}
+
 /* ---------- phone helpers ---------- */
 const isPhone = () => window.matchMedia ? matchMedia('(max-width:760px)').matches : innerWidth <= 760;
 function fabAction(){
@@ -3485,6 +3724,8 @@ function openMenu(){
   const n = notifyState();
   openModal(`<h2>Menu</h2><div class="sheet-list">
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
+    <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
+    <button class="sheet-item" data-mi="level"><b>Level and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
     <button class="sheet-item" data-mi="history"><b>Version history</b><span>Bring back your data from an earlier time</span></button>
     <button class="sheet-item" data-mi="gcal"><b>Google Calendar editing</b><span>${bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern'}</span></button>
     <button class="sheet-item" data-mi="sound"><b>Sounds</b><span>${soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'}</span></button>
@@ -3496,7 +3737,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -3603,6 +3844,7 @@ function editCard(id, presetStatus, preset){
       <div class="field"><label>Client (optional)</label><select id="f-client"><option value="">No client</option>${clients().map(x=>`<option value="${x.id}" ${x.id===c.clientId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
       <div class="field" id="f-stage-wrap"><label>Content stage</label><select id="f-stage">${STAGES.map(x=>`<option value="${x.id}" ${x.id===stageOf(c)?'selected':''}>${x.name}</option>`).join('')}</select></div>
     </div>
+    <div class="field"><label>Follow up on (optional)</label><div class="fu-pick"><input type="date" id="f-follow" value="${esc(c.followUp||'')}"><button class="btn sm" type="button" data-fuq="2">2 days</button><button class="btn sm" type="button" data-fuq="3">3 days</button><button class="btn sm" type="button" data-fuq="7">1 week</button></div></div>
     <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
     <div class="field"><label>Checklist <span id="cl-prog"></span></label>
       <div id="cl"></div>
@@ -3636,6 +3878,7 @@ function editCard(id, presetStatus, preset){
       const row = e.target.closest('.cl-item'); c.checklist = c.checklist.filter(i=>i.id!==row.dataset.i); drawCL();
     });
     m.querySelector('#f-cancel').onclick = closeModal;
+    m.querySelectorAll('[data-fuq]').forEach(b => b.onclick = () => { m.querySelector('#f-follow').value = addDays(Number(b.dataset.fuq)); });
     const stageVis = () => { m.querySelector('#f-stage-wrap').hidden = m.querySelector('#f-tag').value !== 't-own'; };
     stageVis(); m.querySelector('#f-tag').addEventListener('change', stageVis);
     m.querySelectorAll('[data-ctpl]').forEach(b => b.onclick = () => {
@@ -3687,6 +3930,7 @@ function editCard(id, presetStatus, preset){
       if (wantPin && !c.pinned && state.cards.filter(x=>x.pinned && x.status!=='done' && x.id!==c.id).length >= 3){ toast('Top 3 is full. Unstar one first.'); return; }
       c.pinned = wantPin;
       c.clientId = m.querySelector('#f-client').value;
+      c.followUp = m.querySelector('#f-follow').value;
       if (m.querySelector('#f-tag').value==='t-own') c.stage = m.querySelector('#f-stage').value;
       c.checklist = c.checklist.filter(i=>i.text.trim());
       if (existing) Object.assign(existing, c); else state.cards.push(c);
@@ -3888,6 +4132,9 @@ $('#filters').addEventListener('click', e => {
 $('#view-today').addEventListener('click', e => {
   if (since('justSwiped') < 450 || since('justLong') < 800) return;
   if (e.target.closest('#ringsBtn')) return openRings();
+  if (e.target.closest('#lvlBtn')) return openLevel();
+  if (e.target.closest('#openClose')) return dayClose();
+  if (followAction(e)) return;
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
   if (e.target.closest('#openReview,#openReview2')) return weekReview();
   if (e.target.closest('#setFocusGoal,#setFocusGoal2')) return editFocusGoal();
