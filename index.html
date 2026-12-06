@@ -949,6 +949,42 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 @media (max-width:760px){ .ach-grid{grid-template-columns:1fr} .lvl{min-width:80px;margin-right:6px} .heat-leg small{margin-left:0;width:100%} }
 .hello .lvl{margin:8px 0 0;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:5px 10px}
 .hello .lvl .lvl-bar{width:70px}
+.lvl{flex-direction:row!important;align-items:center;gap:8px}
+.lvl .badge{flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.lvl-tx{display:flex;flex-direction:column;gap:3px;min-width:84px}
+.lv-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.lv-head h2{margin:0 0 2px!important}
+.rwd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rwd{background:var(--fill2);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:7px}
+.rwd.ok{background:rgba(48,209,88,.12);box-shadow:inset 0 0 0 .5px rgba(48,209,88,.45)}
+.rwd-top{display:flex;align-items:center;gap:8px}.rwd-ic{font-size:20px}
+.rwd-req{display:flex;gap:6px;flex-wrap:wrap}
+.rwd-req span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted)}
+.rwd-req span.met{color:var(--green);background:rgba(48,209,88,.12)}
+.rwd .bar{height:5px}.rwd .bar i{background:#ffd60a}
+.rwd-act{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.rwd-act small{color:var(--muted);font-size:12px}
+.ch-list{display:flex;flex-direction:column;gap:10px}
+.ch .bar{height:6px}.ch .bar i{background:#ffd60a}.ch.won .bar i{background:var(--green)}
+.ch-xp{font-size:11.5px;color:#ffd60a;margin-left:8px}
+.rank-row{display:flex;gap:10px;flex-wrap:wrap}
+.rank{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.35}.rank.on{opacity:1}
+.rank small{font-size:11px;color:var(--muted)}
+.incg{margin-bottom:14px}
+.incg-n{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}
+.incg-n b{font-family:var(--rounded);font-size:26px}.incg-n span{color:var(--muted)}.incg-n em{margin-left:auto;font-style:normal;font-weight:700;color:var(--green)}
+.incg .bar.big{position:relative;height:10px;overflow:visible}.incg .bar.big i{background:var(--green)}
+.incg .bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.6;border-radius:1px}
+.incg .need{color:var(--p-medium)}.incg .ok{color:var(--green)}
+.fin-tools{display:flex;gap:8px;margin:4px 0 -2px}
+.quote-out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.quote-out div{background:var(--fill2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.quote-out span,.quote-out small{font-size:12px;color:var(--muted)}
+.quote-out b{font-family:var(--rounded);font-size:24px;color:var(--green)}
+.msg-list{display:flex;flex-direction:column;gap:8px}
+.msg{background:var(--fill2);border-radius:14px;padding:10px 12px}
+.msg p{margin:6px 0 0;font-size:13.5px;color:rgba(235,235,245,.85);line-height:1.45}
+@media (max-width:760px){ .rwd-grid{grid-template-columns:1fr} .lvl-tx{min-width:70px} }
 </style>
 </head>
 <body>
@@ -1429,9 +1465,11 @@ function renderFinance(){
       <div class="stat green"><b data-count="f-in" data-val="${inM}" data-fmt="money">${money(inM)}</b><span>Income this month</span></div>
       <div class="stat red"><b data-count="f-out" data-val="${outM}" data-fmt="money">${money(outM)}</b><span>Expenses this month</span></div>
     </div>
+    ${incomeGoalHTML()}
     ${budgetHTML()}
     ${monthChartHTML()}
     ${billsHTML()}
+    <div class="fin-tools"><button class="btn sm" id="quoteBtn">Quick quote</button><button class="btn sm" id="msgBtn">Messages</button></div>
     ${rateHTML()}
     ${clientsHTML()}
     <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
@@ -1607,6 +1645,9 @@ $('#view-finance').addEventListener('click', e => {
   const id = e.target.id;
   if (id==='addBill') return editBill(null);
   if (id==='budSetup' || id==='budEdit') return editBudget();
+  if (e.target.closest('#incSet')) return editIncomeGoal();
+  if (id==='quoteBtn') return openQuote();
+  if (id==='msgBtn') return openMessages();
   const fmon = e.target.closest('[data-fmon]'); if (fmon){ const [y, mo] = (ui.finMonth || monthKey()).split('-').map(Number); ui.finMonth = ymd(new Date(y, mo - 1 + Number(fmon.dataset.fmon), 1)).slice(0,7); return render(); }
   if (e.target.closest('#budSetup')) return editBudget();
   if (id==='addClient') return editClient(null);
@@ -2617,7 +2658,7 @@ function focusHTML(){
       ${P && P.len ? ringSVG(44, 18, 4, 'pring') : '<span class="pulse"></span>'}
       <div class="fl-body"><small>${phaseLabel(c)}</small><b>${esc(c.title)}</b>${itemPicker(c)}${P ? pomoDots(c) : ''}</div>
       <em data-pclock>${clockText()}</em>
-      <div class="fl-btns">${phaseButtons(c)}</div></div>` : '';
+      <div class="fl-btns">${window.documentPictureInPicture && !isPhone() ? '<button class="btn sm" data-float>Float</button>' : ''}${phaseButtons(c)}</div></div>` : '';
   const xc = state.extra && cardOf(state.extra.cardId);
   const second = xc ? `<div class="focus-live second"><span class="pulse"></span><div class="fl-body"><small>Also counting</small><b>${esc(xc.title)}</b></div>
       <em data-xclock>${mmss(Date.now() - state.extra.start)}</em><div class="fl-btns"><button class="btn sm" data-stopx>Stop</button></div></div>` : '';
@@ -3161,6 +3202,7 @@ function quickActions(id){
     <div class="sheet-list">
       ${c.status !== 'done' ? `<button class="sheet-item" data-qa="timer"><b>${running ? '&#9632; Stop timer' : '&#9654; Start focus timer'}</b><span>${running ? 'Log the time spent' : 'Track how long this takes'}</span></button>` : ''}
       <button class="sheet-item" data-qa="pin"><b>&#9733; ${c.pinned ? 'Remove from Top 3' : 'Add to Top 3'}</b><span>${c.pinned ? 'It leaves today\'s priorities' : 'Make it one of today\'s 3 priorities'}</span></button>
+      ${c.clientId || c.tagId === 't-pros' ? '<button class="sheet-item" data-qa="msg"><b>Message templates</b><span>Copy a ready reply for this client</span></button>' : ''}
       <button class="sheet-item" data-qa="follow"><b>&#8617; Follow up in 3 days</b><span>${c.followUp ? 'Now: ' + esc(fmtDate(c.followUp)) : 'It comes back to Today to remind you'}</span></button>
       ${c.due !== todayStr() ? '<button class="sheet-item" data-qa="today"><b>Do it today</b><span>Set the due date to today</span></button>' : ''}
       <button class="sheet-item" data-qa="edit"><b>Edit card</b><span>Title, checklist, client and more</span></button>
@@ -3178,6 +3220,7 @@ function quickActions(id){
         if (k === 'timer') startTimer(c.id);
         else if (k === 'pin') togglePin(c.id);
         else if (k === 'today'){ c.due = todayStr(); save(); render(); toast('Due today'); }
+        else if (k === 'msg') openMessages(c);
         else if (k === 'follow'){ c.followUp = addDays(3); save(); render(); toast(`Follow up ${fmtDate(c.followUp)}`); }
         else if (k === 'edit') editCard(c.id);
         else if (k === 'del') askConfirm('Delete this card? This cannot be undone.', () => {
@@ -3588,13 +3631,14 @@ function followHTML(){
   const list = followDue(); if (!list.length) return '';
   return `<div class="group follow"><h3>&#8617; Follow up <span class="count">${list.length}</span></h3><div class="fu-list">${list.map(c => `<div class="fu-row">
       <div class="t" data-open="${c.id}"><strong>${esc(c.title)}</strong><div class="meta">${tagHTML(tagOf(c.tagId))}${clientOf(c.clientId) ? `<span>${esc(clientOf(c.clientId).name)}${clientOf(c.clientId).contact ? ' · ' + esc(clientOf(c.clientId).contact) : ''}</span>` : ''}<span>${c.followUp < todayStr() ? 'since ' + esc(fmtDate(c.followUp)) : 'today'}</span></div></div>
-      <div class="fu-btns"><button class="btn sm" data-fu="${c.id}" data-fud="3">+3 days</button><button class="btn primary sm" data-fudone="${c.id}">Sent ✓</button></div></div>`).join('')}</div></div>`;
+      <div class="fu-btns"><button class="btn ghost sm" data-fumsg="${c.id}">Message</button><button class="btn sm" data-fu="${c.id}" data-fud="3">+3 days</button><button class="btn primary sm" data-fudone="${c.id}">Sent ✓</button></div></div>`).join('')}</div></div>`;
 }
 function followAction(e){
+  const fm = e.target.closest('[data-fumsg]'); if (fm){ openMessages(cardOf(fm.dataset.fumsg)); return true; }
   const sn = e.target.closest('[data-fu]');
   if (sn){ const c = cardOf(sn.dataset.fu); c.followUp = addDays(Number(sn.dataset.fud)); save(); render(); toast(`Follow up again ${fmtDate(c.followUp)}`); return true; }
   const dn = e.target.closest('[data-fudone]');
-  if (dn){ const c = cardOf(dn.dataset.fudone); c.followUp = ''; c.followed = (c.followed||0) + 1; save(); render(); sfx('done'); toast('Follow-up done ✓'); return true; }
+  if (dn){ const c = cardOf(dn.dataset.fudone); c.followUp = ''; c.followed = (c.followed||0) + 1; state.followLog = [...(state.followLog||[]), Date.now()].slice(-200); save(); render(); sfx('done'); toast('Follow-up done ✓'); return true; }
   return false;
 }
 
@@ -3634,10 +3678,8 @@ function xpOf(fromTs, toTs){
   (state.cards).forEach(c => { if (c.paidTx && c.doneAt >= fromTs && c.doneAt < toTs) xp += 20; });
   return xp;
 }
-const xpTotal = () => xpOf(0, Date.now() + 1) + state.goals.filter(g => goalProgress(g).pct >= 100).length * 50;
+const xpTotal = () => xpOf(0, Date.now() + 1) + state.goals.filter(g => goalProgress(g).pct >= 100).length * 50 + chXp();
 const xpToday = () => xpOf(startOfDay(0), Date.now() + 1);
-const levelOf = xp => { let l = 1; while (xp >= 100 * l * (l + 1) / 2 * 1) l++; return l; };
-const levelStart = l => 100 * (l - 1) * l / 2;
 const ACH = [
   {id:'t1', name:'First step', desc:'Finish your first task', test: s => s.done >= 1},
   {id:'t10', name:'On a roll', desc:'Finish 10 tasks', test: s => s.done >= 10},
@@ -3659,27 +3701,253 @@ function achStats(){
     streak: Math.max(focusStreak().best || 0, focusStreak().n), paid: state.cards.filter(c => c.paidTx).length, bal: balance(),
     goals: state.goals.filter(g => goalProgress(g).pct >= 100).length, rings: Object.keys(state.ringDays || {}).length};
 }
-function levelChip(){
-  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), pct = Math.round((xp - a)/(b - a)*100);
-  return `<button class="lvl" id="lvlBtn" title="Level and achievements"><b>Lv ${l}</b><span class="lvl-bar"><i style="width:${pct}%"></i></span><small>${xp - a}/${b - a} XP</small></button>`;
-}
 function checkLevel(){
+  checkChallenges();
   const l = levelOf(xpTotal()), s = achStats(), got = state.ach || {};
   const fresh = ACH.filter(x => !got[x.id] && x.test(s));
   if (fresh.length){ state.ach = {...got}; fresh.forEach(x => state.ach[x.id] = todayStr()); }
-  const up = state.lvl && l > state.lvl;
-  if (up || fresh.length || !state.lvl){ state.lvl = l; SY.applying = true; save(); SY.applying = false; }
-  if (up){ setTimeout(() => { celebrate(null, true); toast(`Level up! You are now level ${l} 🎉`); }, 700); }
+  const up = state.lvl !== undefined && l > state.lvl; if (up) state.lvlPrev = state.lvl;
+  if (up || fresh.length || state.lvl === undefined){ state.lvl = l; SY.applying = true; save(); SY.applying = false; }
+  if (up){ setTimeout(() => { celebrate(null, true); toast(rankOf(l).name !== rankOf(state.lvlPrev||0).name && l % 5 === 0 ? `New rank: ${rankOf(l).title}! Level ${l} 🎉` : `Level up! You are now level ${l} 🎉`); }, 700); }
   else if (fresh.length && Object.keys(got).length){ setTimeout(() => { sfx('big'); toast(`Achievement: ${fresh[0].name} 🏅`); }, 700); }
 }
+/* ---------- levels from 0, no ceiling; every 5 levels is a new rank ---------- */
+const levelOf = xp => { let l = 0; while (xp >= levelStart(l + 1)) l++; return l; };
+const levelStart = l => 100 * l * (l + 1) / 2;                 // 0, 100, 300, 600, 1000, 1500…
+const RANKS = [
+  {name:'Rookie',     c1:'#8e8e93', c2:'#48484a', icon:'◆'},
+  {name:'Apprentice', c1:'#c97b4a', c2:'#7a4426', icon:'▲'},
+  {name:'Editor',     c1:'#d1d1d6', c2:'#7c7c80', icon:'★'},
+  {name:'Pro',        c1:'#ffd60a', c2:'#b38600', icon:'✦'},
+  {name:'Expert',     c1:'#64d2ff', c2:'#0a6aa8', icon:'◈'},
+  {name:'Master',     c1:'#bf5af2', c2:'#6a1f99', icon:'♛'},
+  {name:'Legend',     c1:'#ff453a', c2:'#8f0f08', icon:'✹'}
+];
+// past the last rank it keeps going: Legend II, Legend III…
+function rankOf(l){
+  const i = Math.floor(l / 5), base = RANKS[Math.min(i, RANKS.length - 1)], extra = i - (RANKS.length - 1);
+  const roman = n => ['','I','II','III','IV','V','VI','VII','VIII','IX','X'][n] || String(n);
+  return {...base, title: extra > 0 ? `${base.name} ${roman(extra + 1)}` : base.name, next: (i + 1) * 5};
+}
+function badgeSVG(l, size){
+  const r = rankOf(l), id = 'bg' + l + '_' + size;
+  return `<svg class="badge" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r.c1}"/><stop offset="1" stop-color="${r.c2}"/></linearGradient></defs>
+    <path d="M32 3 L57 17 L57 47 L32 61 L7 47 L7 17 Z" fill="url(#${id})" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+    <path d="M32 9 L52 20 L52 44 L32 55 L12 44 L12 20 Z" fill="rgba(0,0,0,.22)"/>
+    <text x="32" y="${l >= 100 ? 39 : 41}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-weight="800" font-size="${l >= 100 ? 17 : 22}" fill="#fff">${l}</text>
+    <text x="32" y="22" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.85)">${r.icon}</text></svg>`;
+}
+function levelChip(){
+  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), pct = Math.round((xp - a)/(b - a)*100);
+  return `<button class="lvl" id="lvlBtn" title="Level, rewards and achievements">${badgeSVG(l, 30)}<span class="lvl-tx"><b>${esc(rankOf(l).title)}</b><span class="lvl-bar"><i style="width:${pct}%"></i></span><small>${xpBalance()} XP to spend</small></span></button>`;
+}
+
+/* ---------- weekly challenges (big ones, bonus XP) ---------- */
+const weekStartTs = () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+const weekKey = () => ymd(new Date(weekStartTs()));
+const CHALLENGES = [
+  {id:'tasks', name:'Finish 25 tasks', xp:150, goal:25, val:(f) => state.cards.filter(c => c.status==='done' && c.doneAt >= f && !c.quick).length},
+  {id:'focus', name:'20 hours of focus', xp:200, goal:20, unit:'h', val:(f) => focusStats(f, Date.now()).total/3600000},
+  {id:'goal',  name:'Hit your work goal 5 days', xp:150, goal:5, val:(f) => { let n = 0; for (let i = 0; i < 7; i++){ const t0 = f + i*864e5; if (t0 > Date.now()) break; const g = goalFor(ymd(new Date(t0))); if (g && focusStats(t0, t0 + 864e5).total >= g*60000) n++; } return n; }},
+  {id:'follow',name:'Send 5 follow-ups', xp:100, goal:5, val:(f) => (state.followLog||[]).filter(t => t >= f).length},
+  {id:'money', name:'Earn R$ 1.000', xp:200, goal:1000, unit:'money', val:(f) => F().entries.filter(e => e.type==='in' && e.date >= ymd(new Date(f))).reduce((a,e)=>a+Number(e.amount||0),0)}
+];
+function challengeState(){
+  const f = weekStartTs(), wk = weekKey(), done = state.chDone || {};
+  return CHALLENGES.map(c => { const v = c.val(f); return {...c, v, pct: Math.min(100, Math.round(v / c.goal * 100)), won: !!done[wk + ':' + c.id]}; });
+}
+function checkChallenges(){
+  const wk = weekKey(), list = challengeState().filter(c => c.pct >= 100 && !c.won);
+  if (!list.length) return;
+  state.chDone = state.chDone || {};
+  list.forEach(c => state.chDone[wk + ':' + c.id] = c.xp);
+  SY.applying = true; save(); SY.applying = false;
+  setTimeout(() => { celebrate(null, true); toast(`Weekly challenge done: ${list[0].name} · +${list[0].xp} XP`); }, 900);
+}
+const chXp = () => Object.values(state.chDone || {}).reduce((a, v) => a + (Number(v) || 0), 0);
+const fmtCh = (c, v) => c.unit === 'money' ? money(v) : c.unit === 'h' ? (Math.round(v*10)/10) + 'h' : Math.floor(v);
+
+/* ---------- XP rewards: trade XP for things you choose (big goals only) ---------- */
+const REWARD_DEF = [
+  {id:'rest',  name:'A full day off',            cost:2500, minLevel:5,  icon:'🛌'},
+  {id:'game',  name:'3 hours of gaming',          cost:1200, minLevel:3,  icon:'🎮'},
+  {id:'movie', name:'Movie night out',            cost:1500, minLevel:4,  icon:'🎬'},
+  {id:'buy',   name:'Buy something I want',       cost:4000, minLevel:8,  icon:'🛍️'},
+  {id:'trip',  name:'Weekend trip',               cost:12000, minLevel:15, icon:'✈️'}
+];
+const xpRewards = () => Array.isArray(state.xpRewards) ? state.xpRewards : (state.xpRewards = REWARD_DEF.map(r => ({...r})));
+const xpSpent = () => (state.xpLog || []).reduce((a, x) => a + (Number(x.cost) || 0), 0);
+const xpBalance = () => Math.max(0, xpTotal() - xpSpent());
+function rewardsHTML(){
+  const bal = xpBalance(), l = levelOf(xpTotal());
+  return `<div class="rwd-grid">${xpRewards().map(r => { const lockedLv = l < r.minLevel, short = bal < r.cost, ok = !lockedLv && !short;
+    return `<div class="rwd ${ok ? 'ok' : ''}"><div class="rwd-top"><span class="rwd-ic">${esc(r.icon || '🎁')}</span><b>${esc(r.name)}</b></div>
+      <div class="rwd-req"><span class="${short ? '' : 'met'}">${r.cost.toLocaleString('pt-BR')} XP</span><span class="${lockedLv ? '' : 'met'}">Level ${r.minLevel}+</span></div>
+      <div class="bar"><i style="width:${Math.min(100, Math.round(bal / r.cost * 100))}%"></i></div>
+      <div class="rwd-act">${ok ? `<button class="btn primary sm" data-redeem="${r.id}">Redeem</button>` : `<small>${lockedLv ? `Reach level ${r.minLevel}` : `${(r.cost - bal).toLocaleString('pt-BR')} XP to go`}</small>`}<button class="btn ghost sm" data-rwedit="${r.id}">Edit</button></div></div>`; }).join('')}</div>`;
+}
+function editXpReward(id){
+  const existing = id ? xpRewards().find(r => r.id === id) : null, r = existing ? {...existing} : {id:'r' + uid(), name:'', cost:2000, minLevel:5, icon:'🎁'};
+  openModal(`<h2>${existing ? 'Edit reward' : 'New reward'}</h2>
+    <div class="row"><div class="field"><label>Icon</label><input id="xr-icon" value="${esc(r.icon)}" maxlength="4"></div><div class="field"><label>Reward</label><input id="xr-name" value="${esc(r.name)}" autofocus placeholder="e.g. New headphones"></div></div>
+    <div class="row"><div class="field"><label>Cost (XP)</label><input id="xr-cost" type="number" min="500" step="100" value="${r.cost}"></div><div class="field"><label>Minimum level</label><input id="xr-lv" type="number" min="1" value="${r.minLevel}"></div></div>
+    <p class="fin-help">Keep rewards hard to earn: at least 500 XP. A strong day gives about 100–150 XP.</p>
+    <div class="actions">${existing ? '<button class="btn danger left" id="xr-del">Delete</button>' : ''}<button class="btn" id="xr-cancel">Cancel</button><button class="btn primary" id="xr-save">Save</button></div>`, m => {
+    const back = () => { closeModal(); setTimeout(openLevel, 200); };
+    m.querySelector('#xr-cancel').onclick = back;
+    if (existing) m.querySelector('#xr-del').onclick = () => { state.xpRewards = xpRewards().filter(x => x.id !== r.id); save(); back(); };
+    m.querySelector('#xr-save').onclick = () => {
+      r.name = m.querySelector('#xr-name').value.trim(); if (!r.name){ toast('Name the reward'); return; }
+      r.icon = m.querySelector('#xr-icon').value.trim() || '🎁';
+      r.cost = Math.max(500, Math.round(Number(m.querySelector('#xr-cost').value) || 0));
+      r.minLevel = Math.max(1, Math.round(Number(m.querySelector('#xr-lv').value) || 1));
+      if (existing) Object.assign(existing, r); else xpRewards().push(r);
+      save(); back();
+    };
+  });
+}
+function redeemReward(id){
+  const r = xpRewards().find(x => x.id === id); if (!r) return;
+  askConfirm(`Trade ${r.cost.toLocaleString('pt-BR')} XP for “${r.name}”? Your level stays; only your XP to spend goes down.`, () => {
+    state.xpLog = state.xpLog || []; state.xpLog.push({id:uid(), reward:r.name, icon:r.icon, cost:r.cost, at:Date.now()});
+    save(); closeModal(); celebrate(null, true); toast(`Enjoy: ${r.name} ${r.icon || ''}`); render();
+  }, 'Redeem');
+}
+
 function openLevel(){
-  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), got = state.ach || {}, s = achStats();
-  openModal(`<h2>Level ${l}</h2>
-    <div class="lvl-big"><div class="bar big"><i style="width:${Math.round((xp-a)/(b-a)*100)}%"></i></div><span>${xp} XP · ${b - xp} XP to level ${l+1} · +${xpToday()} today</span></div>
-    <p class="fin-help">XP: 10 per task (15 if urgent), 10 per focused hour, 20 per paid client edit, 50 per goal reached.</p>
+  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), got = state.ach || {}, rk = rankOf(l);
+  const ch = challengeState(), log = (state.xpLog || []).slice(-5).reverse();
+  openModal(`<div class="lv-head">${badgeSVG(l, 76)}<div><h2>Level ${l} · ${esc(rk.title)}</h2><p class="fin-help" style="margin:0">${xp.toLocaleString('pt-BR')} XP earned · <b style="color:#ffd60a">${xpBalance().toLocaleString('pt-BR')} XP to spend</b></p></div></div>
+    <div class="lvl-big"><div class="bar big"><i style="width:${Math.round((xp-a)/(b-a)*100)}%"></i></div><span>${(b - xp).toLocaleString('pt-BR')} XP to level ${l+1} · next rank at level ${rk.next} · +${xpToday()} today</span></div>
+    <h3 class="wr-h">Rewards · trade XP for something you choose</h3>
+    ${rewardsHTML()}
+    <button class="btn sm" id="xr-new" style="margin-top:8px">+ New reward</button>
+    ${log.length ? `<p class="fin-help" style="margin-top:10px">Last redeemed: ${log.map(x => `${esc(x.icon||'🎁')} ${esc(x.reward)} (${esc(fmtDate(ymd(new Date(x.at))))})`).join(' · ')}</p>` : ''}
+    <h3 class="wr-h">This week's challenges</h3>
+    <div class="ch-list">${ch.map(c => `<div class="ch ${c.won ? 'won' : ''}"><div class="bud-row"><b>${c.won ? '✓ ' : ''}${esc(c.name)}</b><span class="spacer"></span><span>${fmtCh(c, c.v)} / ${fmtCh(c, c.goal)}</span><span class="ch-xp">+${c.xp} XP</span></div><div class="bar"><i style="width:${c.pct}%"></i></div></div>`).join('')}</div>
+    <h3 class="wr-h">Ranks</h3>
+    <div class="rank-row">${RANKS.map((r, i) => `<div class="rank ${l >= i*5 ? 'on' : ''}">${badgeSVG(i*5, 40)}<small>${esc(r.name)}</small></div>`).join('')}</div>
     <h3 class="wr-h">Achievements · ${Object.keys(got).length} of ${ACH.length}</h3>
     <div class="ach-grid">${ACH.map(x => `<div class="ach ${got[x.id] ? 'on' : ''}"><b>${got[x.id] ? '🏅' : '🔒'} ${esc(x.name)}</b><span>${esc(x.desc)}</span>${got[x.id] ? `<small>${esc(fmtDate(got[x.id]))}</small>` : ''}</div>`).join('')}</div>
-    <div class="actions"><button class="btn primary" id="lv-ok">Close</button></div>`, m => { m.querySelector('#lv-ok').onclick = closeModal; });
+    <p class="fin-help" style="margin-top:12px">XP: 10 per task (15 if urgent), 10 per focused hour, 20 per paid client edit, 50 per goal reached, plus weekly challenges.</p>
+    <div class="actions"><button class="btn primary" id="lv-ok">Close</button></div>`, m => {
+    m.querySelector('#lv-ok').onclick = closeModal;
+    m.querySelector('#xr-new').onclick = () => { closeModal(); setTimeout(() => editXpReward(null), 200); };
+    m.querySelectorAll('[data-redeem]').forEach(b => b.onclick = () => redeemReward(b.dataset.redeem));
+    m.querySelectorAll('[data-rwedit]').forEach(b => b.onclick = () => { closeModal(); setTimeout(() => editXpReward(b.dataset.rwedit), 200); });
+  });
+}
+
+/* ---------- monthly income goal ---------- */
+function incomeGoalHTML(){
+  const g = Number(F().incomeGoal) || 0, mk = monthKey();
+  const got = F().entries.filter(e => e.type === 'in' && (e.date||'').slice(0,7) === mk).reduce((a,e)=>a+Number(e.amount||0),0);
+  if (!g) return `<button class="ag-connect-card" id="incSet"><b>Set an income goal for the month</b><span>How much do you want to earn? See your progress and how much is left per day.</span></button>`;
+  const now = new Date(), last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate(), daysLeft = last - now.getDate() + 1;
+  const pct = Math.min(100, Math.round(got / g * 100)), left = Math.max(0, g - got), expected = g * (now.getDate() / last);
+  return `<div class="plan incg"><div class="bud-row"><b>Income goal · ${esc(new Date().toLocaleDateString('en-US',{month:'long'}))}</b><span class="spacer"></span><button class="btn ghost sm" id="incSet">Change</button></div>
+    <div class="incg-n"><b>${money(got)}</b><span>of ${money(g)}</span><em>${pct}%</em></div>
+    <div class="bar big"><i style="width:${pct}%"></i><s style="left:${Math.min(100, expected/g*100)}%" title="Where you should be today"></s></div>
+    <div class="meta">${left ? `<span>${money(left)} to go · ${money(left / daysLeft)}/day for ${daysLeft} day${daysLeft===1?'':'s'}</span><span>· ${got >= expected ? '<b class="ok">ahead of pace</b>' : '<b class="need">behind pace</b>'}</span>` : '<span class="ok">Goal reached 🎉</span>'}</div></div>`;
+}
+function editIncomeGoal(){
+  openModal(`<h2>Income goal for the month</h2>
+    <div class="field"><label>Amount (${esc(F().currency)})</label><input id="ig-v" type="number" min="0" step="50" inputmode="decimal" value="${esc(F().incomeGoal||'')}" autofocus placeholder="e.g. 5000"></div>
+    <div class="actions">${F().incomeGoal ? '<button class="btn danger left" id="ig-del">Remove</button>' : ''}<button class="btn" id="ig-c">Cancel</button><button class="btn primary" id="ig-s">Save</button></div>`, m => {
+    m.querySelector('#ig-c').onclick = closeModal;
+    const d = m.querySelector('#ig-del'); if (d) d.onclick = () => { F().incomeGoal = 0; save(); closeModal(); render(); };
+    m.querySelector('#ig-s').onclick = () => { const v = Number(m.querySelector('#ig-v').value)||0; if (!v){ toast('Type an amount'); return; } F().incomeGoal = v; save(); closeModal(); render(); toast('Income goal saved'); };
+  });
+}
+
+/* ---------- quick quote for a client ---------- */
+const QUOTE_TYPES = [
+  {id:'short', name:'Short / Reel (up to 1 min)', perMin:0, base:1.2},
+  {id:'mid',   name:'Video 1–5 min',              perMin:.35, base:1},
+  {id:'long',  name:'YouTube 8–20 min',           perMin:.3,  base:1.5},
+  {id:'pod',   name:'Podcast / long talk',        perMin:.12, base:1}
+];
+function quoteRate(){ const rs = rateSummary(rateRows()); return rs.n ? rs.rate : 0; }
+function openQuote(){
+  const myRate = Math.round(quoteRate()) || 50;
+  openModal(`<h2>Quick quote</h2>
+    <p class="fin-help">${quoteRate() ? `Your real rate is ${money(quoteRate())}/h, from your paid edits.` : 'No paid edits tracked yet, so it starts at R$ 50/h. Change it below.'}</p>
+    <div class="field"><label>Video type</label><select id="qq-t">${QUOTE_TYPES.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select></div>
+    <div class="row"><div class="field"><label>Final length (min)</label><input id="qq-len" type="number" min="0.25" step="0.25" value="1"></div><div class="field"><label>How many videos</label><input id="qq-n" type="number" min="1" value="1"></div></div>
+    <div class="row"><div class="field"><label>Your rate (R$/h)</label><input id="qq-r" type="number" min="1" value="${myRate}"></div><div class="field"><label>Extras</label><select id="qq-x"><option value="1">Simple cuts</option><option value="1.3" selected>Captions + b-roll</option><option value="1.6">Motion graphics + SFX</option></select></div></div>
+    <label class="pin-field"><input type="checkbox" id="qq-rush"> Rush delivery (+30%)</label>
+    <div class="quote-out" id="qq-out"></div>
+    <div class="actions"><button class="btn" id="qq-copy">Copy message</button><button class="btn primary" id="qq-ok">Close</button></div>`, m => {
+    let text = '';
+    const calc = () => {
+      const t = QUOTE_TYPES.find(x => x.id === m.querySelector('#qq-t').value), len = Number(m.querySelector('#qq-len').value)||1, n = Math.max(1, Number(m.querySelector('#qq-n').value)||1);
+      const rate = Number(m.querySelector('#qq-r').value)||myRate, ex = Number(m.querySelector('#qq-x').value), rush = m.querySelector('#qq-rush').checked ? 1.3 : 1;
+      const hours = (t.base + len * t.perMin * 60 / 60 * 2) * ex;            // editing hours for one video
+      const per = Math.ceil(hours * rate * rush / 10) * 10, total = per * n, disc = n >= 4 ? .9 : 1;
+      m.querySelector('#qq-out').innerHTML = `<div><span>About ${Math.round(hours*10)/10}h per video</span><b>${money(per)}</b><small>per video</small></div><div><span>${n} video${n>1?'s':''}${disc < 1 ? ' · 10% package discount' : ''}</span><b>${money(total*disc)}</b><small>total</small></div>`;
+      text = `Hi! For ${n} ${t.name.toLowerCase()}${n>1?'s':''} (${len} min${m.querySelector('#qq-x').selectedOptions[0].text.toLowerCase() !== 'simple cuts' ? ', ' + m.querySelector('#qq-x').selectedOptions[0].text.toLowerCase() : ''}), my price is ${money(per)} per video${n>1 ? `, ${money(total*disc)} in total` : ''}.${rush > 1 ? ' This includes rush delivery.' : ''} Shall we start?`;
+    };
+    m.querySelectorAll('input,select').forEach(x => x.addEventListener('input', calc)); calc();
+    m.querySelector('#qq-ok').onclick = closeModal;
+    m.querySelector('#qq-copy').onclick = () => copyText(text);
+  });
+}
+function copyText(t){ try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Could not copy')); } catch(e){ toast('Could not copy'); } }
+
+/* ---------- message templates ---------- */
+const MSG_DEF = [
+  {id:'m1', name:'First contact (Discord)', text:'Hi {name}! I edit short-form videos (Reels, Shorts, TikTok) and I really liked your content. I can help you post more often with strong hooks and captions. Here is my portfolio: {link}. Want me to edit one video as a test?'},
+  {id:'m2', name:'Follow-up', text:'Hi {name}! Just checking if you saw my message about editing your videos. I can send a free sample this week if you want. 🙂'},
+  {id:'m3', name:'Send a quote', text:'Hi {name}! For this project my price is {price}. It includes editing, captions and up to 2 revisions. Delivery in {days} days. Shall we start?'},
+  {id:'m4', name:'Delivery', text:'Hi {name}! Your video is ready: {link}. Let me know if you want any changes. 🙌'},
+  {id:'m5', name:'Payment reminder', text:'Hi {name}! Friendly reminder about the payment of {price} for the last video. Thank you!'}
+];
+const msgs = () => Array.isArray(state.msgTpl) ? state.msgTpl : (state.msgTpl = MSG_DEF.map(x => ({...x})));
+function openMessages(card){
+  const cl = card && clientOf(card.clientId);
+  const fill = t => t.replace(/\{name\}/g, cl ? cl.name.split(/\s|–|-/)[0] : '{name}').replace(/\{price\}/g, cl && cl.price ? money(cl.price) : '{price}').replace(/\{link\}/g, cl && safeUrl(cl.link) ? cl.link : '{link}');
+  openModal(`<h2>Messages</h2>
+    <p class="fin-help">${cl ? `Filled in for ${esc(cl.name)}.` : 'Tap Copy, then paste in Discord or WhatsApp. Words in {braces} are for you to fill.'}</p>
+    <div class="msg-list">${msgs().map(x => `<div class="msg"><div class="bud-row"><b>${esc(x.name)}</b><span class="spacer"></span><button class="btn ghost sm" data-medit="${x.id}">Edit</button><button class="btn primary sm" data-mcopy="${x.id}">Copy</button></div><p>${esc(fill(x.text))}</p></div>`).join('')}</div>
+    <div class="actions"><button class="btn left" id="msg-new">+ New message</button><button class="btn primary" id="msg-ok">Close</button></div>`, m => {
+    m.querySelector('#msg-ok').onclick = closeModal;
+    m.querySelectorAll('[data-mcopy]').forEach(b => b.onclick = () => { const x = msgs().find(y => y.id === b.dataset.mcopy); copyText(fill(x.text)); if (card && card.followUp){ /* sending counts as a follow-up */ } });
+    const edit = id => { const ex = id ? msgs().find(y => y.id === id) : null, x = ex ? {...ex} : {id:'m' + uid(), name:'', text:''};
+      closeModal(); setTimeout(() => openModal(`<h2>${ex ? 'Edit message' : 'New message'}</h2>
+        <div class="field"><label>Name</label><input id="me-n" value="${esc(x.name)}" autofocus></div>
+        <div class="field"><label>Text · use {name}, {price}, {link}, {days}</label><textarea id="me-t" style="min-height:150px">${esc(x.text)}</textarea></div>
+        <div class="actions">${ex ? '<button class="btn danger left" id="me-d">Delete</button>' : ''}<button class="btn" id="me-c">Back</button><button class="btn primary" id="me-s">Save</button></div>`, mm => {
+        const back = () => { closeModal(); setTimeout(() => openMessages(card), 200); };
+        mm.querySelector('#me-c').onclick = back;
+        if (ex) mm.querySelector('#me-d').onclick = () => { state.msgTpl = msgs().filter(y => y.id !== x.id); save(); back(); };
+        mm.querySelector('#me-s').onclick = () => { x.name = mm.querySelector('#me-n').value.trim(); x.text = mm.querySelector('#me-t').value.trim(); if (!x.name || !x.text){ toast('Name and text are required'); return; } if (ex) Object.assign(ex, x); else msgs().push(x); save(); back(); };
+      }), 200); };
+    m.querySelectorAll('[data-medit]').forEach(b => b.onclick = () => edit(b.dataset.medit));
+    m.querySelector('#msg-new').onclick = () => edit(null);
+  });
+}
+
+/* ---------- floating focus widget (PC, Chrome/Edge) ---------- */
+async function openFloat(){
+  if (!window.documentPictureInPicture){ toast('The floating timer works in Chrome or Edge on the PC.'); return; }
+  if (ui.pip){ try { ui.pip.focus(); } catch(e){} return; }
+  let w;
+  try { w = await documentPictureInPicture.requestWindow({width:300, height:150}); } catch(e){ toast('Could not open the floating timer'); return; }
+  ui.pip = w;
+  w.document.head.innerHTML = `<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;background:#140a0d;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 16px;height:100vh;box-sizing:border-box}
+    .t{font-size:12px;color:rgba(235,235,245,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .r{display:flex;gap:6px;align-items:center}.r small{color:rgba(235,235,245,.6);font-size:11px;flex:1}button{border:0;border-radius:9px;padding:6px 12px;font-weight:600;cursor:pointer;background:#ff453a;color:#fff}button.g{background:rgba(120,120,128,.3)}</style>`;
+  const draw = () => {
+    const id = state.timer && state.timer.cardId, c = id && cardOf(id), x = state.extra && cardOf(state.extra.cardId);
+    const g = goalFor(todayStr()), tot = focusStats(startOfDay(0), Date.now()).total;
+    w.document.body.innerHTML = c ? `<div class="t">${esc(c.title)}${x ? ' + ' + esc(x.title) : ''}</div><div class="c">${mmss(elapsed())}</div>
+      <div class="r"><small>${g ? `${fmtDur(tot)} of ${fmtDur(g*60000)} today` : `${fmtDur(tot)} today`}</small><button data-s>Stop</button></div>`
+      : `<div class="t">No timer running</div><div class="c">${fmtDur(tot)}</div><div class="r"><small>focus today</small><button class="g" data-x>Close</button></div>`;
+  };
+  w.document.addEventListener('click', e => { if (e.target.closest('[data-s]')){ stopTimer(); draw(); } if (e.target.closest('[data-x]')) w.close(); });
+  draw();
+  const iv = setInterval(draw, 1000);
+  w.addEventListener('pagehide', () => { clearInterval(iv); ui.pip = null; });
 }
 
 /* ---------- year heatmap ---------- */
@@ -3728,7 +3996,9 @@ function openMenu(){
   openModal(`<h2>Menu</h2><div class="sheet-list">
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
     <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
-    <button class="sheet-item" data-mi="level"><b>Level and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
+    <button class="sheet-item" data-mi="msgs"><b>Messages</b><span>Ready replies for clients, with Copy</span></button>
+    <button class="sheet-item" data-mi="quote"><b>Quick quote</b><span>Price a video from your real R$/h</span></button>
+    <button class="sheet-item" data-mi="level"><b>Level, rewards and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
     <button class="sheet-item" data-mi="history"><b>Version history</b><span>Bring back your data from an earlier time</span></button>
     <button class="sheet-item" data-mi="gcal"><b>Google Calendar editing</b><span>${bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern'}</span></button>
     <button class="sheet-item" data-mi="sound"><b>Sounds</b><span>${soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'}</span></button>
@@ -3740,7 +4010,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -4144,6 +4414,7 @@ $('#view-today').addEventListener('click', e => {
   const gh_ = e.target.closest('[data-ghours]'); if (gh_){ dayGoals()[todayStr()] = Number(gh_.dataset.ghours)*60; save(); render(); toast(`Today's goal: ${gh_.dataset.ghours}h`); return; }
   if (e.target.closest('[data-fm]')) return openFocusMode();
   if (e.target.closest('[data-stopx]')) return stopExtra();
+  if (e.target.closest('[data-float]')) return openFloat();
   if (e.target.closest('[data-stop]')) return stopTimer();
   if (e.target.closest('[data-pnext]')) return pomoNext();
   if (e.target.closest('[data-pbreak]')) return pomoStartBreak();
