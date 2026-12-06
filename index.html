@@ -947,6 +947,8 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .heat-leg{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11px;color:var(--muted);flex-wrap:wrap}
 .heat-leg small{margin-left:auto}
 @media (max-width:760px){ .ach-grid{grid-template-columns:1fr} .lvl{min-width:80px;margin-right:6px} .heat-leg small{margin-left:0;width:100%} }
+.hello .lvl{margin:8px 0 0;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:5px 10px}
+.hello .lvl .lvl-bar{width:70px}
 </style>
 </head>
 <body>
@@ -3332,6 +3334,7 @@ function afterRender(){
   placeNavInd();
   if (window.__wall) window.__wall.view(ui.view);
   checkLevel();
+  document.querySelectorAll('.heat-scroll').forEach(el => { el.scrollLeft = el.scrollWidth; });
   if (entering) stagger(root);
 }
 
