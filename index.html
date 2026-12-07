@@ -4164,7 +4164,7 @@ function applyDensity(){ document.body.classList.toggle('compact', isCompact());
 function toggleCompact(){ try { localStorage.setItem(DENS_LS, isCompact() ? '0' : '1'); } catch(e){} applyDensity(); render(); toast(isCompact() ? 'Compact view on' : 'Compact view off'); }
 
 /* ---------- daily habits ---------- */
-const HABIT_DEF = [{id:'h-eng', name:'English', icon:'🇺🇸'}, {id:'h-pray', name:'Prayer', icon:'🙏'}, {id:'h-read', name:'Reading', icon:'📖'}];
+const HABIT_DEF = [{id:'h-eng', name:'English', icon:'🗣️'}, {id:'h-pray', name:'Prayer', icon:'🙏'}, {id:'h-read', name:'Reading', icon:'📖'}];
 const habits = () => Array.isArray(state.habits) ? state.habits : (state.habits = HABIT_DEF.map(h => ({...h})));
 const hlog = () => (state.habitLog && typeof state.habitLog === 'object') ? state.habitLog : (state.habitLog = {});
 const habitDone = (id, d) => !!(hlog()[d] && hlog()[d][id]);
