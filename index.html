@@ -1019,6 +1019,43 @@ body.compact .cards{gap:6px}
 body.compact .section-head h2{font-size:22px}
 body.compact .goal,body.compact .doc,body.compact .client{padding:12px}
 @media (max-width:760px){ .rep-grid{grid-template-columns:1fr 1fr} }
+.habits{background:var(--panel);border:.5px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:16px;box-shadow:var(--glass-hi)}
+.hab-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hab-head b{font-family:var(--display);font-size:15px}.hab-head span{color:var(--muted);font-size:12.5px;flex:1}
+.hab-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.hab{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;border-radius:14px;padding:10px 12px;background:var(--fill2);color:#fff;text-align:left;cursor:pointer;transition:background .2s,transform .15s}
+.hab:active{transform:scale(.97)}
+.hab.on{background:linear-gradient(135deg,rgba(48,209,88,.28),rgba(48,209,88,.1));box-shadow:inset 0 0 0 .5px rgba(48,209,88,.5)}
+.hab-ic{font-size:20px}.hab b{font-size:14px}.hab small{font-size:11.5px;color:var(--muted)}.hab.on small{color:#8ef0a8}
+.hab-week{display:flex;gap:3px}.hab-week i{width:12px;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.hab-week i.on{background:var(--green)}.hab-week i.today{outline:1px solid rgba(255,255,255,.5);outline-offset:1px}
+.hb-e{grid-template-columns:56px 1fr auto!important}
+.funnel{margin-bottom:12px}.funnel small{color:var(--muted);font-size:12px}
+.fn-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;align-items:end;height:110px}
+.fn-step{position:relative;height:100%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0 0 4px;cursor:default}
+.fn-step i{position:absolute;left:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(180deg,rgba(255,69,58,.55),rgba(255,69,58,.18));z-index:0}
+.fn-step b,.fn-step span,.fn-step small{position:relative;z-index:1}.fn-step b{font-family:var(--rounded);font-size:20px}.fn-step span{font-size:11px;color:rgba(235,235,245,.85)}.fn-step small{position:absolute;top:-2px;right:4px;font-size:10.5px;color:var(--muted)}
+.doc-tabs{margin-bottom:14px;flex-wrap:wrap}
+.rtag{font-size:11px;color:#64d2ff;background:rgba(100,210,255,.12);padding:2px 7px;border-radius:6px}
+.hook-list{display:flex;flex-direction:column;gap:8px}
+.hook{display:flex;align-items:center;gap:12px;background:var(--panel);border:.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.hook.used{opacity:.55}
+.hk-score{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--rounded);font-weight:800;background:rgba(255,255,255,.08)}
+.hk-score.s3,.hk-score.s4{background:rgba(48,209,88,.25);color:#8ef0a8}.hk-score.s2{background:rgba(255,214,10,.2);color:#ffd60a}.hk-score.s0,.hk-score.s1{background:rgba(255,69,58,.18);color:#ff8a80}
+.hk-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hk-body small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-used{font-size:11.5px;color:var(--green)}
+.board.postsv{display:block}
+.posts-cal .mday{position:relative;min-height:104px}
+.mchip.post{cursor:grab;color:#fff}
+.st-idea{background:rgba(142,142,147,.45)!important}.st-script{background:rgba(94,92,230,.55)!important}.st-recorded{background:rgba(255,159,10,.5)!important}.st-edited{background:rgba(100,210,255,.45)!important}.st-posted{background:rgba(48,209,88,.5)!important}
+.padd{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;opacity:0;cursor:pointer;transition:opacity .2s}
+.mday:hover .padd{opacity:1}
+.post-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}.post-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.unplanned{margin-top:4px}.mchip.post.big{font-size:12.5px;padding:6px 10px;border-radius:9px;flex:0 0 auto;max-width:220px}
+.goal.year{grid-column:1/-1;background:linear-gradient(135deg,rgba(255,214,10,.1),var(--panel) 50%)}
+.yr-badge{font-size:11px;font-weight:700;color:#ffd60a;text-transform:uppercase;letter-spacing:.06em}
+.yr-kids{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.yr-kid{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:10px;align-items:center;font-size:13px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer}
+.yr-kid span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yr-kid small{color:var(--muted);text-align:right}
+@media (max-width:760px){ .posts-cal .mday{min-height:58px} .padd{opacity:1;width:18px;height:18px;font-size:11px} .fn-row{height:90px} .yr-kid{grid-template-columns:minmax(0,1fr) 70px 34px} }
 </style>
 </head>
 <body>
@@ -1270,6 +1307,7 @@ function renderToday(){
     ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
     ${quickHTML()}
+    ${habitsHTML()}
     ${focusHTML()}
     <div class="stats">
       <div class="stat red"><i>!</i><b data-count="t-over" data-val="${overdue.length}">${overdue.length}</b><span>Overdue</span></div>
@@ -1294,9 +1332,14 @@ const ARCHIVE_DAYS = 7;
 const isArchived = c => c.status==='done' && c.doneAt && (Date.now() - c.doneAt) > ARCHIVE_DAYS*86400000;
 function renderBoard(){
   const archived = state.cards.filter(isArchived).length;
+  if (ui.boardMode === 'posts'){
+    $('#boardMode').innerHTML = `<button data-bm="tasks">Tasks</button><button data-bm="content">Content pipeline</button><button data-bm="posts" class="on">Post calendar</button>`;
+    $('#colTabs').innerHTML = ''; $('#board').classList.remove('five'); $('#board').classList.add('postsv'); $('#board').innerHTML = postsHTML(); return;
+  }
+  $('#board').classList.remove('postsv');
   const content = ui.boardMode==='content', cols = boardCols();
   if (!cols.some(x=>x.id===ui.mobileCol)) ui.mobileCol = cols[0].id;
-  $('#boardMode').innerHTML = `<button data-bm="tasks" class="${content?'':'on'}">Tasks</button><button data-bm="content" class="${content?'on':''}">Content pipeline</button>`;
+  $('#boardMode').innerHTML = `<button data-bm="tasks" class="${content?'':'on'}">Tasks</button><button data-bm="content" class="${content?'on':''}">Content pipeline</button><button data-bm="posts">Post calendar</button>`;
   const inCol = (c, col) => content ? (isContent(c) && stageOf(c)===col.id && (col.id!=='posted' || ui.showArchived || !isArchived(c))) : (c.status === col.id && (ui.showArchived || !isArchived(c)));
   $('#colTabs').innerHTML = cols.map(col =>
     `<button data-col="${col.id}" class="${ui.mobileCol===col.id?'active':''}">${col.name} · ${state.cards.filter(c=>inCol(c,col)&&matches(c)).length}</button>`).join('');
@@ -1326,6 +1369,10 @@ function cardHTML(c){
 
 /* ---------- Goals view ---------- */
 function goalProgress(g){
+  if (g.year){
+    const kids = state.goals.filter(x => x.parentId === g.id);
+    if (kids.length){ const pct = Math.round(kids.reduce((a, k) => a + goalProgress(k).pct, 0) / kids.length); return {year:true, pct, linked:[], done:0, manual:false, computed:pct}; }
+  }
   if (g.kind === 'money'){
     const target = Number(g.target)||0, have = Math.max(0, balance() - (Number(g.start)||0));
     const pct = target ? Math.min(100, Math.round(have/target*100)) : 0;
@@ -1338,16 +1385,16 @@ function goalProgress(g){
   return {linked, done, pct: manual ? Math.max(0,Math.min(100,Number(g.override))) : computed, manual, computed};
 }
 function renderGoals(){
-  const list = state.goals.slice().sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
+  const list = state.goals.filter(g => !g.parentId || !state.goals.some(x => x.id === g.parentId)).sort((a,b)=>(b.year?1:0)-(a.year?1:0) || (a.deadline||'9').localeCompare(b.deadline||'9'));
   $('#view-goals').innerHTML = `${heatmapHTML()}<div class="section-head"><h2>Goals</h2><button class="btn primary" id="newGoal">+ New goal</button></div>
     <div class="goals">${list.map(g => {
       const p = goalProgress(g);
       const n = g.deadline ? diffDays(g.deadline) : null;
       const dl = g.deadline ? (n<0?`<span class="due over">Deadline passed · ${esc(fmtDate(g.deadline))}</span>`:`<span>⏳ ${n} day${n===1?'':'s'} left · ${parseDate(g.deadline).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>`) : '<span>No deadline</span>';
-      return `<div class="goal" data-goal="${g.id}">
+      return `<div class="goal ${g.year ? 'year' : ''}" data-goal="${g.id}">${g.year ? '<span class="yr-badge">Year goal</span>' : ''}
         <h4>${esc(g.title)}</h4><div class="meta">${dl}</div>${safeUrl(g.link)?`<a class="doc-link" href="${esc(g.link)}" target="_blank" rel="noopener">&#128279; ${esc(g.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,40))}</a>`:''}
         <div class="bar big"><i style="width:${p.pct}%"></i></div>
-        ${p.money
+        ${p.year || g.year ? yearBlock(g, p) : p.money
           ? `<div class="g-num"><b>${money(p.have)}</b><span>of ${money(p.target)}</span><em>${p.pct}%</em></div>
              <div class="meta">${p.have>=p.target?'<span class="ok">Goal reached &#127881;</span>':`<span>${money(p.target-p.have)} to go</span>`}
              ${g.deadline && p.have<p.target && diffDays(g.deadline)>0 ? `<span>· ${money((p.target-p.have)/Math.max(1,Math.ceil(diffDays(g.deadline)/30)))}/month to make it</span>`:''}</div>`
@@ -1365,6 +1412,12 @@ function matchesDoc(d){
   return !q || [d.title, d.content, d.link, tagOf(d.tagId).name].join(' ').toLowerCase().includes(q);
 }
 function renderDocs(){
+  const t = ui.docTab || 'docs';
+  if (t === 'refs') $('#view-docs').innerHTML = docTabs() + refsHTML();
+  else if (t === 'hooks') $('#view-docs').innerHTML = docTabs() + hooksHTML();
+  else { renderDocsList(); $('#view-docs').insertAdjacentHTML('afterbegin', docTabs()); }
+}
+function renderDocsList(){
   const list = state.docs.filter(matchesDoc).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   $('#view-docs').innerHTML = `<div class="section-head"><h2>Documents</h2><button class="btn primary" id="newDoc">+ New document</button></div>
     <div class="docs">${list.map(d => {
@@ -1463,6 +1516,14 @@ function editDoc(id){
   });
 }
 $('#view-docs').addEventListener('click', e => {
+  const dt = e.target.closest('[data-dtab]'); if (dt){ ui.docTab = dt.dataset.dtab; return render(); }
+  if (e.target.id === 'newRef') return editRef(null);
+  if (e.target.id === 'newHook') return editHook(null);
+  const rt = e.target.closest('[data-rtag]'); if (rt){ ui.refTag = rt.dataset.rtag === ui.refTag ? '' : rt.dataset.rtag; return render(); }
+  const hu = e.target.closest('[data-hkuse]'); if (hu) return hookToReel(hu.dataset.hkuse);
+  if (e.target.closest('a')) return;
+  const rf = e.target.closest('[data-ref]'); if (rf) return editRef(rf.dataset.ref);
+  const hk = e.target.closest('[data-hook]'); if (hk) return editHook(hk.dataset.hook);
   if (e.target.id==='newDoc') return editDoc(null);
   if (e.target.closest('a')) return;
   const d = e.target.closest('[data-doc]'); if (d) editDoc(d.dataset.doc);
@@ -2940,7 +3001,8 @@ function clientStats(cl){
   const last = jobs.reduce((a,c)=>Math.max(a, c.doneAt||c.createdAt||0),0);
   return {jobs:jobs.length, open:jobs.filter(c=>c.status!=='done').length, paid, unpaid, ms, last, rate: ms>=5*60000 && paid ? paid/(ms/3600000) : 0};
 }
-function clientsHTML(){
+function clientsHTML(){ return funnelHTML() + clientsListHTML(); }
+function clientsListHTML(){
   const list = clients().slice().sort((a,b)=>clientStats(b).last-clientStats(a).last);
   return `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Clients</h2><button class="btn" id="addClient">+ Client</button></div>
     ${list.length ? `<div class="clients">${list.map(cl => { const S = clientStats(cl);
@@ -2959,6 +3021,7 @@ function editClient(id){
   openModal(`<h2>${existing?esc(cl.name):'New client'}</h2>
     ${S?`<div class="wr-grid"><div><span>Jobs</span><b>${S.jobs}</b></div><div><span>Paid</span><b class="ok">${money(S.paid)}</b></div><div><span>Time</span><b>${fmtDur(S.ms)}</b></div><div><span>Per hour</span><b>${S.rate?money(S.rate):'—'}</b></div></div>`:''}
     <div class="field"><label>Name</label><input id="cl-name" value="${esc(cl.name)}" autofocus placeholder="e.g. Lucas – fitness channel"></div>
+    <div class="field"><label>Stage</label><div class="seg qa-move" id="cl-stage">${FUNNEL.map(f => `<button type="button" data-cst="${f.id}" class="${(existing ? clStage(existing) : 'lead')===f.id?'on':''}">${f.name}</button>`).join('')}</div></div>
     <div class="row"><div class="field"><label>Contact (Discord, WhatsApp, email)</label><input id="cl-contact" value="${esc(cl.contact)}" placeholder="@lucas"></div>
     <div class="field"><label>Usual price (${esc(F().currency)})</label><input id="cl-price" type="number" min="0" step="0.01" value="${esc(cl.price)}" placeholder="per video"></div></div>
     <div class="field"><label>Link (channel, Drive folder)</label><input id="cl-link" value="${esc(cl.link)}" placeholder="https://…"></div>
@@ -2969,11 +3032,13 @@ function editClient(id){
       ${safeUrl(cl.link)?`<a class="btn" href="${esc(cl.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open link</a>`:''}
       <button class="btn" id="cl-cancel">Cancel</button><button class="btn primary" id="cl-save">Save</button></div>`, m => {
     m.querySelector('#cl-cancel').onclick = closeModal;
+    m.querySelectorAll('[data-cst]').forEach(b => b.onclick = () => { m.querySelectorAll('[data-cst]').forEach(x => x.classList.toggle('on', x === b)); });
     if (existing) m.querySelector('#cl-del').onclick = () => askConfirm('Delete this client? Their cards stay, without the client.', () => {
       state.clients = clients().filter(x=>x.id!==cl.id); state.cards.forEach(c=>{ if (c.clientId===cl.id) c.clientId=''; });
       save(); closeModal(); render(); toast('Client deleted'); }, 'Delete');
     m.querySelector('#cl-save').onclick = () => {
       cl.name = m.querySelector('#cl-name').value.trim(); if (!cl.name){ toast('Name is required'); return; }
+      cl.stage = (m.querySelector('#cl-stage .on')||{}).dataset ? m.querySelector('#cl-stage .on').dataset.cst : 'lead';
       cl.contact = m.querySelector('#cl-contact').value.trim(); cl.price = Number(m.querySelector('#cl-price').value)||'';
       cl.link = m.querySelector('#cl-link').value.trim(); cl.notes = m.querySelector('#cl-notes').value;
       if (existing) Object.assign(existing, cl); else clients().push(cl);
@@ -3714,6 +3779,7 @@ function xpOf(fromTs, toTs){
   state.cards.forEach(c => { if (c.status === 'done' && c.doneAt && c.doneAt >= fromTs && c.doneAt < toTs && !c.quick) xp += c.priority === 'urgent' ? 15 : 10; });
   xp += Math.floor(focusStats(fromTs, toTs).total / 360000);           // 10 XP per focused hour
   (state.cards).forEach(c => { if (c.paidTx && c.doneAt >= fromTs && c.doneAt < toTs) xp += 20; });
+  xp += habitXp(fromTs, toTs);
   return xp;
 }
 const xpTotal = () => xpOf(0, Date.now() + 1) + state.goals.filter(g => goalProgress(g).pct >= 100).length * 50 + chXp();
@@ -3733,6 +3799,8 @@ const ACH = [
   {id:'m10k', name:'Five figures', desc:'Reach R$ 10.000 of balance', test: s => s.bal >= 10000},
   {id:'g1', name:'Goal getter', desc:'Complete a goal', test: s => s.goals >= 1},
   {id:'day', name:'Won the day', desc:'Close all 3 rings in one day', test: s => s.rings >= 1},
+  {id:'hab7', name:'Habit week', desc:'All habits done 7 days in a row', test: s => s.habits >= 7},
+  {id:'hab30', name:'Disciplined', desc:'All habits done 30 days in a row', hidden:true, test: s => s.habits >= 30},
   {id:'early', name:'Early bird', desc:'Start a focus session before 7:00', hidden:true, test: s => s.early},
   {id:'night', name:'Night owl', desc:'Focus after 23:00', hidden:true, test: s => s.night},
   {id:'marathon', name:'Marathon', desc:'8 hours of focus in one day', hidden:true, test: s => s.bestDay >= 8},
@@ -3745,6 +3813,7 @@ function achStats(){
   return {done: state.cards.filter(c => c.status === 'done' && !c.quick).length, hours: sessions().reduce((a,x)=>a+x.end-x.start,0)/3600000,
     streak: Math.max(focusStreak().best || 0, focusStreak().n), paid: state.cards.filter(c => c.paidTx).length, bal: balance(),
     goals: state.goals.filter(g => goalProgress(g).pct >= 100).length, rings: Object.keys(state.ringDays || {}).length,
+    habits: allHabitsStreak(),
     early: sessions().some(x => new Date(x.start).getHours() < 7 && new Date(x.start).getHours() >= 4),
     night: sessions().some(x => new Date(x.end).getHours() >= 23 || new Date(x.start).getHours() >= 23),
     bestDay: (() => { const b = {}; sessions().forEach(x => { const d = ymd(new Date(x.start)); b[d] = (b[d]||0) + (x.end-x.start)/3600000; }); return Math.max(0, ...Object.values(b)); })(),
@@ -4094,6 +4163,162 @@ const isCompact = () => { try { return localStorage.getItem(DENS_LS) === '1'; } 
 function applyDensity(){ document.body.classList.toggle('compact', isCompact()); }
 function toggleCompact(){ try { localStorage.setItem(DENS_LS, isCompact() ? '0' : '1'); } catch(e){} applyDensity(); render(); toast(isCompact() ? 'Compact view on' : 'Compact view off'); }
 
+/* ---------- daily habits ---------- */
+const HABIT_DEF = [{id:'h-eng', name:'English', icon:'🇺🇸'}, {id:'h-pray', name:'Prayer', icon:'🙏'}, {id:'h-read', name:'Reading', icon:'📖'}];
+const habits = () => Array.isArray(state.habits) ? state.habits : (state.habits = HABIT_DEF.map(h => ({...h})));
+const hlog = () => (state.habitLog && typeof state.habitLog === 'object') ? state.habitLog : (state.habitLog = {});
+const habitDone = (id, d) => !!(hlog()[d] && hlog()[d][id]);
+function habitStreak(id){
+  let n = 0, i = habitDone(id, todayStr()) ? 0 : 1;
+  for (; i < 1000; i++){ if (habitDone(id, addDays(-i))) n++; else break; }
+  return n;
+}
+function allHabitsStreak(){
+  const hs = habits(); if (!hs.length) return 0;
+  const full = d => hs.every(h => habitDone(h.id, d));
+  let n = 0, i = full(todayStr()) ? 0 : 1;
+  for (; i < 1000; i++){ if (full(addDays(-i))) n++; else break; }
+  return n;
+}
+function habitXp(fromTs, toTs){
+  let xp = 0;
+  Object.entries(hlog()).forEach(([d, m]) => {
+    const t = parseDate(d).getTime(); if (t + 86399999 < fromTs || t >= toTs) return;
+    const n = habits().filter(h => m[h.id]).length; xp += n * 5 + (n && n === habits().length ? 10 : 0);
+  });
+  return xp;
+}
+function habitsHTML(){
+  const hs = habits(); if (!hs.length) return '';
+  const t = todayStr(), doneN = hs.filter(h => habitDone(h.id, t)).length, all = allHabitsStreak();
+  const week = [6,5,4,3,2,1,0].map(i => addDays(-i));
+  return `<div class="habits"><div class="hab-head"><b>Daily habits</b><span>${doneN}/${hs.length} today${all ? ` · 🔥 ${all}-day all-habits streak` : ''}</span><button class="btn ghost sm" id="habEdit">Edit</button></div>
+    <div class="hab-row">${hs.map(h => { const on = habitDone(h.id, t), st = habitStreak(h.id);
+      return `<button class="hab ${on ? 'on' : ''}" data-hab="${h.id}" aria-pressed="${on}"><span class="hab-ic">${esc(h.icon || '✓')}</span><b>${esc(h.name)}</b>
+        <span class="hab-week">${week.map(d => `<i class="${habitDone(h.id, d) ? 'on' : ''} ${d === t ? 'today' : ''}"></i>`).join('')}</span><small>${st ? `🔥 ${st} day${st===1?'':'s'}` : 'Start today'}</small></button>`; }).join('')}</div></div>`;
+}
+function toggleHabit(id, el){
+  const t = todayStr(), L = hlog(); L[t] = L[t] || {};
+  if (L[t][id]) delete L[t][id]; else { L[t][id] = Date.now(); sfx('done'); celebrate(el); }
+  save(); render();
+  if (habits().every(h => habitDone(h.id, t)) && L[t][id]) setTimeout(() => { celebrate(null, true); toast('All habits done today · +25 XP'); }, 300);
+}
+function editHabits(){
+  const list = habits().map(h => ({...h}));
+  const draw = m => { m.querySelector('#hb-rows').innerHTML = list.map((h, i) => `<div class="bud-edit hb-e" data-i="${i}"><input data-k="icon" value="${esc(h.icon||'')}" maxlength="4" aria-label="Icon"><input data-k="name" value="${esc(h.name)}" placeholder="Habit" aria-label="Habit name"><button class="btn ghost sm" data-rm aria-label="Remove">✕</button></div>`).join(''); };
+  openModal(`<h2>Daily habits</h2><p class="fin-help">Each habit done gives 5 XP, all of them in one day +10 more.</p><div id="hb-rows"></div>
+    <button class="btn sm" id="hb-add">+ Habit</button>
+    <div class="actions"><button class="btn" id="hb-c">Cancel</button><button class="btn primary" id="hb-s">Save</button></div>`, m => {
+    draw(m);
+    m.querySelector('#hb-rows').addEventListener('input', e => { const r = e.target.closest('.hb-e'); list[r.dataset.i][e.target.dataset.k] = e.target.value; });
+    m.querySelector('#hb-rows').addEventListener('click', e => { if (!e.target.hasAttribute('data-rm')) return; list.splice(Number(e.target.closest('.hb-e').dataset.i), 1); draw(m); });
+    m.querySelector('#hb-add').onclick = () => { list.push({id:'h' + uid(), name:'', icon:'✓'}); draw(m); };
+    m.querySelector('#hb-c').onclick = closeModal;
+    m.querySelector('#hb-s').onclick = () => { state.habits = list.filter(h => h.name.trim()).map(h => ({...h, name:h.name.trim(), icon:h.icon || '✓'})); save(); closeModal(); render(); toast('Habits saved'); };
+  });
+}
+
+/* ---------- client funnel ---------- */
+const FUNNEL = [{id:'lead',name:'Contacted'},{id:'replied',name:'Replied'},{id:'proposal',name:'Proposal'},{id:'closed',name:'Closed'},{id:'paid',name:'Paid'}];
+const clStage = cl => cl.stage || (clientStats(cl).paid > 0 ? 'paid' : clientStats(cl).jobs ? 'closed' : 'lead');
+function funnelHTML(){
+  if (!clients().length) return '';
+  const counts = FUNNEL.map(f => clients().filter(c => clStage(c) === f.id).length);
+  const reached = FUNNEL.map((f, i) => counts.slice(i).reduce((a, b) => a + b, 0)), top = reached[0] || 1;
+  return `<div class="plan funnel"><div class="bud-row"><b>Client funnel</b><span class="spacer"></span><small>${top ? Math.round(reached[4]/top*100) : 0}% of contacts became paying clients</small></div>
+    <div class="fn-row">${FUNNEL.map((f, i) => `<button class="fn-step" data-fn="${f.id}"><b>${counts[i]}</b><span>${f.name}</span><i style="height:${Math.max(6, Math.round(reached[i]/top*100))}%"></i>${i ? `<small>${reached[i-1] ? Math.round(reached[i]/reached[i-1]*100) : 0}%</small>` : ''}</button>`).join('')}</div></div>`;
+}
+
+/* ---------- references and hook ideas (Documents tab) ---------- */
+const refs = () => Array.isArray(state.refs) ? state.refs : (state.refs = []);
+const hooks = () => Array.isArray(state.hooks) ? state.hooks : (state.hooks = []);
+function docTabs(){
+  const t = ui.docTab || 'docs';
+  return `<div class="seg doc-tabs"><button data-dtab="docs" class="${t==='docs'?'on':''}">Documents</button><button data-dtab="refs" class="${t==='refs'?'on':''}">References · ${refs().length}</button><button data-dtab="hooks" class="${t==='hooks'?'on':''}">Hooks & ideas · ${hooks().length}</button></div>`;
+}
+function refsHTML(){
+  const q = ui.search.trim().toLowerCase(), f = ui.refTag || '';
+  const tagsAll = [...new Set(refs().flatMap(r => r.tags || []))].sort();
+  const list = refs().filter(r => (!f || (r.tags||[]).includes(f)) && (!q || [r.title, r.note, (r.tags||[]).join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  return `<div class="section-head"><h2>References</h2><button class="btn primary" id="newRef">+ Reference</button></div>
+    <p class="fin-help">Edits you want to learn from: save the link, what you liked and tags like captions, transitions, hook.</p>
+    ${tagsAll.length ? `<div class="filters">${tagsAll.map(t => `<span class="chip ${f===t?'on':''}" data-rtag="${esc(t)}">#${esc(t)}</span>`).join('')}${f ? '<button class="btn ghost sm" data-rtag="">Clear</button>' : ''}</div>` : ''}
+    <div class="docs">${list.map(r => `<div class="doc ref" data-ref="${r.id}" style="--tc:#64d2ff"><div class="meta">${(r.tags||[]).map(t => `<span class="rtag">#${esc(t)}</span>`).join('')}</div>
+      <h4>${esc(r.title)}</h4>${r.note ? `<p>${esc(r.note)}</p>` : ''}${safeUrl(r.link) ? `<a class="doc-link" href="${esc(r.link)}" target="_blank" rel="noopener">&#9654; ${esc(r.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,44))}</a>` : ''}</div>`).join('') || '<div class="empty">No references yet.</div>'}</div>`;
+}
+function editRef(id){
+  const ex = id ? refs().find(r => r.id === id) : null, r = ex ? {...ex} : {id:uid(), title:'', link:'', note:'', tags:[], createdAt:Date.now()};
+  openModal(`<h2>${ex ? 'Edit reference' : 'New reference'}</h2>
+    <div class="field"><label>Link</label><input id="rf-link" value="${esc(r.link)}" placeholder="Instagram, TikTok or YouTube link" autofocus></div>
+    <div class="field"><label>Title</label><input id="rf-title" value="${esc(r.title)}" placeholder="e.g. Fast cuts with zoom punches"></div>
+    <div class="field"><label>What to copy from it</label><textarea id="rf-note">${esc(r.note)}</textarea></div>
+    <div class="field"><label>Tags, separated by commas</label><input id="rf-tags" value="${esc((r.tags||[]).join(', '))}" placeholder="captions, transitions, hook, sound design"></div>
+    <div class="actions">${ex ? '<button class="btn danger left" id="rf-del">Delete</button>' : ''}<button class="btn" id="rf-c">Cancel</button><button class="btn primary" id="rf-s">Save</button></div>`, m => {
+    m.querySelector('#rf-c').onclick = closeModal;
+    if (ex) m.querySelector('#rf-del').onclick = () => askConfirm('Delete this reference?', () => { state.refs = refs().filter(x => x.id !== r.id); save(); closeModal(); render(); }, 'Delete');
+    m.querySelector('#rf-s').onclick = () => {
+      r.link = m.querySelector('#rf-link').value.trim(); r.title = m.querySelector('#rf-title').value.trim() || (r.link ? r.link.replace(/^https?:\/\/(www\.)?/,'').split('/')[0] : '');
+      if (!r.title){ toast('Add a link or a title'); return; }
+      r.note = m.querySelector('#rf-note').value.trim(); r.tags = m.querySelector('#rf-tags').value.split(',').map(x => x.trim().replace(/^#/,'').toLowerCase()).filter(Boolean);
+      if (ex) Object.assign(ex, r); else refs().push(r); save(); closeModal(); render(); toast('Reference saved');
+    };
+  });
+}
+function hooksHTML(){
+  const q = ui.search.trim().toLowerCase();
+  const list = hooks().filter(h => !q || [h.text, h.notes].join(' ').toLowerCase().includes(q)).sort((a,b) => (a.used - b.used) || (b.score - a.score) || (b.createdAt - a.createdAt));
+  return `<div class="section-head"><h2>Hooks & ideas</h2><button class="btn primary" id="newHook">+ Idea</button></div>
+    <p class="fin-help">Write the hook, give it a score from 0 to 10 and turn the best ones into reels.</p>
+    <div class="hook-list">${list.map(h => `<div class="hook ${h.used ? 'used' : ''}" data-hook="${h.id}"><span class="hk-score s${Math.round(h.score/2.5)}">${h.score}</span>
+      <div class="hk-body"><b>${esc(h.text)}</b>${h.notes ? `<small>${esc(h.notes)}</small>` : ''}</div>
+      ${h.used ? '<span class="hk-used">Used</span>' : `<button class="btn sm" data-hkuse="${h.id}">Make reel</button>`}</div>`).join('') || '<div class="empty">No ideas yet.</div>'}</div>`;
+}
+function editHook(id){
+  const ex = id ? hooks().find(h => h.id === id) : null, h = ex ? {...ex} : {id:uid(), text:'', notes:'', score:5, used:false, createdAt:Date.now()};
+  openModal(`<h2>${ex ? 'Edit idea' : 'New idea'}</h2>
+    <div class="field"><label>Hook (first 2 seconds)</label><textarea id="hk-t" style="min-height:70px" autofocus placeholder="e.g. 3 edits that made my client go viral">${esc(h.text)}</textarea></div>
+    <div class="field"><label>Script notes</label><textarea id="hk-n">${esc(h.notes)}</textarea></div>
+    <div class="field"><label>Score: <b id="hk-sv">${h.score}</b>/10</label><input id="hk-s" type="range" min="0" max="10" value="${h.score}" style="width:100%"></div>
+    <div class="actions">${ex ? '<button class="btn danger left" id="hk-del">Delete</button>' : ''}<button class="btn" id="hk-c">Cancel</button><button class="btn primary" id="hk-sv2">Save</button></div>`, m => {
+    m.querySelector('#hk-s').oninput = e => { m.querySelector('#hk-sv').textContent = e.target.value; };
+    m.querySelector('#hk-c').onclick = closeModal;
+    if (ex) m.querySelector('#hk-del').onclick = () => askConfirm('Delete this idea?', () => { state.hooks = hooks().filter(x => x.id !== h.id); save(); closeModal(); render(); }, 'Delete');
+    m.querySelector('#hk-sv2').onclick = () => {
+      h.text = m.querySelector('#hk-t').value.trim(); if (!h.text){ toast('Write the hook'); return; }
+      h.notes = m.querySelector('#hk-n').value.trim(); h.score = Number(m.querySelector('#hk-s').value);
+      if (ex) Object.assign(ex, h); else hooks().push(h); save(); closeModal(); render(); toast('Idea saved');
+    };
+  });
+}
+function hookToReel(id){
+  const h = hooks().find(x => x.id === id); if (!h) return;
+  const c = {id:uid(), title:h.text.slice(0, 90), desc:h.notes || '', tagId:state.tags.some(t => t.id==='t-own') ? 't-own' : state.tags[0].id, priority:'medium', due:'', status:'todo', stage:'script', checklist:['Script','Record','Edit','Caption and hashtags','Post'].map(x => ({id:uid(), text:x, done:false})), createdAt:Date.now(), doneAt:null};
+  state.cards.push(c); h.used = true; h.cardId = c.id; save(); render(); sfx('add'); toast('Reel added to your content pipeline');
+}
+
+/* ---------- Instagram post calendar (Board) ---------- */
+function postsHTML(){
+  const ym = ui.postMonth || todayStr().slice(0,7), g = monthGrid(ym), stg = c => STAGES.find(x => x.id === stageOf(c));
+  const posts = state.cards.filter(c => isContent(c) && c.postDate && matches(c));
+  const unplanned = state.cards.filter(c => isContent(c) && !c.postDate && c.status !== 'done' && matches(c));
+  const title = new Date(g.y, g.m-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  const mk = ym, inMonth = posts.filter(c => c.postDate.slice(0,7) === mk), postedN = inMonth.filter(c => stageOf(c) === 'posted').length;
+  return `<div class="month posts-cal"><div class="mhead"><h3>${esc(title)}</h3><span class="mload">${inMonth.length} planned · ${postedN} posted</span><span class="spacer"></span>
+      <button class="btn sm" data-pmon="-1" aria-label="Previous month">&#8249;</button><button class="btn sm" data-pmon="0">Today</button><button class="btn sm" data-pmon="1" aria-label="Next month">&#8250;</button></div>
+    <div class="mgrid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w => `<span class="mwd">${w}</span>`).join('')}${g.days.map(d => { const ps = posts.filter(c => c.postDate === d);
+      return `<div class="mday ${d.slice(0,7) !== ym ? 'other' : ''} ${d === todayStr() ? 'today' : ''}" data-pday="${d}"><span class="mnum">${Number(d.slice(8))}</span><span class="mitems">${ps.map(c => `<span class="mchip post st-${stageOf(c)}" data-open="${c.id}" draggable="true" data-pcard="${c.id}" title="${esc(stg(c).name)}">${esc(c.title)}</span>`).join('')}</span><button class="padd" data-padd="${d}" aria-label="Plan a post">+</button></div>`; }).join('')}</div>
+    <div class="post-leg">${STAGES.map(s => `<span><i class="st-${s.id}"></i>${s.name}</span>`).join('')}</div></div>
+    ${unplanned.length ? `<div class="unplanned"><h3 class="wr-h">Not scheduled yet · drag onto a day, or open and set a post date</h3><div class="dlv-row">${unplanned.map(c => `<span class="mchip post st-${stageOf(c)} big" draggable="true" data-pcard="${c.id}" data-open="${c.id}">${esc(c.title)}</span>`).join('')}</div></div>` : ''}`;
+}
+
+/* ---------- year goals with month goals ---------- */
+function yearBlock(g, p){
+  const kids = state.goals.filter(x => x.parentId === g.id).sort((a,b) => (a.deadline||'9').localeCompare(b.deadline||'9'));
+  return `<div class="g-num"><b>${p.pct}%</b><span>${kids.length ? `of the year · ${kids.filter(k => goalProgress(k).pct >= 100).length}/${kids.length} month goals done` : 'Add month goals to track it'}</span></div>
+    <div class="yr-kids">${kids.map(k => { const kp = goalProgress(k); return `<div class="yr-kid" data-goal="${k.id}"><span>${esc(k.title)}</span><span class="bar"><i style="width:${kp.pct}%"></i></span><small>${kp.pct}%</small></div>`; }).join('')}
+    <button class="btn ghost sm" data-addmonth="${g.id}">+ Month goal</button></div>`;
+}
+
 /* ---------- year heatmap ---------- */
 function dayScores(){
   const sc = {};
@@ -4264,6 +4489,7 @@ function editCard(id, presetStatus, preset){
       <div class="field"><label>Client (optional)</label><select id="f-client"><option value="">No client</option>${clients().map(x=>`<option value="${x.id}" ${x.id===c.clientId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
       <div class="field" id="f-stage-wrap"><label>Content stage</label><select id="f-stage">${STAGES.map(x=>`<option value="${x.id}" ${x.id===stageOf(c)?'selected':''}>${x.name}</option>`).join('')}</select></div>
     </div>
+    <div class="field" id="f-post-wrap"><label>Post date (Instagram)</label><input type="date" id="f-post" value="${esc(c.postDate||'')}"></div>
     <div class="field"><label>Delivered link (portfolio, optional)</label><input id="f-work" value="${esc(c.workLink||'')}" placeholder="https://drive.google.com/… or YouTube link"></div>
     <div class="field"><label>Follow up on (optional)</label><div class="fu-pick"><input type="date" id="f-follow" value="${esc(c.followUp||'')}"><button class="btn sm" type="button" data-fuq="2">2 days</button><button class="btn sm" type="button" data-fuq="3">3 days</button><button class="btn sm" type="button" data-fuq="7">1 week</button></div></div>
     <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
@@ -4300,7 +4526,7 @@ function editCard(id, presetStatus, preset){
     });
     m.querySelector('#f-cancel').onclick = closeModal;
     m.querySelectorAll('[data-fuq]').forEach(b => b.onclick = () => { m.querySelector('#f-follow').value = addDays(Number(b.dataset.fuq)); });
-    const stageVis = () => { m.querySelector('#f-stage-wrap').hidden = m.querySelector('#f-tag').value !== 't-own'; };
+    const stageVis = () => { const own = m.querySelector('#f-tag').value !== 't-own'; m.querySelector('#f-stage-wrap').hidden = own; m.querySelector('#f-post-wrap').hidden = own; };
     stageVis(); m.querySelector('#f-tag').addEventListener('change', stageVis);
     m.querySelectorAll('[data-ctpl]').forEach(b => b.onclick = () => {
       const t = allTemplates().find(x=>x.id===b.dataset.ctpl); if (!t) return;
@@ -4353,6 +4579,7 @@ function editCard(id, presetStatus, preset){
       c.clientId = m.querySelector('#f-client').value;
       c.followUp = m.querySelector('#f-follow').value;
       c.workLink = m.querySelector('#f-work').value.trim();
+      c.postDate = m.querySelector('#f-tag').value === 't-own' ? m.querySelector('#f-post').value : (c.postDate || '');
       if (m.querySelector('#f-tag').value==='t-own') c.stage = m.querySelector('#f-stage').value;
       c.checklist = c.checklist.filter(i=>i.text.trim());
       if (existing) Object.assign(existing, c); else state.cards.push(c);
@@ -4365,7 +4592,7 @@ function editCard(id, presetStatus, preset){
 }
 
 /* ---------- goal editor ---------- */
-function editGoal(id){
+function editGoal(id, parentId){
   const existing = id ? state.goals.find(g=>g.id===id) : null;
   const g = existing ? JSON.parse(JSON.stringify(existing)) : {id:uid(), kind:'cards', title:'', deadline:'', cardIds:[], override:null, target:'', start:0};
   g.kind = g.kind || 'cards';
@@ -4384,6 +4611,10 @@ function editGoal(id){
     <div class="row">
       <div class="field"><label>Deadline</label><input type="date" id="g-dl" value="${esc(g.deadline)}"></div>
       <div class="field cards-only"><label>Manual progress % (optional override)</label><input type="number" min="0" max="100" id="g-ov" value="${g.override??''}" placeholder="Auto from cards"></div>
+    </div>
+    <div class="row">
+      <label class="pin-field"><input type="checkbox" id="g-year" ${g.year?'checked':''}> Year goal (split into month goals)</label>
+      <div class="field"><label>Part of year goal</label><select id="g-parent"><option value="">None</option>${state.goals.filter(x => x.year && x.id !== g.id).map(x => `<option value="${x.id}" ${(g.parentId||parentId)===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div>
     </div>
     <div class="field"><label>Link (optional)</label><input id="g-link" value="${esc(g.link||'')}" placeholder="https://…"></div>
     <div class="field cards-only"><label>Linked cards — progress = done / total</label>
@@ -4409,6 +4640,7 @@ function editGoal(id){
       const ov = m.querySelector('#g-ov').value;
       g.override = ov === '' ? null : Math.max(0, Math.min(100, Number(ov)));
       g.link = m.querySelector('#g-link').value.trim();
+      g.year = m.querySelector('#g-year').checked; g.parentId = g.year ? '' : m.querySelector('#g-parent').value;
       g.cardIds = [...m.querySelectorAll('#g-cards input:checked')].map(i=>i.value);
       if (g.kind==='money'){
         g.target = Number(m.querySelector('#g-target').value)||0;
@@ -4555,6 +4787,8 @@ $('#view-today').addEventListener('click', e => {
   if (since('justSwiped') < 450 || since('justLong') < 800) return;
   if (e.target.closest('#ringsBtn')) return openRings();
   if (e.target.closest('#lvlBtn')) return openLevel();
+  const hb = e.target.closest('[data-hab]'); if (hb) return toggleHabit(hb.dataset.hab, hb);
+  if (e.target.closest('#habEdit')) return editHabits();
   if (e.target.closest('#openClose')) return dayClose();
   if (e.target.closest('#openReport')) return monthReport();
   if (followAction(e)) return;
@@ -4589,10 +4823,14 @@ $('#view-today').addEventListener('click', e => {
 $('#view-today').addEventListener('change', e => { if (e.target.hasAttribute('data-pitem') && state.pomo){ state.pomo.item = e.target.value; save(); } });
 $('#view-goals').addEventListener('click', e => {
   if (e.target.id==='newGoal') return editGoal(null);
+  const am = e.target.closest('[data-addmonth]'); if (am){ e.stopPropagation(); return editGoal(null, am.dataset.addmonth); }
+  const yk = e.target.closest('.yr-kid'); if (yk){ e.stopPropagation(); return editGoal(yk.dataset.goal); }
   if (e.target.closest('a')) return;
   const g = e.target.closest('[data-goal]'); if (g) editGoal(g.dataset.goal);
 });
 $('#board').addEventListener('click', e => {
+  const pm = e.target.closest('[data-pmon]'); if (pm){ const n = Number(pm.dataset.pmon); if (!n) ui.postMonth = todayStr().slice(0,7); else { const [y, mo] = (ui.postMonth || todayStr().slice(0,7)).split('-').map(Number); ui.postMonth = ymd(new Date(y, mo-1+n, 1)).slice(0,7); } return render(); }
+  const pa = e.target.closest('[data-padd]'); if (pa) return editCard(null, 'todo', {tagId:'t-own', stage:'idea', postDate:pa.dataset.padd});
   if (since('justLong') < 800) return;
   if (e.target.id==='toggleArchived'){ ui.showArchived = !ui.showArchived; return render(); }
   const as = e.target.closest('[data-addstage]'); if (as) return editCard(null, as.dataset.addstage==='posted'?'done':as.dataset.addstage==='idea'?'todo':'doing', {tagId:'t-own', stage:as.dataset.addstage});
@@ -4615,6 +4853,7 @@ $('#board').addEventListener('scroll', () => {
 /* ---------- drag & drop ---------- */
 let dragId = null;
 $('#board').addEventListener('dragstart', e => {
+  const pc = e.target.closest('[data-pcard]'); if (pc){ dragId = pc.dataset.pcard; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', dragId); return; }
   const c = e.target.closest('.card'); if (!c) return;
   dragId = c.dataset.id; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', dragId);
   requestAnimationFrame(()=>c.classList.add('dragging'));
@@ -4624,11 +4863,14 @@ $('#board').addEventListener('dragend', e => {
   document.querySelectorAll('.column').forEach(c=>c.classList.remove('drag-over')); dragId=null;
 });
 $('#board').addEventListener('dragover', e => {
+  if (dragId && e.target.closest('[data-pday]')){ e.preventDefault(); return; }
   const col = e.target.closest('.column'); if (!col || !dragId) return;
   e.preventDefault(); e.dataTransfer.dropEffect='move';
   document.querySelectorAll('.column').forEach(c=>c.classList.toggle('drag-over', c===col));
 });
 $('#board').addEventListener('drop', e => {
+  const pd = e.target.closest('[data-pday]');
+  if (pd && dragId){ e.preventDefault(); const c = cardOf(dragId); c.postDate = pd.dataset.pday; dragId = null; save(); render(); toast(`Post planned for ${fmtDate(c.postDate)}`); return; }
   const col = e.target.closest('.column'); if (!col || !dragId) return;
   e.preventDefault();
   const card = cardOf(dragId); const status = col.dataset.status, stage = col.dataset.stage, wasDone = card.status==='done';
