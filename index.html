@@ -1509,8 +1509,8 @@ body.mac .app::-webkit-scrollbar{width:11px}
 .boot-bar i{display:block;height:100%;width:0;border-radius:3px;background:#fff;animation:bootbar 1.35s cubic-bezier(.4,.1,.3,1) forwards}
 @keyframes bootbar{to{width:100%}}
 @media (prefers-reduced-motion:reduce){ .dk,.dk .tip,#macWin.animating{transition:none!important} .nt,.mb-menu,.sp-box{animation:none!important} }
-/* ===================== Claudinho Poderoso ===================== */
-body.cl-on #macWin,body.cl-on #dock,body.cl-on #menubar,body.cl-on #macWidgets,body.cl-on .app,body.cl-on header,body.cl-on #bgRidge,body.cl-on #bgfx,body.cl-on nav.views,body.cl-on .fab{visibility:hidden}
+/* ===================== Poderoso Claudinho ===================== */
+body.cl-on #macWin,body.cl-on #dock,body.cl-on #menubar,body.cl-on #macWidgets,body.cl-on #notifs,body.cl-on .app,body.cl-on header,body.cl-on #bgRidge,body.cl-on #bgfx,body.cl-on nav.views,body.cl-on .fab{visibility:hidden}
 body:has(#cl) .overlay,body:has(#cl) .confirm{z-index:260}body:has(#cl) #notifs,body:has(#cl) .toast{z-index:270}
 #cl{position:fixed;inset:0;z-index:240;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#dff3ff;
   background:radial-gradient(80% 70% at 50% 42%,#0b3a9e 0%,#06205e 38%,#020a24 75%,#01040f 100%);animation:clin .6s ease;font-family:var(--font)}
@@ -1532,8 +1532,8 @@ body:has(#cl) .overlay,body:has(#cl) .confirm{z-index:260}body:has(#cl) #notifs,
 .cl-mid{flex:1;min-height:0;width:100%;display:grid;place-items:center}
 .cl-orb{position:absolute;left:50%;top:50%;width:min(76vmin,660px);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .8s}
 .cl-orb canvas{width:100%;height:100%;display:block}
-.cl-me{position:absolute;left:50%;top:50%;width:26%;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;transition:transform .5s cubic-bezier(.2,1.3,.3,1),opacity .5s;filter:drop-shadow(0 0 26px rgba(255,140,90,.55))}
-.cl-me:hover{transform:translate(-50%,-50%) scale(1.06)}
+.cl-me{position:absolute;left:50%;top:50%;font-size:min(2.1vmin,18px);transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;transition:transform .5s cubic-bezier(.2,1.3,.3,1),opacity .5s;filter:drop-shadow(0 0 30px rgba(255,140,90,.45))}
+.cl-me:hover{transform:translate(-50%,-50%) scale(1.04)}
 .cl-me .cl-bot{width:100%;height:auto;animation:clbob 2.4s ease-in-out infinite}
 .cl-bot .cl-eyes{transform-origin:7px 3px;animation:clblink 4.6s infinite}
 #cl.on .cl-me .cl-bot .cl-legs{animation:clwalk .5s steps(2) infinite}
@@ -1590,14 +1590,53 @@ a.clc-li,.clc-li[data-clcard]{cursor:pointer}a.clc-li:hover,.clc-li[data-clcard]
 .cl-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
 .cl-mailbox{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);margin:10px 0}.cl-mailbox span{font-size:13px;color:var(--muted)}.cl-mailbox .btn{align-self:flex-start}
 .g-cl{background:radial-gradient(circle at 50% 45%,#1d5fd8,#071a4a 70%)}.g-cl svg{width:66%!important;height:66%!important;stroke:none!important;filter:drop-shadow(0 0 6px rgba(255,140,90,.6))}
+
+/* Claudinho 3D (CSS voxels, GPU, no libraries) */
+.c3{position:relative;display:block;width:14em;height:12em;perspective:70em;pointer-events:none}
+.c3-bob{position:absolute;left:50%;top:44%;transform-style:preserve-3d;animation:c3bob 2.6s ease-in-out infinite}
+.c3-rig{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg);animation:c3sway 9s ease-in-out infinite}
+.c3-g,.c3-b{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.c3-b i{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 .05em rgba(0,0,0,.07)}
+.c3-shadow{position:absolute;left:50%;top:86%;width:11em;height:2.2em;margin-left:-5.5em;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);animation:c3shadow 2.6s ease-in-out infinite}
+.c3-eyes{transform-origin:0 -1.5em;animation:c3blink 4.8s infinite}
+@keyframes c3bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.7em)}}
+@keyframes c3shadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.7}}
+@keyframes c3sway{0%,100%{transform:rotateX(-16deg) rotateY(-32deg)}50%{transform:rotateX(-10deg) rotateY(32deg)}}
+@keyframes c3spin{from{transform:rotateX(-14deg) rotateY(0)}to{transform:rotateX(-14deg) rotateY(360deg)}}
+@keyframes c3blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes c3legA{0%,100%{transform:translateY(0)}50%{transform:translateY(-.55em)}}
+@keyframes c3legB{0%,100%{transform:translateY(-.55em)}50%{transform:translateY(0)}}
+@keyframes c3armL{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2em)}}
+@keyframes c3armR{0%,100%{transform:translateY(-1.2em)}50%{transform:translateY(0)}}
+#cl.on .c3-legA{animation:c3legA .55s ease-in-out infinite}#cl.on .c3-legB{animation:c3legB .55s ease-in-out infinite}
+#cl.talk .c3-armL{animation:c3armL .5s ease-in-out infinite}#cl.talk .c3-armR{animation:c3armR .5s ease-in-out infinite}
+#cl.talk .c3-bob{animation-duration:.9s}
+.cl-me:hover .c3-rig,#clBuddy:hover .c3-rig{animation:c3spin 1.4s cubic-bezier(.3,.1,.3,1) 1}
+.cl-brand .c3{font-size:2.3px;width:14em;height:11em;flex:none}.cl-brand .c3-shadow{display:none}
+#clBuddy{position:fixed;right:22px;bottom:16px;z-index:58;font-size:5.4px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 0 14px rgba(255,140,90,.35))}
+#clBuddy .c3-lbl{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%) translateY(4px);white-space:nowrap;font:600 12px var(--ui,system-ui);color:#fff;background:rgba(20,24,34,.92);padding:4px 9px;border-radius:8px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+#clBuddy:hover .c3-lbl,#clBuddy:focus-visible .c3-lbl{opacity:1;transform:translateX(-50%)}
+body.cl-on #clBuddy,body:not(.mac) #clBuddy{display:none}
+/* Claudinho: modals over the briefing stay light and responsive */
+body:has(#cl) .overlay,body:has(#cl) .overlay.open{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,6,24,.72)}
+body:has(#cl) .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0e1828!important}
+body:has(#overlay.open) #cl *{animation-play-state:paused!important}
+/* Claudinho: read everything at once */
+#cl.read .cl-orb,#cl.read .cl-tray,#cl.read .cl-cap{display:none}
+#cl.read .cl-mid{display:block;overflow-y:auto;padding:8px 0 16px}
+.cl-all{width:min(1180px,94vw);margin:0 auto;columns:3 330px;column-gap:16px}
+.cl-all .cl-card{break-inside:avoid;margin:0 0 16px;display:block;animation:clcard .5s cubic-bezier(.2,1.1,.3,1) backwards}
+.cl-all .clc-img{height:150px}
+.clc-img[data-bad]{display:none}
 @media (max-width:760px){
-  .cl-top{grid-template-columns:auto 1fr auto;padding-left:14px;padding-right:14px}.cl-brand small{display:none}.cl-status{font-size:10.5px;letter-spacing:.4em;justify-self:center}
-  .cl-orb{width:min(96vw,520px)}.cl-me{width:32%}
+  .cl-top{grid-template-columns:auto 1fr auto;padding-left:14px;padding-right:14px}.cl-brand{gap:6px;font-size:14px}.cl-brand small{font-size:8.5px;letter-spacing:.14em}.cl-status{font-size:9.5px;letter-spacing:.28em;justify-self:center}
+  .cl-orb{width:min(96vw,520px)}
   .clc-h{font-size:19px}.clc-clock{font-size:52px}
   .cl-focus .cl-card{max-height:52vh}
   .cl-tray{height:118px;padding:4px 14px 8px}.cl-card.mini{width:150px;height:100px}
   .cl-cap{font-size:15px;min-height:40px}
   .cl-ic{width:40px;height:40px}.cl-btn{padding:9px 14px}
+  .cl-me{font-size:min(3vw,13px)}.cl-all{columns:1}
 }
 @media (prefers-reduced-motion:reduce){ .cl-me .cl-bot,.cl-bot .cl-eyes,.cl-card{animation:none!important} }
 </style>
@@ -5601,7 +5640,7 @@ function openSpot(){
   draw(); setTimeout(() => $('#spIn').focus(), 20);
 }
 
-/* ===================== Claudinho Poderoso: morning briefing ===================== */
+/* ===================== Poderoso Claudinho: morning briefing ===================== */
 // Runs only in your browser: rules over your own data, free public feeds and the browser's own voice. No AI, no tokens.
 const CL = { open:false, started:false, i:0, slides:[], paused:false, gen:0, timer:0, raf:0, level:0, lv:0, speaking:false, data:{}, loading:null, rec:null };
 const CL_PT_MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -5612,6 +5651,25 @@ const CL_BOT = `<svg class="cl-bot" viewBox="0 0 14 10" shape-rendering="crispEd
   <g class="cl-eyes"><rect x="4" y="2" width="1" height="2" fill="#1b1410"/><rect x="9" y="2" width="1" height="2" fill="#1b1410"/></g>
   <g class="cl-legs"><rect x="3" y="7" width="1" height="2" fill="#d97757"/><rect x="5" y="7" width="1" height="2" fill="#d97757"/><rect x="8" y="7" width="1" height="2" fill="#d97757"/><rect x="10" y="7" width="1" height="2" fill="#d97757"/></g>
 </svg>`;
+// Claudinho in 3D: CSS voxel boxes (no libraries), shaded per face
+function clShade(hex, k){ const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(c * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function clBox(x, y, z, w, h, d, col){
+  const cx = x + w/2 - 7, cy = y + h/2 - 4.5, cz = z + d/2;
+  const face = (W, H, tf, k) => `<i style="width:${W}em;height:${H}em;margin:${-H/2}em 0 0 ${-W/2}em;background:${clShade(col, k)};transform:${tf}"></i>`;
+  return `<b class="c3-b" style="transform:translate3d(${cx}em,${cy}em,${cz}em)">`
+    + face(w, h, `translateZ(${d/2}em)`, 1) + face(w, h, `rotateY(180deg) translateZ(${d/2}em)`, .62)
+    + face(d, h, `rotateY(90deg) translateZ(${w/2}em)`, .8) + face(d, h, `rotateY(-90deg) translateZ(${w/2}em)`, .8)
+    + face(w, d, `rotateX(90deg) translateZ(${h/2}em)`, 1.2) + face(w, d, `rotateX(-90deg) translateZ(${h/2}em)`, .5) + `</b>`;
+}
+const CL_3D_HTML = (() => {
+  const o = '#d97757', e = '#1b1410', g = (cls, inner) => `<b class="c3-g ${cls}">${inner}</b>`;
+  return `<span class="c3" aria-hidden="true"><span class="c3-shadow"></span><span class="c3-bob"><span class="c3-rig">`
+    + clBox(2, 0, -2.5, 10, 7, 5, o)
+    + g('c3-armL', clBox(0, 3, -1, 2, 2, 2, o)) + g('c3-armR', clBox(12, 3, -1, 2, 2, 2, o))
+    + g('c3-legA', clBox(3, 7, -.5, 1, 2, 1, o) + clBox(8, 7, -.5, 1, 2, 1, o)) + g('c3-legB', clBox(5, 7, -.5, 1, 2, 1, o) + clBox(10, 7, -.5, 1, 2, 1, o))
+    + g('c3-eyes', clBox(4, 2, 2.45, 1, 2, .25, e) + clBox(9, 2, 2.45, 1, 2, .25, e))
+    + `</span></span></span>`;
+})();
 const clCfg = () => (state.claudinho && typeof state.claudinho === 'object') ? state.claudinho : (state.claudinho = {auto:true, voice:true, name:'Schneider', city:''});
 const clGreet = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 const clReais = n => `${Math.round(Number(n)||0).toLocaleString('pt-BR')} reais`;
@@ -5702,7 +5760,7 @@ function clBuild(){
   const hs = `${h} ${h === 1 ? 'hora' : 'horas'}${m ? ` e ${m} ${m === 1 ? 'minuto' : 'minutos'}` : ' em ponto'}`;
   const lit = D.lit;
   // 1 hello and time
-  S.push({id:'hello', html: clCard('CLAUDINHO · AGORA', `${clGreet()}${name ? ', ' + esc(name) : ''}!`,
+  S.push({id:'hello', html: clCard('PODEROSO CLAUDINHO · AGORA', `${clGreet()}${name ? ', ' + esc(name) : ''}!`,
     `<div class="clc-clock">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}</div><p class="clc-p">${CL_PT_DAYS[now.getDay()]}, ${now.getDate()} de ${CL_PT_MONTHS[now.getMonth()]} de ${now.getFullYear()}</p>${lit ? `<p class="clc-lit"><i style="background:${({Branco:'#f5f5f5',Verde:'#30d158',Roxo:'#8e44ad',Vermelho:'#ff453a',Rosa:'#ff8fb1'})[lit.cor] || '#5ac8fa'}"></i>${esc(lit.liturgia)}</p>` : ''}`),
     speak:`${clGreet()}${name ? ', ' + name : ''}! Agora são ${hs}. Hoje é ${CL_PT_DAYS[now.getDay()]}, ${now.getDate()} de ${CL_PT_MONTHS[now.getMonth()]}.${lit ? ` A Igreja celebra ${lit.liturgia.split(',')[0]}.` : ''}`});
   // 2 prayer
@@ -5710,7 +5768,7 @@ function clBuild(){
     const ev = lit.leituras.evangelho[0], ps = lit.leituras.salmo && lit.leituras.salmo[0], col = lit.oracoes && lit.oracoes.coleta;
     const ex = clFirst(clVerse(ev.texto), 330);
     S.push({id:'pray', html: clCard('MOMENTO DE ORAÇÃO · PALAVRA DE DEUS', `Evangelho · ${esc(ev.referencia)}`,
-      `${ps && ps.refrao ? `<p class="clc-ps">“${esc(ps.refrao)}”<small>Salmo ${esc(ps.referencia || '')}</small></p>` : ''}<p class="clc-p">${esc(ex)}</p>${col ? `<p class="clc-pr"><b>Oração do dia</b>${esc(col)}</p>` : ''}<button class="cl-link" data-clgospel>Ler o Evangelho completo</button>`, 'tall'),
+      `${ps && ps.refrao ? `<p class="clc-ps">“${esc(ps.refrao)}”<small>${esc(String(ps.referencia || '').replace(/^(Sl|Salmo)\s*/i, 'Salmo '))}</small></p>` : ''}<p class="clc-p">${esc(ex)}</p>${col ? `<p class="clc-pr"><b>Oração do dia</b>${esc(col)}</p>` : ''}<button class="cl-link" data-clgospel>Ler o Evangelho completo</button>`, 'tall'),
       speak:`Vamos começar com Deus. ${ps && ps.refrao ? `O salmo de hoje diz: ${ps.refrao} ` : ''}${ev.titulo ? ev.titulo.replace('Proclamação do', 'Do') + '.' : 'Do Evangelho.'} ${ex} Palavra da Salvação. ${col ? `Rezemos. ${col} Amém.` : ''}`});
   } else {
     const prayers = ['Santo Anjo do Senhor, meu zeloso guardador, se a ti me confiou a piedade divina, sempre me rege, me guarda, me governa e me ilumina. Amém.', 'Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.', 'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém.'];
@@ -5765,7 +5823,7 @@ function clBuild(){
   if (nw && Array.isArray(nw.topics)) nw.topics.forEach(tp => {
     const it = (tp.items || []).filter(x => x && x.title); if (!it.length) return;
     const top = it[0];
-    S.push({id:'news-' + tp.id, html: clCard('RADAR · NOTÍCIAS', esc(tp.name), `${top.image ? `<img class="clc-img" src="${esc(top.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<a class="clc-news" href="${esc(top.link)}" target="_blank" rel="noopener"><b>${esc(top.title)}</b><small>${esc(top.source || '')}</small></a>${top.summary ? `<p class="clc-p">${esc(top.summary.slice(0, 200))}</p>` : ''}${it.slice(1, 3).map(x => `<a class="clc-li" href="${esc(x.link)}" target="_blank" rel="noopener"><span class="clc-ic">›</span><span><b>${esc(x.title)}</b><small>${esc(x.source || '')}</small></span></a>`).join('')}`, 'tall'),
+    S.push({id:'news-' + tp.id, html: clCard('RADAR · NOTÍCIAS', esc(tp.name), `${top.image ? `<img class="clc-img" src="${esc(top.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.dataset.bad=1">` : ''}<a class="clc-news" href="${esc(top.link)}" target="_blank" rel="noopener"><b>${esc(top.title)}</b><small>${esc(top.source || '')}</small></a>${top.summary ? `<p class="clc-p">${esc(top.summary.slice(0, 200))}</p>` : ''}${it.slice(1, 3).map(x => `<a class="clc-li" href="${esc(x.link)}" target="_blank" rel="noopener"><span class="clc-ic">›</span><span><b>${esc(x.title)}</b><small>${esc(x.source || '')}</small></span></a>`).join('')}`, 'tall'),
       speak:`${tp.id === 'church' ? 'Notícias da Igreja' : tp.id === 'video' ? 'Em edição de vídeo' : 'Na tecnologia'}: ${top.title}.${top.source ? ` A informação é de ${top.source}.` : ''}`});
   });
   // 9 observations
@@ -5773,7 +5831,7 @@ function clBuild(){
   S.push({id:'tips', html: clCard('LEITURA DO CLAUDINHO', tips.length ? 'Observações para você' : 'Nenhuma observação', tips.length ? tips.slice(0, 6).map(x => clLi(x.ic, x.t, '')).join('') : '<p class="clc-p">Você está em dia. Continue assim.</p>', 'tall'),
     speak: tips.length ? `Tenho ${clPlural(tips.length, 'observação', 'observações')} para você. ${tips.slice(0, 2).map(x => x.t).join(' ')}` : 'Não tenho observações hoje. Você está em dia.'});
   // 10 end
-  S.push({id:'end', html: clCard('CLAUDINHO', 'Tenha um dia abençoado', `<p class="clc-p">Estou aqui sempre que precisar. Que Deus abençoe o seu trabalho hoje.</p><div class="clc-btns"><button class="cl-btn pri" data-clgo>Entrar no Cavern</button><button class="cl-btn" data-clagain>Ouvir de novo</button></div>`),
+  S.push({id:'end', html: clCard('PODEROSO CLAUDINHO', 'Tenha um dia abençoado', `<p class="clc-p">Estou aqui sempre que precisar. Que Deus abençoe o seu trabalho hoje.</p><div class="clc-btns"><button class="cl-btn pri" data-clgo>Entrar no Cavern</button><button class="cl-btn" data-clagain>Ouvir de novo</button></div>`),
     speak:'Isso é tudo por agora. Tenha um dia abençoado, e que Deus abençoe o seu trabalho. Estou aqui quando precisar.'});
   return S;
 }
@@ -5788,29 +5846,42 @@ function clVoice(){
   return pt.find(v => v.name === want) || pt.find(v => /natural|online|neural/i.test(v.name)) || pt.find(v => /google/i.test(v.name)) || pt[0] || vs.find(v => /^pt/i.test(v.lang)) || null;
 }
 const clCanSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' && clCfg().voice !== false && !CL.muted;
-function clStopVoice(){ CL.gen++; clearTimeout(CL.timer); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch(e){} CL.speaking = false; }
+function clStopVoice(){ CL.gen++; clearTimeout(CL.timer); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch(e){} CL.speaking = false; clTalk(false); }
+const clRate = () => { const r = Number(clCfg().rate); return r >= .7 && r <= 2.2 ? r : 1.3; };
+function clChunks(text){
+  // whole sentences, joined up to ~190 characters: few pauses, and short enough for Chrome's voices
+  const parts = (String(text).match(/[^.!?…]+[.!?…]*\s*/g) || [String(text)]).map(x => x.trim()).filter(Boolean), out = [];
+  parts.forEach(p => { const L = out.length - 1; if (L >= 0 && out[L].length + p.length < 190) out[L] += ' ' + p; else out.push(p); });
+  return out;
+}
 function clSay(text, done){
   clStopVoice();
-  const gen = CL.gen, parts = (String(text).match(/[^.!?…]+[.!?…]*\s*/g) || [String(text)]).map(s => s.trim()).filter(Boolean);
-  let k = 0;
-  const next = () => {
-    if (gen !== CL.gen || !CL.open) return;
-    if (k >= parts.length){ CL.speaking = false; clStatus('PRONTO'); return done && done(); }
-    const p = parts[k++]; clCaption(p); clStatus('FALANDO'); CL.speaking = true;
-    if (!clCanSpeak()){ CL.level = .7; CL.timer = setTimeout(next, Math.max(1500, p.length * 58)); return; }
-    const u = new SpeechSynthesisUtterance(p), v = clVoice();
+  const gen = CL.gen, chunks = clChunks(text), rate = clRate();
+  if (!chunks.length) return done && done();
+  let ended = false;
+  const finish = () => { if (ended || gen !== CL.gen) return; ended = true; clearTimeout(CL.timer); CL.speaking = false; clTalk(false); clStatus('PRONTO'); done && done(); };
+  CL.speaking = true; clTalk(true); clStatus('FALANDO'); clCaption(chunks[0]);
+  if (!clCanSpeak()){
+    // silent: captions move on by reading time
+    let k = 0; const step = () => { if (gen !== CL.gen || !CL.open) return; if (k >= chunks.length) return finish(); clCaption(chunks[k]); CL.level = .7; CL.timer = setTimeout(step, Math.max(1400, chunks[k++].length * 55 / rate)); };
+    return step();
+  }
+  const v = clVoice(), total = chunks.join(' ').length;
+  // all pieces go in the queue at once, so there is no gap between sentences
+  chunks.forEach((c, k) => {
+    const u = new SpeechSynthesisUtterance(c);
     if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR';
-    u.rate = 1.03; u.pitch = 1;
+    u.rate = rate; u.pitch = 1.02;
+    u.onstart = () => { if (gen === CL.gen) clCaption(c); };
     u.onboundary = () => { CL.level = 1; };
-    u.onend = () => setTimeout(next, 90);
-    u.onerror = () => setTimeout(next, 150);
-    // Chrome sometimes never fires onend: a safety net by length
-    const guard = setTimeout(() => { if (gen === CL.gen && CL.speaking && k <= parts.length) { u.onend = null; next(); } }, 4000 + p.length * 110);
-    u.addEventListener('end', () => clearTimeout(guard));
-    try { speechSynthesis.speak(u); } catch(e){ clearTimeout(guard); CL.timer = setTimeout(next, p.length * 58); }
-  };
-  next();
+    if (k === chunks.length - 1) u.onend = () => setTimeout(finish, 60);
+    u.onerror = ev => { if (gen === CL.gen && !/interrupted|canceled/.test(ev && ev.error || '')) finish(); };
+    try { speechSynthesis.speak(u); } catch(e){}
+  });
+  // safety net: some browsers never report the end
+  CL.timer = setTimeout(() => { if (gen === CL.gen && !ended){ try { speechSynthesis.cancel(); } catch(e){} finish(); } }, 6000 + total * 95 / rate);
 }
+const clTalk = on => { const el = document.getElementById('cl'); if (el) el.classList.toggle('talk', !!on); };
 const clStatus = s => { const el = document.getElementById('clStatus'); if (el && el.textContent !== s){ el.textContent = s; el.dataset.s = s; } };
 const clCaption = s => { const el = document.getElementById('clCap'); if (el) el.textContent = s; };
 
@@ -5822,6 +5893,7 @@ function clOrb(){
   const ctx = cv.getContext('2d'); if (!ctx) return;
   const draw = now => {
     if (!CL.open) return;
+    if (document.querySelector('#overlay.open') || document.getElementById('cl').classList.contains('read')){ CL.raf = 0; CL.idle = setTimeout(() => { CL.raf = requestAnimationFrame(draw); }, 400); return; }
     const W = cv.width, H = cv.height, cx = W/2, cy = H/2, R = Math.min(W, H) * .36;
     CL.lv += (Math.max(CL.level, CL.speaking ? .35 : 0) - CL.lv) * .08; CL.level *= .94;
     const amp = .045 + CL.lv * .075;
@@ -5858,20 +5930,21 @@ function openClaudinho(startNow){
   if (document.getElementById('cl')) return;
   closeModal(); if (typeof closePanels === 'function' && MAC.on) closePanels();
   const b = document.getElementById('boot'); if (b) b.remove();
-  CL.open = true; CL.started = false; CL.i = 0; CL.paused = false; CL.muted = false; CL.level = 0; CL.lv = 0; CL.loading = null;
+  CL.open = true; CL.reading = false; CL.started = false; CL.i = 0; CL.paused = false; CL.muted = false; CL.level = 0; CL.lv = 0; CL.loading = null;
   const cf = clCfg(), el = document.createElement('div'); el.id = 'cl';
-  el.innerHTML = `<div class="cl-top"><span class="cl-brand">${CL_BOT}<b>Claudinho</b><small>Poderoso</small></span><span class="cl-status" id="clStatus" data-s="AGUARDANDO">AGUARDANDO</span><span class="cl-clock" id="clClock"></span></div>
-    <div class="cl-mid"><div class="cl-orb"><canvas id="clCv"></canvas><button class="cl-me" id="clMe" aria-label="Começar">${CL_BOT}</button></div><div class="cl-focus" id="clFocus"></div></div>
+  el.innerHTML = `<div class="cl-top"><span class="cl-brand">${CL_3D_HTML}<small>Poderoso</small><b>Claudinho</b></span><span class="cl-status" id="clStatus" data-s="AGUARDANDO">AGUARDANDO</span><span class="cl-clock" id="clClock"></span></div>
+    <div class="cl-mid"><div class="cl-orb"><canvas id="clCv"></canvas><button class="cl-me" id="clMe" aria-label="Começar">${CL_3D_HTML}</button></div><div class="cl-focus" id="clFocus"></div></div>
     <div class="cl-tray" id="clTray"></div>
-    <p class="cl-cap" id="clCap">${esc(clGreet())}${cf.name ? ', ' + esc(cf.name) : ''}! Toque em mim para começar.</p>
+    <p class="cl-cap" id="clCap">${esc(clGreet())}${cf.name ? ', ' + esc(cf.name) : ''}! Quer ouvir o seu briefing ou ler o resumo?</p>
     <div class="cl-ctl">
-      <button class="cl-btn pri" id="clStart">▶ Começar</button>
+      <button class="cl-btn pri" id="clStart">▶ Ouvir</button>
+      <button class="cl-btn" id="clRead" title="Ver tudo escrito, sem voz (R)">☰ Ler resumo</button>
       <button class="cl-ic" id="clMic" title="Falar com o Claudinho" aria-label="Falar">🎙️</button>
       <button class="cl-ic" id="clPause" title="Pausar (espaço)" aria-label="Pausar" hidden>⏸</button>
       <button class="cl-ic" id="clNext" title="Próximo (→)" aria-label="Próximo" hidden>⏭</button>
       <button class="cl-ic" id="clMute" title="Som" aria-label="Som">${cf.voice === false ? '🔇' : '🔊'}</button>
       <button class="cl-ic" id="clSet" title="Configurações" aria-label="Configurações">⚙️</button>
-      <button class="cl-btn" id="clSkip">Entrar direto</button>
+      <button class="cl-btn" id="clSkip" title="Fechar o Claudinho (Esc)">Entrar direto →</button>
     </div>`;
   document.body.appendChild(el); document.body.classList.add('cl-on');
   CL.muted = cf.voice === false;
@@ -5881,13 +5954,15 @@ function openClaudinho(startNow){
   addEventListener('resize', clResize);
   el.addEventListener('click', clClick);
   if (startNow) clBegin();
+  else if (cf.read) clReadAll();
 }
 function clResize(){ if (CL.fit) CL.fit(); }
 function clClick(e){
   const t = e.target;
-  if (t.closest('#clMe') || t.closest('#clStart')) return CL.started ? clTogglePause() : clBegin();
+  if (t.closest('#clRead')) return CL.reading ? clListenAgain() : clReadAll();
+  if (t.closest('#clMe') || t.closest('#clStart')) return CL.reading ? clListenAgain() : CL.started ? clTogglePause() : clBegin();
   if (t.closest('#clSkip') || t.closest('[data-clgo]')) return closeClaudinho();
-  if (t.closest('[data-clagain]')){ document.getElementById('clTray').innerHTML = ''; document.getElementById('clFocus').innerHTML = ''; CL.started = false; CL.loading = null; clLoad(); return clBegin(); }
+  if (t.closest('[data-clagain]')) return clListenAgain();
   if (t.closest('#clPause')) return clTogglePause();
   if (t.closest('#clNext')) return clNextSlide();
   if (t.closest('#clMute')){ CL.muted = !CL.muted; clCfg().voice = !CL.muted; save(); t.closest('#clMute').textContent = CL.muted ? '🔇' : '🔊'; if (CL.started && !CL.paused) clGo(CL.i); return; }
@@ -5901,7 +5976,8 @@ function clClick(e){
 async function clBegin(){
   if (CL.started) return;
   CL.started = true; CL.paused = false;
-  ['clStart','clSkip'].forEach(id => { const b = document.getElementById(id); if (b) b.hidden = true; });
+  ['clStart'].forEach(id => { const b = document.getElementById(id); if (b) b.hidden = true; });
+  { const r = document.getElementById('clRead'); if (r) r.textContent = '☰ Ver tudo'; }
   ['clPause','clNext'].forEach(id => { const b = document.getElementById(id); if (b) b.hidden = false; });
   document.getElementById('cl').classList.add('on');
   clStatus('PREPARANDO'); clCaption('Um instante, estou reunindo as informações do seu dia…');
@@ -5911,12 +5987,38 @@ async function clBegin(){
   if (!CL.open) return;
   CL.slides = clBuild(); clGo(0);
 }
+// read mode: every card at once, no voice
+async function clReadAll(){
+  if (!CL.open) return;
+  clStopVoice(); CL.reading = true; CL.paused = true;
+  const el = document.getElementById('cl'); el.classList.add('read', 'carded'); el.classList.remove('talk');
+  ['clPause','clNext'].forEach(id => { const b = document.getElementById(id); if (b) b.hidden = true; });
+  const st = document.getElementById('clStart'); if (st){ st.hidden = false; st.textContent = '▶ Ouvir'; }
+  const rd = document.getElementById('clRead'); if (rd) rd.hidden = true;
+  clStatus('RESUMO');
+  const mid = el.querySelector('.cl-mid'); let box = document.getElementById('clAll');
+  if (!box){ box = document.createElement('div'); box.id = 'clAll'; box.className = 'cl-all'; mid.appendChild(box); }
+  box.innerHTML = '<p class="clc-p" style="text-align:center">Reunindo as informações do seu dia…</p>';
+  try { await clTimeout(clLoad(), 9000); } catch(e){}
+  if (!CL.open || !CL.reading) return;
+  CL.slides = clBuild();
+  box.innerHTML = CL.slides.filter(x => x.id !== 'end').map(x => x.html).join('');
+  mid.scrollTop = 0;
+}
+function clListenAgain(){
+  const el = document.getElementById('cl'); if (!el) return;
+  CL.reading = false; el.classList.remove('read');
+  const box = document.getElementById('clAll'); if (box) box.remove();
+  const rd = document.getElementById('clRead'); if (rd){ rd.hidden = false; rd.textContent = '☰ Ver tudo'; }
+  document.getElementById('clTray').innerHTML = ''; document.getElementById('clFocus').innerHTML = '';
+  CL.started = false; CL.loading = null; clLoad(); clBegin();
+}
 function clGo(i){
   if (!CL.open) return;
   clearTimeout(CL.timer);
   const s = CL.slides[i]; if (!s) return;
   CL.i = i; clShow(s, i);
-  clSay(s.speak, () => { if (!CL.paused && CL.i === i && i < CL.slides.length - 1) CL.timer = setTimeout(() => clGo(i + 1), 650); });
+  clSay(s.speak, () => { if (!CL.paused && CL.i === i && i < CL.slides.length - 1) CL.timer = setTimeout(() => clGo(i + 1), 220); });
 }
 function clNextSlide(){ if (CL.i < CL.slides.length - 1){ CL.paused = false; clPauseBtn(); clGo(CL.i + 1); } }
 function clPauseNow(){ if (!CL.started) return; CL.paused = true; clStopVoice(); clStatus('PAUSADO'); clPauseBtn(); }
@@ -5948,14 +6050,16 @@ function clShow(s, i){
 }
 function closeClaudinho(){
   const el = document.getElementById('cl'); if (!el) return;
-  CL.open = false; clStopVoice(); cancelAnimationFrame(CL.raf); clearInterval(CL.clk); removeEventListener('resize', clResize);
+  CL.open = false; CL.reading = false; clStopVoice(); cancelAnimationFrame(CL.raf); clearTimeout(CL.idle); clearInterval(CL.clk); removeEventListener('resize', clResize);
   try { if (CL.rec) CL.rec.abort(); } catch(e){}
   document.body.classList.remove('cl-on'); el.classList.add('out'); setTimeout(() => el.remove(), 450);
 }
 document.addEventListener('keydown', e => {
   if (!CL.open || document.querySelector('#overlay.open')) return;
   if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); return closeClaudinho(); }
-  if (e.key === ' ' || e.key === 'Enter'){ if (/^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)) return; e.preventDefault(); return CL.started ? clTogglePause() : clBegin(); }
+  if (e.key === ' ' || e.key === 'Enter'){ if (/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(e.target.tagName)) return; e.preventDefault(); return CL.reading ? clListenAgain() : CL.started ? clTogglePause() : clBegin(); }
+  if ((e.key === 'r' || e.key === 'R') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){ e.preventDefault(); return CL.reading ? clListenAgain() : clReadAll(); }
+  if (CL.reading) return;
   if (e.key === 'ArrowRight'){ e.preventDefault(); return clNextSlide(); }
   if (e.key === 'ArrowLeft' && CL.i > 0){ e.preventDefault(); CL.paused = false; clPauseBtn(); return clGo(CL.i - 1); }
 }, true);
@@ -5975,6 +6079,7 @@ function clListen(){
     if (/repet/.test(t)) return clGo(CL.i);
     if (/para|pausa|silencio/.test(t)) return clPauseNow();
     if (/entrar|fechar|sair|obrigad/.test(t)) return closeClaudinho();
+    if (/resumo|ver tudo|escrito/.test(t)) return clReadAll();
     if (/noticia/.test(t)){ const k = CL.slides.findIndex(s => s.id.startsWith('news')); if (k >= 0) return clGo(k); }
     if (/clima|tempo/.test(t)){ const k = CL.slides.findIndex(s => s.id === 'wx'); if (k >= 0) return clGo(k); }
     if (/agenda/.test(t)){ const k = CL.slides.findIndex(s => s.id === 'agenda'); if (k >= 0) return clGo(k); }
@@ -6003,11 +6108,13 @@ function clGospel(){
 function clSettings(){
   const cf = clCfg(), vs = clVoices().filter(v => /^pt/i.test(v.lang)), cur = clVoice();
   const b = bridge(), mailOn = b && (b.version||1) >= 3;
-  openModal(`<h2>Claudinho</h2>
+  openModal(`<h2>Poderoso Claudinho</h2>
     <div class="field"><label>Como devo te chamar</label><input id="cls-name" value="${esc(cf.name || '')}" placeholder="Seu nome"></div>
     <div class="field"><label>Sua cidade (para o clima)</label><div style="display:flex;gap:8px"><input id="cls-city" value="${esc(cf.city || '')}" placeholder="Ex.: São Paulo" style="flex:1"><button class="btn" id="cls-find">Buscar</button></div><small class="fin-help" id="cls-cityok">${cf.lat != null ? 'Localização salva ✓' : 'Só o nome da cidade é enviado ao serviço de clima.'}</small></div>
     ${vs.length ? `<div class="field"><label>Voz</label><select id="cls-voice">${vs.map(v => `<option ${cur && cur.name === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>` : '<p class="fin-help">Este aparelho não tem voz em português instalada; o Claudinho mostra o texto na tela.</p>'}
+    <div class="field"><label>Velocidade da voz</label><select id="cls-rate">${[[1,'Normal'],[1.3,'Rápida'],[1.6,'Mais rápida'],[1.9,'Turbo']].map(([r, n]) => `<option value="${r}" ${Math.abs(clRate() - r) < .05 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="cl-check"><input type="checkbox" id="cls-voiceon" ${cf.voice !== false ? 'checked' : ''}> Falar em voz alta</label>
+    <label class="cl-check"><input type="checkbox" id="cls-read" ${cf.read ? 'checked' : ''}> Ao abrir, mostrar o resumo escrito direto (sem esperar a voz)</label>
     <label class="cl-check"><input type="checkbox" id="cls-auto" ${cf.auto !== false ? 'checked' : ''}> Abrir o Claudinho toda vez que eu entrar</label>
     <div class="cl-mailbox"><b>Gmail</b><span>${mailOn ? 'Conectado ✓ O Claudinho lê seus e-mails não lidos dos últimos 3 dias.' : b ? 'Seu script do Google precisa de uma atualização para ler o Gmail.' : 'Conecte o script do Google (o mesmo da Agenda) para eu ler seu Gmail.'}</span>${mailOn ? '' : `<button class="btn" id="cls-mail">${b ? 'Atualizar script' : 'Conectar'}</button>`}</div>
     <p class="fin-help">Tudo isso roda no seu aparelho: sem IA e sem gastar tokens. Os e-mails vão direto do Google para a sua tela e não são salvos na sincronização.</p>
@@ -6024,15 +6131,23 @@ function clSettings(){
       } catch(e){ ok.textContent = 'Sem conexão com o serviço de clima agora.'; }
     };
     const mb = m.querySelector('#cls-mail'); if (mb) mb.onclick = () => { closeModal(); setTimeout(() => openBridgeSetup(!!b), 200); };
-    m.querySelector('#cls-test').onclick = () => { const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice', s.value); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${clGreet()}! Eu sou o Claudinho Poderoso.`); const v = clVoice(); if (v){ u.voice = v; u.lang = v.lang; } speechSynthesis.speak(u); } catch(e){ toast('Este aparelho não fala em voz alta'); } };
+    m.querySelector('#cls-test').onclick = () => { const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice', s.value); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${clGreet()}! Eu sou o Poderoso Claudinho. É nesta velocidade que eu vou falar.`); const v = clVoice(); if (v){ u.voice = v; u.lang = v.lang; } u.rate = Number(m.querySelector('#cls-rate').value) || 1.3; speechSynthesis.speak(u); } catch(e){ toast('Este aparelho não fala em voz alta'); } };
     m.querySelector('#cls-ok').onclick = () => {
       cf.name = m.querySelector('#cls-name').value.trim(); cf.voice = m.querySelector('#cls-voiceon').checked; cf.auto = m.querySelector('#cls-auto').checked;
+      cf.rate = Number(m.querySelector('#cls-rate').value) || 1.3; cf.read = m.querySelector('#cls-read').checked;
       const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice', s.value);
       CL.muted = cf.voice === false; const mu = document.getElementById('clMute'); if (mu) mu.textContent = CL.muted ? '🔇' : '🔊';
       save(); closeModal(); toast('Claudinho atualizado');
       if (CL.open && CL.started){ CL.loading = null; clLoad().then(() => { if (!CL.open) return; CL.slides = clBuild(); }); }
     };
   });
+}
+function clBuddy(){
+  if (document.getElementById('clBuddy') || window.claude) return;
+  const b = document.createElement('button'); b.id = 'clBuddy'; b.setAttribute('aria-label', 'Claudinho');
+  b.innerHTML = CL_3D_HTML + '<span class="c3-lbl">Claudinho · B</span>';
+  b.onclick = () => openClaudinho(false);
+  document.body.appendChild(b);
 }
 function clAuto(){
   if (window.claude || clCfg().auto === false) return;
@@ -6803,6 +6918,7 @@ applyDensity();
 bootScreen();
 macInit();
 render();
+clBuddy();
 clAuto();
 setTimeout(dailyCheck, 1500);
 syncPull(true);
