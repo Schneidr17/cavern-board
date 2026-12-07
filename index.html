@@ -3480,6 +3480,7 @@ const since = k => Date.now() - (ui[k] || 0);
 // Android vibrates; iPhone (iOS 18+) gives a light tap through a hidden switch control
 function haptic(){
   try {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     if (navigator.vibrate){ navigator.vibrate(12); return; }
     const lbl = document.createElement('label'); lbl.setAttribute('aria-hidden','true'); lbl.style.display = 'none';
     const inp = document.createElement('input'); inp.type = 'checkbox'; inp.setAttribute('switch','');
