@@ -1128,6 +1128,20 @@ body{background:#050a12}
 .vocab{display:flex;flex-direction:column;gap:4px;max-height:40vh;overflow:auto}
 .vc{display:flex;gap:10px;font-size:13.5px;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.04)}.vc span{color:var(--muted)}.vc.known b{color:#8ef0a8}
 @media (max-width:760px){ .learn{grid-template-columns:1fr} .sk{grid-template-columns:100px 1fr 34px} }
+.filters.tagbar{margin:26px 0 0;padding:10px 0 0;border-top:.5px solid var(--sep);gap:6px;opacity:.85}
+.filters.tagbar .chip{font-size:11.5px;padding:4px 10px;background:transparent;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+.filters.tagbar .chip.on{background:rgba(255,255,255,.08)}
+.filters.tagbar .btn{font-size:11.5px}
+@media (max-width:760px){ .filters.tagbar{margin:20px -14px 0;padding:10px 14px 0} }
+.adj{display:inline-flex;gap:4px}
+.adj-row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.eng-sw{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--fill2);border-radius:14px;padding:8px 10px}
+.eng-sw.on{background:rgba(10,132,255,.16);box-shadow:inset 0 0 0 .5px rgba(10,132,255,.5)}
+.eng-clock{font-family:var(--rounded);font-size:22px;font-weight:700;min-width:70px;font-variant-numeric:tabular-nums}
+.eng-e{border:0;background:transparent;color:var(--muted);text-align:left;font:inherit;font-size:12px;padding:3px 0;cursor:pointer;display:flex;gap:4px;align-items:center}
+.eng-e b{color:#fff}.eng-e span{margin-left:auto;color:var(--accent);opacity:0}.eng-e:hover span{opacity:1}
+.tl-row{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:.5px solid var(--sep)}
+.tl-row.off{opacity:.55}.tl-row .pin-field{margin:0}
 </style>
 </head>
 <body>
@@ -1309,7 +1323,7 @@ let ui = { view:'today', search:'', tagFilter:new Set(), mobileCol:'todo' };
 
 /* ---------- filtering ---------- */
 function matches(c){
-  if (ui.tagFilter.size && !ui.tagFilter.has(c.tagId)) return false;
+  if (ui.tagFilter.size && ['board','docs'].includes(ui.view) && !ui.tagFilter.has(c.tagId)) return false;
   const q = ui.search.trim().toLowerCase();
   if (!q) return true;
   const hay = [c.title, c.desc, tagOf(c.tagId).name, c.priority, ...c.checklist.map(i=>i.text)].join(' ').toLowerCase();
@@ -1336,7 +1350,7 @@ function checklistHTML(c){
 /* ---------- filters bar ---------- */
 function renderFilters(){
   const el = $('#filters');
-  if (['goals','finance','agenda'].includes(ui.view)) { el.innerHTML=''; return; }
+  if (!['board','docs'].includes(ui.view)) { el.innerHTML=''; return; }
   el.innerHTML = state.tags.map(t =>
     `<span class="chip ${ui.tagFilter.has(t.id)?'on':''}" data-tag="${t.id}" style="${ui.tagFilter.has(t.id)?'color:'+t.color:''}" title="${esc(t.desc||'')}">
       <span class="dot" style="background:${t.color}"></span>${esc(t.name)}</span>`).join('') +
@@ -1372,29 +1386,30 @@ function renderToday(){
       ${list.length ? sort(list).map(c=>item(c,isOver)).join('') : `<div class="empty">Nothing here 🎉</div>`}</div>`;
 
   const rd = ringData();
+  const BL = {
+    quick: () => quickHTML(),
+    habits: () => habitsHTML(),
+    focus: () => focusHTML(),
+    stats: () => `<div class="stats">
+      <div class="stat red"><i>!</i><b data-count="t-over" data-val="${overdue.length}">${overdue.length}</b><span>Overdue</span></div>
+      <div class="stat amber"><i>&#9719;</i><b data-count="t-today" data-val="${cntToday}">${cntToday}</b><span>Due today</span></div>
+      <div class="stat blue"><i>&rarr;</i><b data-count="t-tom" data-val="${notDone(day(1))}">${notDone(day(1))}</b><span>Due tomorrow</span></div></div>`,
+    top3: () => `<div class="group top3"><h3>&#9733; Top 3 today <span class="count">${pinned.length}/3</span></h3>
+      ${pinned.length ? sort(pinned).map(c=>item(c, c.status!=='done' && c.due && c.due < t)).join('') : '<div class="empty">Tap the star on any task to make it one of today\'s 3 priorities.</div>'}</div>`,
+    deliver: () => deliveriesHTML(),
+    follow: () => followHTML(),
+    overdue: () => overdue.length ? groupHTML('⚠ Overdue', overdue, 'overdue', true) : '',
+    today: () => groupHTML('Today', day(0)),
+    tomorrow: () => groupHTML('Tomorrow', day(1))
+  };
   $('#view-today').innerHTML = `
-    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button></p>${levelChip()}</div>
+    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button> · <button class="link-btn" id="todayEdit">Customize</button></p>${levelChip()}</div>
       <button class="rings-btn" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
     ${reportDue() ? '<button class="review-banner" id="openReport"><b>Your monthly report is ready</b><span>Hours, money, best client and more from last month →</span></button>' : ''}
     ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
-    ${quickHTML()}
-    ${habitsHTML()}
-    ${focusHTML()}
-    <div class="stats">
-      <div class="stat red"><i>!</i><b data-count="t-over" data-val="${overdue.length}">${overdue.length}</b><span>Overdue</span></div>
-      <div class="stat amber"><i>&#9719;</i><b data-count="t-today" data-val="${cntToday}">${cntToday}</b><span>Due today</span></div>
-      <div class="stat blue"><i>&rarr;</i><b data-count="t-week" data-val="${cnt3}">${cnt3}</b><span>Due in the next 7 days</span></div>
-    </div>
     ${isTouch() && !(state.tips && state.tips.swipe) ? '<div class="hold-tip">Tip: swipe a task right to finish it, left to start the timer. Press and hold for more options.</div>' : ''}
-    <div class="group top3"><h3>&#9733; Top 3 today <span class="count">${pinned.length}/3</span></h3>
-      ${pinned.length ? sort(pinned).map(c=>item(c, c.status!=='done' && c.due && c.due < t)).join('') : '<div class="empty">Tap the star on any task to make it one of today\'s 3 priorities.</div>'}</div>
-    ${todayAgendaHTML()}
-    ${deliveriesHTML()}
-    ${followHTML()}
-    ${overdue.length ? groupHTML('⚠ Overdue', overdue, 'overdue', true) : ''}
-    ${groups.map(([n,label]) => { const l = day(n); return (n<2 || l.length) ? groupHTML(label, l) : ''; }).join('')}
-    <div class="week-note">Days with nothing due are hidden.</div>`;
+    ${todayLayout().filter(x => x.on).map(x => BL[x.id]()).join('\n')}`;
   if (qv){ $('#quickIn').value = qv; quickPreview(); } if (qf) $('#quickIn').focus();
   fxAfterToday(rd);
 }
@@ -2911,10 +2926,10 @@ function focusHTML(){
       ${P && P.len ? ringSVG(44, 18, 4, 'pring') : '<span class="pulse"></span>'}
       <div class="fl-body"><small>${phaseLabel(c)}</small><b>${esc(c.title)}</b>${itemPicker(c)}${P ? pomoDots(c) : ''}</div>
       <em data-pclock>${clockText()}</em>
-      <div class="fl-btns">${window.documentPictureInPicture && !isPhone() ? '<button class="btn sm" data-float>Float</button>' : ''}${phaseButtons(c)}</div></div>` : '';
+      <div class="fl-btns">${!P || P.phase === 'focus' ? adjBtns('m') : ''}${window.documentPictureInPicture && !isPhone() ? '<button class="btn sm" data-float>Float</button>' : ''}${phaseButtons(c)}</div></div>` : '';
   const xc = state.extra && cardOf(state.extra.cardId);
   const second = xc ? `<div class="focus-live second"><span class="pulse"></span><div class="fl-body"><small>Also counting</small><b>${esc(xc.title)}</b></div>
-      <em data-xclock>${mmss(Date.now() - state.extra.start)}</em><div class="fl-btns"><button class="btn sm" data-stopx>Stop</button></div></div>` : '';
+      <em data-xclock>${mmss(Date.now() - state.extra.start)}</em><div class="fl-btns">${adjBtns('x')}<button class="btn sm" data-stopx>Stop</button></div></div>` : '';
   return `<div class="focus">
     <div class="focus-top"><b class="focus-title">Work timer</b>${goalFor(todayStr()) ? '<button class="btn ghost sm" id="setFocusGoal2">Change goal</button>' : ''}</div>
     ${live}${second}
@@ -3011,6 +3026,7 @@ function editPomoSettings(){
 }
 // one ticker drives every clock and ring on screen
 setInterval(() => {
+  if (state && state.engTimer && state.engTimer.running) document.querySelectorAll('[data-engclock]').forEach(el => { el.textContent = mmss(engElapsed()); });
   if (!state || (!state.timer && !state.pomo && !state.extra)) return;
   if (state.extra) document.querySelectorAll('[data-xclock]').forEach(el => { el.textContent = mmss(Date.now() - state.extra.start); });
   pomoTransition();
@@ -4237,9 +4253,9 @@ function deliveryChip(c){
   return `<span class="dlv ${n <= 0 ? 'hot' : n === 1 ? 'warm' : ''}">&#9203; ${txt}</span>`;
 }
 function deliveriesHTML(){
-  const list = state.cards.filter(c => isClientWork(c) && c.status !== 'done' && c.due && c.due <= addDays(7) && matches(c)).sort((a,b) => a.due.localeCompare(b.due));
+  const list = state.cards.filter(c => isClientWork(c) && c.status !== 'done' && c.due && c.due <= addDays(1) && matches(c)).sort((a,b) => a.due.localeCompare(b.due));
   if (!list.length) return '';
-  return `<div class="dlv-strip"><div class="ev-head"><h3>Client deliveries</h3><span>next 7 days</span></div><div class="dlv-row">${list.map(c => { const n = diffDays(c.due), cl = clientOf(c.clientId);
+  return `<div class="dlv-strip"><div class="ev-head"><h3>Client deliveries</h3><span>today and tomorrow</span></div><div class="dlv-row">${list.map(c => { const n = diffDays(c.due), cl = clientOf(c.clientId);
     return `<button class="dlv-card ${n <= 0 ? 'hot' : n === 1 ? 'warm' : ''}" data-open="${c.id}"><b>${n < 0 ? -n + 'd late' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days'}</b><span>${esc(c.title)}</span>${cl ? `<small>${esc(cl.name)}</small>` : ''}${c.checklist.length ? `<i style="--p:${Math.round(c.checklist.filter(x=>x.done).length/c.checklist.length*100)}%"></i>` : ''}</button>`; }).join('')}</div></div>`;
 }
 
@@ -4543,18 +4559,19 @@ function englishHTML(){
   const bySkill = SKILLS.map(s => ({...s, m: week.filter(x => x.skill === s.id).reduce((a,x)=>a+Number(x.min||0),0)})), maxS = Math.max(30, ...bySkill.map(s => s.m));
   const total = engLog().reduce((a,x)=>a+Number(x.min||0),0), li = LEVELS.indexOf(E.level), ti = LEVELS.indexOf(E.target);
   const goal = Number(E.weekGoal) || 180, st = habitStreak('h-eng');
-  return `<div class="learn-card"><div class="bud-row"><b>🗣️ English</b><span class="spacer"></span><button class="btn sm" id="engVocab">Words · ${vocab().length}</button><button class="btn primary sm" id="engLog">+ Practice</button></div>
+  return `<div class="learn-card"><div class="bud-row"><b>🗣️ English</b><span class="spacer"></span><button class="btn sm" id="engVocab">Words · ${vocab().length}</button><button class="btn sm" id="engManual">+ Add manually</button></div>
     <div class="lvl-path">${LEVELS.map((l, i) => `<span class="${i < li ? 'past' : i === li ? 'now' : i <= ti ? 'aim' : ''}">${l}</span>`).join('<i></i>')}<button class="btn ghost sm" id="engLevel">Update level</button></div>
     <div class="lc-nums"><div><span>This week</span><b>${fmtDur(mins*60000)}</b><small>goal ${fmtDur(goal*60000)}</small></div><div><span>Total</span><b>${fmtDur(total*60000)}</b><small>since you started</small></div><div><span>Streak</span><b>${st}d</b><small>English habit</small></div></div>
     <div class="bar big"><i style="width:${Math.min(100, Math.round(mins/goal*100))}%"></i></div>
     <div class="skills">${bySkill.map(s => `<div class="sk"><span>${s.ic} ${s.name}</span><span class="bar"><i style="width:${Math.round(s.m/maxS*100)}%"></i></span><small>${s.m}m</small></div>`).join('')}</div>
-    ${engLog().length ? `<div class="eng-last">${engLog().slice(-3).reverse().map(x => `<span>${esc(fmtDate(x.date))} · ${SKILLS.find(s => s.id === x.skill).name} ${x.min}m${x.note ? ' · ' + esc(x.note) : ''}</span>`).join('')}</div>` : '<p class="fin-help" style="margin:8px 0 0">Log each practice: minutes, skill and the new words you learned.</p>'}
+    ${engTimerHTML()}
+    ${engLog().length ? `<div class="eng-last">${engLog().slice(-4).reverse().map(x => `<button class="eng-e" data-enge="${x.id}">${esc(fmtDate(x.date))} · ${SKILLS.find(s => s.id === x.skill).name} <b>${x.min}m</b>${x.note ? ' · ' + esc(x.note) : ''}<span>Edit</span></button>`).join('')}</div>` : '<p class="fin-help" style="margin:8px 0 0">Log each practice: minutes, skill and the new words you learned.</p>'}
   </div>`;
 }
-function logEnglish(){
+function logEnglish(fromTimer){
   openModal(`<h2>English practice</h2>
     <div class="field"><label>Skill</label><div class="seg qa-move" id="en-sk">${SKILLS.map((s, i) => `<button type="button" data-sk="${s.id}" class="${i===0?'on':''}">${s.ic} ${s.name}</button>`).join('')}</div></div>
-    <div class="row"><div class="field"><label>Minutes</label><input id="en-m" type="number" min="1" value="30" autofocus></div><div class="field"><label>What did you do?</label><input id="en-n" placeholder="e.g. Podcast without subtitles"></div></div>
+    <div class="row"><div class="field"><label>Minutes</label><input id="en-m" type="number" min="1" value="${engElapsed() ? Math.max(1, Math.round(engElapsed()/60000)) : 30}" autofocus></div><div class="field"><label>What did you do?</label><input id="en-n" placeholder="e.g. Podcast without subtitles"></div></div>
     <div class="field"><label>New words (word = meaning, one per line)</label><textarea id="en-w" placeholder="overwhelmed = sobrecarregado&#10;deadline = prazo"></textarea></div>
     <div class="actions"><button class="btn" id="en-c">Cancel</button><button class="btn primary" id="en-s">Save</button></div>`, m => {
     m.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => m.querySelectorAll('[data-sk]').forEach(x => x.classList.toggle('on', x === b)));
@@ -4564,6 +4581,7 @@ function logEnglish(){
       const words = m.querySelector('#en-w').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [w, ...r] = x.split(/=|-|:/); return {id:uid(), word:w.trim(), mean:r.join('=').trim(), added:todayStr(), known:0}; });
       engLog().push({id:uid(), date:todayStr(), skill:m.querySelector('#en-sk .on').dataset.sk, min, note:m.querySelector('#en-n').value.trim(), words:words.length});
       words.forEach(w => { if (!vocab().some(v => v.word.toLowerCase() === w.word.toLowerCase())) vocab().push(w); });
+      if (fromTimer) state.engTimer = null;
       markHabit('h-eng'); save(); closeModal(); render(); sfx('done'); toast(`+${min} min of English${words.length ? ` · ${words.length} new word${words.length>1?'s':''}` : ''}`);
     };
   });
@@ -4596,6 +4614,80 @@ function openVocab(){
   });
 }
 function learningHTML(){ return `<div class="section-head" style="margin-top:6px"><h2 style="font-size:19px">Learning</h2></div><div class="learn">${englishHTML()}${readingHTML()}</div>`; }
+
+/* ---------- adjust a running timer: you decide the minutes ---------- */
+function adjustTimer(which, mins){
+  const t = which === 'x' ? state.extra : state.timer; if (!t) return;
+  const start = t.start - mins*60000;                       // +minutes = it started earlier
+  t.start = Math.min(Date.now(), start);
+  if (which !== 'x' && state.pomo && state.pomo.phase === 'focus') state.pomo.start = t.start;
+  save(); render(); toast(`${mins > 0 ? '+' : '−'}${Math.abs(mins)} min`);
+}
+function adjustPrompt(which){
+  openModal(`<h2>Change the time</h2>
+    <p class="fin-help">Add the minutes you forgot to count, or remove time you did not work.</p>
+    <div class="adj-row">${[-30,-15,-5,5,15,30].map(m => `<button class="btn" data-adjm="${m}">${m > 0 ? '+' : '−'}${Math.abs(m)}</button>`).join('')}</div>
+    <div class="row"><div class="field"><label>Or exactly (minutes, use − to remove)</label><input id="adj-v" type="number" step="1" placeholder="e.g. 20 or -10" autofocus></div></div>
+    <div class="actions"><button class="btn" id="adj-c">Cancel</button><button class="btn primary" id="adj-s">Apply</button></div>`, m => {
+    m.querySelector('#adj-c').onclick = closeModal;
+    m.querySelectorAll('[data-adjm]').forEach(b => b.onclick = () => { closeModal(); adjustTimer(which, Number(b.dataset.adjm)); });
+    m.querySelector('#adj-s').onclick = () => { const v = Math.round(Number(m.querySelector('#adj-v').value) || 0); if (!v){ toast('Type the minutes'); return; } closeModal(); adjustTimer(which, v); };
+  });
+}
+const adjBtns = which => `<span class="adj"><button class="btn sm" data-adj="${which}" data-adjv="-5" aria-label="Remove 5 minutes">−5</button><button class="btn sm" data-adj="${which}" data-adjv="15" aria-label="Add 15 minutes">+15</button><button class="btn ghost sm" data-adjp="${which}">Edit</button></span>`;
+
+/* ---------- English stopwatch (keeps running while you practice) ---------- */
+const engT = () => state.engTimer || null;
+const engElapsed = () => { const t = engT(); return t ? (t.acc || 0) + (t.running ? Date.now() - t.run : 0) : 0; };
+function engStart(){ const t = engT() || {acc:0}; state.engTimer = {...t, running:true, run:Date.now(), skill:t.skill || 'listen'}; save(); render(); sfx('start'); }
+function engPause(){ const t = engT(); if (!t || !t.running) return; state.engTimer = {...t, acc:engElapsed(), running:false}; save(); render(); }
+function engAdjust(mins){ const t = engT() || {acc:0, running:false}; state.engTimer = {...t, acc:Math.max(0, (t.acc||0) + mins*60000)}; save(); render(); }
+function engTimerHTML(){
+  const t = engT(), ms = engElapsed();
+  return `<div class="eng-sw ${t && t.running ? 'on' : ''}"><span class="eng-clock" data-engclock>${mmss(ms)}</span>
+    ${t && t.running ? '<button class="btn sm" id="engPause">Pause</button>' : `<button class="btn primary sm" id="engStart">${ms ? 'Resume' : '▶ Start practice'}</button>`}
+    ${ms ? `<button class="btn sm" data-engadj="-5">−5</button><button class="btn sm" data-engadj="5">+5</button><button class="btn primary sm" id="engLog">Save ${Math.max(1, Math.round(ms/60000))} min</button><button class="btn ghost sm" id="engReset">Reset</button>` : ''}</div>`;
+}
+function editEngEntry(id){
+  const x = engLog().find(e => e.id === id); if (!x) return;
+  openModal(`<h2>Edit practice</h2>
+    <div class="row"><div class="field"><label>Minutes</label><input id="ee-m" type="number" min="1" value="${x.min}" autofocus></div><div class="field"><label>Date</label><input id="ee-d" type="date" value="${x.date}"></div></div>
+    <div class="field"><label>Skill</label><select id="ee-s">${SKILLS.map(s => `<option value="${s.id}" ${s.id===x.skill?'selected':''}>${s.name}</option>`).join('')}</select></div>
+    <div class="field"><label>Note</label><input id="ee-n" value="${esc(x.note||'')}"></div>
+    <div class="actions"><button class="btn danger left" id="ee-del">Delete</button><button class="btn" id="ee-c">Cancel</button><button class="btn primary" id="ee-ok">Save</button></div>`, m => {
+    m.querySelector('#ee-c').onclick = closeModal;
+    m.querySelector('#ee-del').onclick = () => askConfirm('Delete this practice?', () => { state.engLog = engLog().filter(e => e.id !== id); save(); closeModal(); render(); }, 'Delete');
+    m.querySelector('#ee-ok').onclick = () => { x.min = Math.max(1, Number(m.querySelector('#ee-m').value) || 1); x.date = m.querySelector('#ee-d').value || x.date; x.skill = m.querySelector('#ee-s').value; x.note = m.querySelector('#ee-n').value.trim(); save(); closeModal(); render(); toast('Practice updated'); };
+  });
+}
+
+/* ---------- Today: you choose the blocks and their order ---------- */
+const TODAY_BLOCKS = [
+  {id:'quick', name:'Quick add'}, {id:'habits', name:'Daily habits'}, {id:'focus', name:'Work timer'}, {id:'stats', name:'Counters'},
+  {id:'top3', name:'Top 3 today'}, {id:'deliver', name:'Client deliveries'}, {id:'follow', name:'Follow-ups'},
+  {id:'overdue', name:'Overdue'}, {id:'today', name:'Today'}, {id:'tomorrow', name:'Tomorrow'}
+];
+function todayLayout(){
+  const saved = Array.isArray(state.todayLayout) ? state.todayLayout : [];
+  const ids = saved.map(x => x.id).filter(id => TODAY_BLOCKS.some(b => b.id === id));
+  TODAY_BLOCKS.forEach(b => { if (!ids.includes(b.id)) ids.push(b.id); });
+  return ids.map(id => ({id, on: !(saved.find(x => x.id === id) || {}).off}));
+}
+function editTodayLayout(){
+  let L = todayLayout();
+  const draw = m => { m.querySelector('#tl-list').innerHTML = L.map((x, i) => `<div class="tl-row ${x.on ? '' : 'off'}" data-i="${i}">
+      <label class="pin-field"><input type="checkbox" ${x.on ? 'checked' : ''} data-tlon="${i}"> ${esc(TODAY_BLOCKS.find(b => b.id === x.id).name)}</label>
+      <span class="spacer"></span><button class="btn ghost sm" data-tlmv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="btn ghost sm" data-tlmv="${i}" data-d="1" ${i < L.length-1 ? '' : 'disabled'} aria-label="Move down">↓</button></div>`).join(''); };
+  openModal(`<h2>Customize Today</h2><p class="fin-help">Turn blocks on or off and change their order.</p><div id="tl-list"></div>
+    <div class="actions"><button class="btn left" id="tl-reset">Reset</button><button class="btn" id="tl-c">Cancel</button><button class="btn primary" id="tl-s">Save</button></div>`, m => {
+    draw(m);
+    m.querySelector('#tl-list').addEventListener('change', e => { const i = e.target.dataset.tlon; if (i !== undefined){ L[i].on = e.target.checked; draw(m); } });
+    m.querySelector('#tl-list').addEventListener('click', e => { const b = e.target.closest('[data-tlmv]'); if (!b) return; const i = Number(b.dataset.tlmv), j = i + Number(b.dataset.d); [L[i], L[j]] = [L[j], L[i]]; draw(m); });
+    m.querySelector('#tl-reset').onclick = () => { L = TODAY_BLOCKS.map(b => ({id:b.id, on:true})); draw(m); };
+    m.querySelector('#tl-c').onclick = closeModal;
+    m.querySelector('#tl-s').onclick = () => { state.todayLayout = L.map(x => ({id:x.id, off:!x.on})); save(); closeModal(); render(); toast('Today updated'); };
+  });
+}
 
 /* ---------- year heatmap ---------- */
 function dayScores(){
@@ -4643,6 +4735,7 @@ function openMenu(){
   openModal(`<h2>Menu</h2><div class="sheet-list">
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
     <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
+    <button class="sheet-item" data-mi="today"><b>Customize Today</b><span>Choose the blocks and their order</span></button>
     <button class="sheet-item" data-mi="report"><b>Monthly report</b><span>Your month in numbers</span></button>
     <button class="sheet-item" data-mi="portfolio"><b>Portfolio</b><span>Links of your delivered work, ready to copy</span></button>
     <button class="sheet-item" data-mi="compact"><b>Compact view</b><span>${isCompact() ? 'On · tap to turn off' : 'Off · fits more on the screen'}</span></button>
@@ -4660,7 +4753,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -5069,6 +5162,9 @@ $('#view-today').addEventListener('click', e => {
   if (e.target.closest('#engQuick')) return logEnglish();
   if (e.target.closest('#habEdit')) return editHabits();
   if (e.target.closest('#openClose')) return dayClose();
+  if (e.target.closest('#todayEdit')) return editTodayLayout();
+  const aj = e.target.closest('[data-adj]'); if (aj) return adjustTimer(aj.dataset.adj, Number(aj.dataset.adjv));
+  const ap = e.target.closest('[data-adjp]'); if (ap) return adjustPrompt(ap.dataset.adjp);
   if (e.target.closest('#openReport')) return monthReport();
   if (followAction(e)) return;
   if (e.target.id==='goAgenda'){ ui.view='agenda'; return render(); }
@@ -5105,7 +5201,13 @@ $('#view-goals').addEventListener('click', e => {
   if (e.target.id==='bookNew') return editBook(null);
   const rl = e.target.closest('[data-readlog]'); if (rl) return logPages(rl.dataset.readlog);
   const bk = e.target.closest('[data-book]'); if (bk) return editBook(bk.dataset.book);
-  if (e.target.id==='engLog') return logEnglish();
+  if (e.target.id==='engLog') return logEnglish(true);
+  if (e.target.id==='engManual') return logEnglish(false);
+  if (e.target.id==='engStart') return engStart();
+  if (e.target.id==='engPause') return engPause();
+  if (e.target.id==='engReset') return askConfirm('Reset the stopwatch?', () => { state.engTimer = null; save(); render(); }, 'Reset');
+  const ea = e.target.closest('[data-engadj]'); if (ea) return engAdjust(Number(ea.dataset.engadj));
+  const ee = e.target.closest('[data-enge]'); if (ee) return editEngEntry(ee.dataset.enge);
   if (e.target.id==='engLevel') return editEngLevel();
   if (e.target.id==='engVocab') return openVocab();
   const am = e.target.closest('[data-addmonth]'); if (am){ e.stopPropagation(); return editGoal(null, am.dataset.addmonth); }
@@ -5206,18 +5308,18 @@ function importText(text){
     state = d; ui.tagFilter.clear(); save(); closeModal(); render(); toast('Imported');
   }, 'Import');
 }
-$('#helpBtn').onclick = () => openModal(`<h2>How Cavern Board fits together</h2>
+$('#helpBtn').onclick = () => openModal(`<h2>How Cavern Board works</h2>
   <div class="guide">
-    <p><b>1. Capture</b> everything as a card on the <b>Board</b>, with a tag, priority and due date. Repeating chores (mass, English, outreach) get <b>Repeat</b>, so the next one appears by itself when you finish.</p>
-    <p><b>2. Focus</b> on <b>Today</b>: star up to 3 cards as your <b>Top 3</b>. Overdue items show in red, then the next 7 days.</p>
-    <p><b>3. Agenda</b> reads all your Google calendars. Tap a calendar chip to hide or show it.</p>
-    <p><b>4. Goals</b> are either <b>tasks goals</b> (link cards: done / total) or <b>money goals</b> (follow your Finances balance).</p>
-    <p><b>5. Finances</b>: log income and expenses. Add your <b>monthly bills</b> once and the planner tells you how much you still need to earn this month and per day. <b>Unlocks</b> are rewards that open when your balance reaches a level, or after a goal or another unlock.</p>
-    <p><b>6. Documents</b> hold notes and links. Start from a <b>template</b> to type less, and press <b>Create in Claude Docs</b> to get a full editable doc whose link is saved here.</p>
-    <p><b>On the phone:</b> swipe a task right to finish it, left to start the timer. Press and hold a task or card for quick actions (move, star, timer). Pull down at the top to sync.</p>
-    <p><b>Rings:</b> the three rings next to the greeting are today's tasks, focus goal and Top 3. Tap them for details.</p>
-    <p><b>Keyboard (PC):</b> <b>N</b> new · <b>/</b> quick add · <b>S</b> search · <b>1–6</b> tabs · <b>F</b> full-screen focus · <b>R</b> rings · <b>W</b> week review · <b>?</b> this guide. Right-click a card for quick actions.</p>
-    <p><b>Backup:</b> Export → Copy JSON now and then, and Import to move your data between Claude and Chrome.</p>
+    <p><b>Today</b> shows only today and tomorrow: overdue, Top 3 (★), deliveries, follow-ups, habits and the work timer. <b>Customize</b> turns blocks on or off and changes their order. Type in the quick add: “Edit reel tomorrow urgent” makes a task, “mercado 85” or “+ cliente 300” logs money.</p>
+    <p><b>Timer:</b> ▶ on a task starts it. <b>+15 / −5 / Edit</b> fix the minutes while it runs. You can count two tasks at once. <b>Float</b> keeps a small timer on top on the PC.</p>
+    <p><b>Board:</b> Tasks, Content pipeline and Post calendar. Tags to filter are at the bottom of Board and Documents. Cards have start and end dates, repeat, checklist templates, client, follow-up and delivered link.</p>
+    <p><b>Agenda:</b> Week, List and Month with all your Google calendars. Tap an empty time to create an event, tap an event to change or delete it.</p>
+    <p><b>Goals:</b> your year map, English (stopwatch, level A1–C2, words) and Reading (books, pages per day), plus task, money and year goals.</p>
+    <p><b>Documents:</b> notes with templates, References for edits you want to copy, and Hooks & ideas with a score.</p>
+    <p><b>Finances:</b> income goal, forecast, budget by category, bills, earnings per hour, clients and funnel, quick quote and messages.</p>
+    <p><b>Level:</b> tasks, focus, habits and challenges give XP. Trade XP for big rewards in the level badge.</p>
+    <p><b>Phone:</b> swipe a task right to finish, left to start the timer, hold for more. Pull down to sync. <b>PC keys:</b> N new · / quick add · S search · 1–6 tabs · F full screen · R rings · W week review · ? this guide.</p>
+    <p><b>Safety:</b> everything syncs to your private GitHub, and ⋯ → Version history brings back any earlier copy.</p>
   </div>
   <div class="actions"><button class="btn primary" id="h-ok">Got it</button></div>`, m => { m.querySelector('#h-ok').onclick = closeModal; });
 $('#importBtn').onclick = () => {
@@ -5319,6 +5421,7 @@ $('#importFile').onchange = e => {
 
 if ('serviceWorker' in navigator && location.protocol==='https:' && !(window.claude)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 SY.applying = true; load(); SY.applying = false;
+document.querySelector('.app').appendChild($('#filters')); $('#filters').classList.add('tagbar');
 applyDensity();
 render();
 setTimeout(dailyCheck, 1500);
