@@ -1142,6 +1142,82 @@ body{background:#050a12}
 .eng-e b{color:#fff}.eng-e span{margin-left:auto;color:var(--accent);opacity:0}.eng-e:hover span{opacity:1}
 .tl-row{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:.5px solid var(--sep)}
 .tl-row.off{opacity:.55}.tl-row .pin-field{margin:0}
+/* ===== alive and fluid ===== */
+html{scroll-behavior:smooth}
+.ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 60%);transform:scale(0);opacity:.9;pointer-events:none;animation:rip .62s cubic-bezier(.2,.8,.3,1) forwards;z-index:0}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.btn,.hab,.sheet-item,.dlv-card,.chip,.wk-sd,.mday,.qz{position:relative;overflow:hidden}
+.check{position:relative;overflow:hidden}
+.tilting{transition:transform .12s ease-out,box-shadow .2s!important;will-change:transform}
+.card,.goal,.doc,.client,.stat,.hab,.learn-card,.rwd,.dlv-card,.plan,.habits{transition:transform .45s cubic-bezier(.2,.9,.25,1),box-shadow .25s,border-color .25s,background .25s}
+
+/* every tab arrives with a soft slide */
+.view.active{animation:viewIn .42s cubic-bezier(.2,.9,.25,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+
+/* springy sheets, dialogs and toasts */
+.overlay{transition:opacity .28s ease,backdrop-filter .28s ease}
+.overlay.open{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal{transition:transform .46s cubic-bezier(.2,1.25,.3,1),opacity .28s ease;opacity:0}
+.overlay.open .modal{opacity:1}
+.toast{transition:transform .5s cubic-bezier(.2,1.45,.3,1),opacity .25s ease}
+.confirm>p,.confirm>.actions{transition:transform .4s cubic-bezier(.2,1.3,.3,1)}
+.confirm:not(.open)>p,.confirm:not(.open)>.actions{transform:scale(.94)}
+@media (max-width:760px){ .modal{transition:transform .5s cubic-bezier(.2,1.08,.3,1),opacity .2s ease} }
+
+/* greeting with a slow light flowing through it */
+.hello h1{background:linear-gradient(90deg,#fff 0%,#a8e6ff 30%,#8ff0c0 55%,#fff 80%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hueflow 12s ease-in-out infinite alternate}
+@keyframes hueflow{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+/* progress bars fill with a moving sheen */
+.bar i{position:relative;overflow:hidden;transition:width .8s cubic-bezier(.2,.9,.25,1)}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.6s ease-in-out infinite}
+@keyframes sheen{0%,35%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+
+/* running timer: a light runs around the panel */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.focus.running{position:relative;box-shadow:var(--glass-hi),0 0 30px rgba(10,132,255,.18)}
+.focus.running::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--ang),transparent 0 62%,#0a84ff 76%,#30d158 88%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinang 3.2s linear infinite}
+@keyframes spinang{to{--ang:360deg}}
+.focus-live em,.eng-sw.on .eng-clock{animation:tick 2s ease-in-out infinite}
+@keyframes tick{50%{text-shadow:0 0 18px rgba(100,210,255,.55)}}
+.eng-sw.on{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:inset 0 0 0 .5px rgba(10,132,255,.7),0 0 22px rgba(10,132,255,.25)}}
+
+/* rings glow when all three are closed */
+.rings-btn.full{animation:ringglow 2.6s ease-in-out infinite;border-radius:50%}
+@keyframes ringglow{50%{filter:drop-shadow(0 0 14px rgba(48,209,88,.75))}}
+.ring-arc{filter:drop-shadow(0 0 3px rgba(100,210,255,.35))}
+
+/* habits pop, the plus button breathes, the logo floats */
+.hab.on .hab-ic{display:inline-block;animation:habpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes habpop{0%{transform:scale(.6) rotate(-12deg)}100%{transform:none}}
+.fab{animation:fabglow 3.4s ease-in-out infinite}
+@keyframes fabglow{50%{box-shadow:0 12px 34px rgba(10,132,255,.6),0 0 0 6px rgba(10,132,255,.08),inset 0 1px 0 rgba(255,255,255,.3)}}
+.brand::before{animation:logofloat 6s ease-in-out infinite}
+@keyframes logofloat{50%{transform:translateY(-2px) rotate(-2deg)}}
+#bgRidge{animation:ridge 18s ease-in-out infinite alternate}
+@keyframes ridge{to{transform:translateY(-8px) scaleY(1.03)}}
+
+/* agenda: the current time pulses, events slide in */
+.wk-now{animation:nowpulse 2s ease-in-out infinite}
+@keyframes nowpulse{50%{box-shadow:0 0 16px rgba(48,209,88,1)}}
+.wk-ev{animation:evin .45s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes evin{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.mday.today .mnum{animation:todaypulse 2.6s ease-in-out infinite}
+@keyframes todaypulse{50%{box-shadow:0 0 0 5px rgba(10,132,255,.22)}}
+
+/* the active tab icon bounces once */
+nav.views button.active svg{animation:tabbounce .5s cubic-bezier(.2,1.7,.4,1)}
+@keyframes tabbounce{0%{transform:scale(.7)}100%{transform:scale(1.08)}}
+@media (min-width:761px){ nav.views button.active svg{animation:none} }
+
+@media (prefers-reduced-motion:reduce){
+  .ripple,.bar i::after,.focus.running::before,.hello h1,.fab,.brand::before,#bgRidge,.wk-now,.wk-ev,.rings-btn.full,.eng-sw.on,.focus-live em,.mday.today .mnum,.hab.on .hab-ic,nav.views button.active svg,.view.active{animation:none!important}
+  .tilting{transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -1404,7 +1480,7 @@ function renderToday(){
   };
   $('#view-today').innerHTML = `
     <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button> · <button class="link-btn" id="todayEdit">Customize</button></p>${levelChip()}</div>
-      <button class="rings-btn" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
+      <button class="rings-btn ${rd.p.every(x => x >= 1) ? 'full' : ''}" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
     ${reportDue() ? '<button class="review-banner" id="openReport"><b>Your monthly report is ready</b><span>Hours, money, best client and more from last month →</span></button>' : ''}
     ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
@@ -2930,7 +3006,7 @@ function focusHTML(){
   const xc = state.extra && cardOf(state.extra.cardId);
   const second = xc ? `<div class="focus-live second"><span class="pulse"></span><div class="fl-body"><small>Also counting</small><b>${esc(xc.title)}</b></div>
       <em data-xclock>${mmss(Date.now() - state.extra.start)}</em><div class="fl-btns">${adjBtns('x')}<button class="btn sm" data-stopx>Stop</button></div></div>` : '';
-  return `<div class="focus">
+  return `<div class="focus ${state.timer || state.extra ? 'running' : ''}">
     <div class="focus-top"><b class="focus-title">Work timer</b>${goalFor(todayStr()) ? '<button class="btn ghost sm" id="setFocusGoal2">Change goal</button>' : ''}</div>
     ${live}${second}
     ${second ? '' : `<button class="btn ${live?'':'primary '}sm qt-btn" id="quickTimer">&#9654; ${live ? 'Add a second timer' : 'Start timer for something else'}</button>`}
@@ -4689,6 +4765,56 @@ function editTodayLayout(){
   });
 }
 
+/* ---------- fluid motion: items glide to their new place after every change ---------- */
+const FLIP_SEL = '[data-sid],.card[data-id],[data-goal],[data-doc],[data-ref],[data-hook],[data-client],[data-reward],[data-bill],.hab,.wk-ev,.mday,.book,.rwd,.dlv-card,.fu-row';
+const flipKey = el => el.className.split(' ')[0] + ':' + (el.dataset.sid || el.dataset.id || el.dataset.goal || el.dataset.doc || el.dataset.ref || el.dataset.hook || el.dataset.client || el.dataset.reward || el.dataset.bill || el.dataset.hab || el.dataset.evk || el.dataset.pday || el.dataset.mday || el.dataset.book || el.dataset.open || el.textContent.slice(0, 40));
+function flipSnap(){
+  const root = document.getElementById('view-' + ui.view); if (!root) return null;
+  const m = new Map(); [...root.querySelectorAll(FLIP_SEL)].slice(0, 160).forEach(el => { const r = el.getBoundingClientRect(); if (r.width) m.set(flipKey(el), r); });
+  return m;
+}
+function flipPlay(prev){
+  const root = document.getElementById('view-' + ui.view); if (!root || !prev) return;
+  [...root.querySelectorAll(FLIP_SEL)].slice(0, 160).forEach(el => {
+    if (!el.animate) return;
+    const r = el.getBoundingClientRect(), o = prev.get(flipKey(el));
+    if (!o){ if (prev.size) el.animate([{opacity:0, transform:'scale(.94) translateY(6px)'}, {opacity:1, transform:'none'}], {duration:360, easing:'cubic-bezier(.2,1.1,.3,1)'}); return; }
+    const dx = o.left - r.left, dy = o.top - r.top;
+    if (Math.abs(dx) + Math.abs(dy) > 2) el.animate([{transform:`translate(${dx}px,${dy}px)`}, {transform:'none'}], {duration:420, easing:'cubic-bezier(.2,.9,.25,1)'});
+  });
+}
+
+/* ---------- press ripple ---------- */
+document.addEventListener('pointerdown', e => {
+  if (reduceMotion()) return;
+  const el = e.target.closest('.btn,.hab,.sheet-item,.fab,.dlv-card,.chip,.wk-sd,.mday,.check,.qz'); if (!el) return;
+  const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+  const s = document.createElement('span'); s.className = 'ripple';
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px`;
+  el.appendChild(s); setTimeout(() => s.remove(), 650);
+}, {passive:true});
+
+/* ---------- gentle 3D tilt on the PC ---------- */
+if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){
+  const TILT = '.card,.goal,.doc,.client,.stat,.hab,.learn-card,.rwd,.dlv-card,.plan,.habits';
+  let tRaf = 0, tEv = null, tEl = null;
+  const reset = el => { if (el){ el.style.transform = ''; el.classList.remove('tilting'); } };
+  document.addEventListener('pointermove', e => {
+    if (reduceMotion()) return;
+    tEv = e; if (tRaf) return;
+    tRaf = requestAnimationFrame(() => {
+      tRaf = 0; const el = tEv.target && tEv.target.closest && tEv.target.closest(TILT);
+      if (el !== tEl){ reset(tEl); tEl = el; }
+      if (!el || el.classList.contains('dragging') || document.querySelector('.overlay.open')) return;
+      const r = el.getBoundingClientRect(), big = r.width > 420 || r.height > 260;
+      const px = (tEv.clientX - r.left) / r.width - .5, py = (tEv.clientY - r.top) / r.height - .5, k = big ? 1.2 : 4;
+      el.classList.add('tilting');
+      el.style.transform = `perspective(900px) rotateX(${(-py*k).toFixed(2)}deg) rotateY(${(px*k).toFixed(2)}deg) translateY(${big ? 0 : -2}px)`;
+    });
+  }, {passive:true});
+  document.addEventListener('pointerleave', () => { reset(tEl); tEl = null; });
+}
+
 /* ---------- year heatmap ---------- */
 function dayScores(){
   const sc = {};
@@ -4808,6 +4934,7 @@ function dailyCheck(force){
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dailyCheck(); });
 
 function render(){
+  const _flip = (ui.lastView === ui.view && !reduceMotion() && document.getElementById('view-' + ui.view)) ? flipSnap() : null;
   document.querySelectorAll('nav.views button').forEach(b=>b.classList.toggle('active', b.dataset.view===ui.view));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+ui.view));
   $('#search').style.display = (ui.view==='goals'||ui.view==='finance') ? 'none' : '';
@@ -4820,6 +4947,7 @@ function render(){
   if (ui.view==='docs') renderDocs();
   if (ui.view==='finance') renderFinance();
   afterRender();
+  if (_flip) flipPlay(_flip);
 }
 
 /* ---------- modal ---------- */
@@ -5383,6 +5511,18 @@ $('#importFile').onchange = e => {
       g.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     });
+    // flowing aurora ribbons
+    for (let k = 0; k < 2; k++){
+      const c = cur[k+1], baseY = H*(.26 + k*.24), amp = H*(.07 + k*.03), lw = H*(.17 - k*.05);
+      const gr = ctx.createLinearGradient(0, 0, W, 0);
+      gr.addColorStop(0, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`); gr.addColorStop(.5, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${.12 - k*.03})`); gr.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
+      ctx.strokeStyle = gr; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath();
+      for (let x = -20; x <= W + 20; x += 6){
+        const y = baseY + Math.sin(x/W*Math.PI*2*(1 + k*.5) + t*(9 + k*5) + k*2) * amp + Math.sin(x/W*9 - t*14) * amp*.22 + (my - .5)*H*.06;
+        if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
     const lx = mx*W, ly = my*H, lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, R*.3);
     lg.addColorStop(0, 'rgba(120,200,255,.16)'); lg.addColorStop(1, 'rgba(120,200,255,0)');
     ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
