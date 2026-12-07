@@ -1218,6 +1218,114 @@ nav.views button.active svg{animation:tabbounce .5s cubic-bezier(.2,1.7,.4,1)}
   .ripple,.bar i::after,.focus.running::before,.hello h1,.fab,.brand::before,#bgRidge,.wk-now,.wk-ev,.rings-btn.full,.eng-sw.on,.focus-live em,.mday.today .mnum,.hab.on .hab-ic,nav.views button.active svg,.view.active{animation:none!important}
   .tilting{transform:none!important}
 }
+/* ===================== LUX: luminous glass ===================== */
+:root{
+  --edge:linear-gradient(140deg,rgba(120,205,255,.46),rgba(255,255,255,.07) 34%,rgba(255,255,255,.03) 62%,rgba(60,225,150,.34));
+  --edge-hi:linear-gradient(140deg,rgba(150,225,255,.95),rgba(255,255,255,.14) 40%,rgba(70,235,160,.7));
+  --fill:linear-gradient(180deg,rgba(26,37,54,.9),rgba(12,18,29,.93));
+  --glow-b:rgba(10,132,255,.35);--glow-g:rgba(48,209,88,.3);
+}
+::selection{background:rgba(10,132,255,.45);color:#fff}
+*{scrollbar-width:thin;scrollbar-color:#2a6fb8 transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(#0a84ff,#30d158);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+
+/* film grain and a soft vignette over the wallpaper */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 90% at 50% 40%,transparent 55%,rgba(2,5,10,.6) 100%)}
+
+#bgfx,#bgRidge{z-index:0}
+.app{z-index:2}
+
+/* luminous gradient edge on every panel */
+.stat,.focus,.habits,.learn-card,.plan,.goal:not(.year),.doc,.client,.week,.month,.mdaypanel,.events,.dlv-card,.column,.hook,.book,.msg,.fn-step i{
+  border:1px solid transparent!important;
+  background:var(--fill) padding-box,var(--edge) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 40px rgba(0,0,0,.38)!important}
+.fn-step i{background:linear-gradient(180deg,rgba(10,132,255,.6),rgba(48,209,88,.25)) padding-box,var(--edge) border-box!important}
+.stat:hover,.goal:not(.year):hover,.doc:hover,.client:hover,.dlv-card:hover,.hook:hover,.book:hover,.learn-card:hover,.habits:hover,.plan:hover,.focus:hover{
+  background:var(--fill) padding-box,var(--edge-hi) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.42),0 0 34px rgba(10,132,255,.2)!important}
+.focus.running{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 44px rgba(10,132,255,.28),0 0 80px rgba(48,209,88,.12)!important}
+.card{border:1px solid transparent!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 16%,rgba(24,33,48,.95)),rgba(14,20,31,.97) 72%) padding-box,var(--edge) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.4)!important}
+.card:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 24%,rgba(24,33,48,.95)),rgba(14,20,31,.97) 72%) padding-box,var(--edge-hi) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 36px rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--tc) 40%,transparent)!important}
+.card::before{box-shadow:0 0 12px var(--tc)}
+.column{background:linear-gradient(180deg,rgba(18,27,41,.82),rgba(9,14,23,.86)) padding-box,var(--edge) border-box!important}
+.goal.year{border:1px solid transparent!important;background:linear-gradient(135deg,rgba(80,60,0,.35),rgba(14,20,31,.95) 55%) padding-box,linear-gradient(140deg,rgba(255,214,10,.8),rgba(255,255,255,.06) 45%,rgba(90,200,250,.4)) border-box!important;box-shadow:0 0 40px rgba(255,214,10,.12),0 14px 40px rgba(0,0,0,.4)!important}
+
+/* chrome: sidebar, top bar, tab bar, dialogs */
+header{border:1px solid transparent!important;background:linear-gradient(180deg,rgba(16,26,40,.7),rgba(8,13,22,.74)) padding-box,var(--edge) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.45),0 0 40px rgba(10,132,255,.08)!important}
+.modal{border:1px solid transparent!important;background:linear-gradient(180deg,rgba(24,34,50,.94),rgba(11,17,27,.96)) padding-box,var(--edge-hi) border-box!important;
+  box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 70px rgba(10,132,255,.18)!important}
+.toast{border:1px solid transparent!important;background:linear-gradient(rgba(20,30,46,.95),rgba(20,30,46,.95)) padding-box,var(--edge-hi) border-box!important;box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 26px rgba(10,132,255,.3)!important}
+.nav-ind{background:linear-gradient(135deg,#0a84ff,#1fb6e6 60%,#30d158 130%)!important;box-shadow:0 6px 22px rgba(10,132,255,.5),0 0 34px rgba(48,209,88,.2)!important}
+nav.views button.active svg{filter:drop-shadow(0 0 8px rgba(120,210,255,.9))}
+@media (min-width:980px){ header nav.views button.active svg{color:#fff} header nav.views button svg{filter:drop-shadow(0 0 5px rgba(10,132,255,.45))} }
+@media (max-width:760px){
+  header{background:linear-gradient(180deg,rgba(16,26,40,.95),rgba(9,14,24,.96)) padding-box,var(--edge) border-box!important}
+  nav.views{border:1px solid transparent!important;background:linear-gradient(180deg,rgba(18,28,44,.82),rgba(8,13,22,.86)) padding-box,var(--edge) border-box!important;box-shadow:0 0 34px rgba(10,132,255,.18),0 14px 34px rgba(0,0,0,.5)!important}
+  .nav-ind{background:linear-gradient(135deg,rgba(10,132,255,.45),rgba(48,209,88,.3))!important;box-shadow:0 0 20px rgba(10,132,255,.45),inset 0 1px 0 rgba(255,255,255,.2)!important}
+  nav.views button.active{color:#fff!important}
+  .modal{background:linear-gradient(180deg,rgba(22,32,48,.97),rgba(11,17,27,.98)) padding-box,var(--edge-hi) border-box!important}
+}
+
+/* brand and type */
+.brand span{background:linear-gradient(90deg,#5ac8fa,#30d158)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 10px rgba(90,200,250,.5))}
+.brand::before{box-shadow:0 0 18px rgba(10,132,255,.6),0 0 34px rgba(48,209,88,.25)!important}
+.hello h1{filter:drop-shadow(0 0 26px rgba(100,210,255,.3))}
+.section-head h2,.mhead h3,.lv-head h2{background:linear-gradient(90deg,#fff,#bfe9ff 60%,#b8f5d2);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(100,210,255,.25))}
+.group > h3::before{content:"";width:7px;height:7px;border-radius:50%;background:#5ac8fa;box-shadow:0 0 10px #5ac8fa,0 0 20px rgba(90,200,250,.6);flex:none}
+.group.overdue > h3::before{background:#ff453a;box-shadow:0 0 10px #ff453a}
+.group.top3 > h3::before,.group.follow > h3::before{display:none}
+
+/* glowing numbers */
+.stat b,.focus-nums b,.incg-n b,.bud-save>b,.g-num b,.wr-grid b,.rep-grid b,.lc-nums b,.plan-nums b,.quote-out b{text-shadow:0 0 22px color-mix(in srgb,currentColor 55%,transparent)}
+.stat i{border-radius:50%!important;box-shadow:0 0 18px currentColor,inset 0 1px 0 rgba(255,255,255,.3)}
+.stat.red i{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,69,58,.35) 60%)!important}
+.stat.amber i{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,214,10,.32) 60%)!important}
+.stat.blue i{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(10,132,255,.4) 60%)!important}
+.focus-live em,.fm-clock{text-shadow:0 0 20px rgba(100,210,255,.7),0 0 44px rgba(10,132,255,.45)!important}
+
+/* buttons with a light sweep */
+.btn.primary{background:linear-gradient(135deg,#0a84ff 0%,#22b8f0 55%,#30d158 125%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 20px rgba(10,132,255,.45),0 0 26px rgba(48,209,88,.16)!important}
+.btn.primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 26px rgba(10,132,255,.6),0 0 36px rgba(48,209,88,.28)!important;filter:brightness(1.08)}
+.btn.primary::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);transition:left .75s ease;pointer-events:none}
+.btn.primary:hover::before{left:130%}
+.btn:not(.primary):not(.ghost):not(.danger):hover{box-shadow:0 0 0 1px rgba(120,205,255,.35) inset,0 0 16px rgba(10,132,255,.18)}
+.fab{background:conic-gradient(from 210deg,#0a84ff,#30d158,#5ac8fa,#0a84ff)!important;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 10px 30px rgba(10,132,255,.55),0 0 40px rgba(48,209,88,.3)!important}
+
+/* chips, checks, inputs */
+.chip.on{box-shadow:inset 0 0 0 1px currentColor,0 0 14px color-mix(in srgb,currentColor 40%,transparent)}
+.check{border-color:rgba(120,200,255,.5)!important}
+.check:hover{box-shadow:0 0 12px rgba(90,200,250,.5)}
+.check.on,.item.completing .check{box-shadow:0 0 14px rgba(48,209,88,.8),0 0 28px rgba(48,209,88,.35)!important}
+.field input:focus,.field select:focus,.field textarea:focus,.quick input:focus,.search:focus{box-shadow:0 0 0 3px rgba(10,132,255,.32),0 0 22px rgba(10,132,255,.28)!important}
+.quick input{border:1px solid transparent!important;background:linear-gradient(rgba(20,30,46,.88),rgba(20,30,46,.88)) padding-box,var(--edge) border-box!important}
+
+/* progress bars glow */
+.bar{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.bar i{background-image:linear-gradient(90deg,#0a84ff,#5ac8fa,#30d158);box-shadow:0 0 12px rgba(90,200,250,.5)}
+
+/* lists, habits, rings, badges */
+.group > .swipe > .item{transition:background .25s,box-shadow .25s}
+.group > .swipe > .item:hover{background:linear-gradient(90deg,rgba(10,132,255,.14),var(--panel-solid) 45%)!important;box-shadow:inset 3px 0 0 #5ac8fa}
+.hab{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(120,205,255,.12)}
+.hab.on{background:linear-gradient(140deg,rgba(48,209,88,.38),rgba(10,132,255,.16))!important;box-shadow:inset 0 0 0 1px rgba(110,240,170,.6),0 0 26px rgba(48,209,88,.35)!important}
+.hab.on .hab-ic{filter:drop-shadow(0 0 8px rgba(110,240,170,.8))}
+.rings{filter:drop-shadow(0 0 10px rgba(90,200,250,.45))}
+.lvl{border:1px solid transparent!important;background:linear-gradient(rgba(22,32,48,.85),rgba(22,32,48,.85)) padding-box,linear-gradient(120deg,rgba(255,214,10,.7),rgba(255,255,255,.06),rgba(90,200,250,.5)) border-box!important;box-shadow:0 0 18px rgba(255,214,10,.15)}
+.lvl .badge,.lv-head .badge,.rank.on .badge{filter:drop-shadow(0 0 10px rgba(255,214,10,.45))}
+.wk-ev{box-shadow:0 2px 10px rgba(0,0,0,.35),0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
+.h3,.h4{box-shadow:0 0 8px rgba(10,132,255,.7)!important}
+.mday.today{box-shadow:inset 0 0 0 1px rgba(90,200,250,.5),0 0 18px rgba(10,132,255,.2)}
+.dlv-card{border-radius:16px}
+.review-banner{box-shadow:0 0 30px rgba(10,132,255,.18),inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){ .btn.primary::before{display:none} }
 </style>
 </head>
 <body>
@@ -5511,11 +5619,21 @@ $('#importFile').onchange = e => {
       g.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     });
+    // slow light beams falling from the top
+    for (let b = 0; b < 3; b++){
+      ctx.save();
+      ctx.translate(W*(.18 + b*.27) + (mx - .5)*W*.04, -H*.08);
+      ctx.rotate(-.42 + b*.2 + Math.sin(t*5 + b*1.7)*.06);
+      const bw = W*(.05 + b*.025), bg = ctx.createLinearGradient(0, 0, 0, H*1.25);
+      bg.addColorStop(0, `rgba(170,225,255,${.09 + Math.sin(t*7 + b)*.03})`); bg.addColorStop(.6, 'rgba(150,235,200,.025)'); bg.addColorStop(1, 'rgba(150,235,200,0)');
+      ctx.fillStyle = bg; ctx.fillRect(-bw/2, 0, bw, H*1.35);
+      ctx.restore();
+    }
     // flowing aurora ribbons
     for (let k = 0; k < 2; k++){
       const c = cur[k+1], baseY = H*(.26 + k*.24), amp = H*(.07 + k*.03), lw = H*(.17 - k*.05);
       const gr = ctx.createLinearGradient(0, 0, W, 0);
-      gr.addColorStop(0, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`); gr.addColorStop(.5, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${.12 - k*.03})`); gr.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
+      gr.addColorStop(0, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`); gr.addColorStop(.5, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${.17 - k*.04})`); gr.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
       ctx.strokeStyle = gr; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath();
       for (let x = -20; x <= W + 20; x += 6){
         const y = baseY + Math.sin(x/W*Math.PI*2*(1 + k*.5) + t*(9 + k*5) + k*2) * amp + Math.sin(x/W*9 - t*14) * amp*.22 + (my - .5)*H*.06;
