@@ -1326,6 +1326,188 @@ nav.views button.active svg{filter:drop-shadow(0 0 8px rgba(120,210,255,.9))}
 .dlv-card{border-radius:16px}
 .review-banner{box-shadow:0 0 30px rgba(10,132,255,.18),inset 0 1px 0 rgba(255,255,255,.1)}
 @media (prefers-reduced-motion:reduce){ .btn.primary::before{display:none} }
+/* ===================== macOS desktop (PC) ===================== */
+body.mac{overflow:hidden;height:100vh}
+body.mac #bgRidge{height:42vh}
+body.mac .fab,body.mac .toast{display:none!important}
+
+/* menu bar: a floating glass pill */
+#menubar{position:fixed;top:8px;left:10px;right:10px;height:34px;z-index:70;display:flex;align-items:center;gap:1px;padding:0 8px;border-radius:14px;color:#fff;font-size:13.5px;user-select:none;
+  background:rgba(22,32,48,.42);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.25)}
+#menubar button{border:0;background:transparent;color:#fff;font:inherit;cursor:default}
+.mb-logo{width:30px;height:26px;display:grid;place-items:center;border-radius:8px;padding:0}
+.mb-logo svg{width:17px;height:17px;border-radius:5px;filter:drop-shadow(0 0 6px rgba(10,132,255,.5))}
+.mb-item{padding:4px 10px;border-radius:8px;transition:background .12s}
+.mb-item.mb-app{font-weight:700}
+.mb-item:hover,.mb-item.open,.mb-logo:hover{background:rgba(255,255,255,.14)}
+.mb-right{margin-left:auto;display:flex;align-items:center;gap:2px}
+.mb-ic{width:30px;height:26px;display:grid;place-items:center;border-radius:8px;color:#fff;opacity:.92}
+.mb-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mb-ic:hover{background:rgba(255,255,255,.14)}.mb-ic.deco{pointer-events:none;opacity:.7}
+.mb-ic.busy svg{animation:spin 1.2s linear infinite}.mb-ic.err{color:#ffd60a}
+.mb-chip{display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:9px;font-size:12.5px;background:rgba(255,255,255,.08)!important;margin-right:4px}
+.mb-chip:hover{background:rgba(255,255,255,.16)!important}
+.mb-chip.live{background:linear-gradient(135deg,rgba(10,132,255,.55),rgba(48,209,88,.4))!important;box-shadow:0 0 16px rgba(10,132,255,.45)}
+.mb-chip.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s ease-in-out infinite}
+.mb-chip.live span{font-family:var(--rounded);font-weight:700;font-variant-numeric:tabular-nums}
+.mb-chip.live small{opacity:.8;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes blink{50%{opacity:.25}}
+.mb-clock{padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mb-clock:hover{background:rgba(255,255,255,.14)!important}
+.mb-menu{position:fixed;top:46px;z-index:76;min-width:240px;padding:6px;border-radius:12px;color:#fff;font-size:13.5px;
+  background:rgba(26,35,50,.9);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),0 24px 60px rgba(0,0,0,.5);animation:menuin .18s cubic-bezier(.2,1.2,.3,1)}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.mb-menu button{display:flex;justify-content:space-between;gap:24px;width:100%;padding:5px 10px;border:0;border-radius:7px;background:transparent;color:#fff;font:inherit;text-align:left;cursor:default}
+.mb-menu button:hover{background:linear-gradient(135deg,#0a84ff,#1aa6e8)}
+.mb-menu .kbd{color:rgba(235,235,245,.5)}.mb-menu button:hover .kbd{color:#fff}
+.mb-sep{height:1px;margin:5px 8px;background:rgba(255,255,255,.14)}
+
+/* the app window */
+#macWin{position:fixed;z-index:20;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  background:rgba(10,16,26,.8);-webkit-backdrop-filter:blur(34px) saturate(170%);backdrop-filter:blur(34px) saturate(170%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.14),0 50px 140px rgba(0,0,0,.65),0 0 80px rgba(10,132,255,.12)}
+#macWin.animating{transition:left .42s cubic-bezier(.2,1,.3,1),top .42s cubic-bezier(.2,1,.3,1),width .42s cubic-bezier(.2,1,.3,1),height .42s cubic-bezier(.2,1,.3,1),border-radius .3s}
+#macWin.maxed{border-radius:12px}
+#macWin.dragging{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3),0 60px 160px rgba(0,0,0,.7),0 0 100px rgba(10,132,255,.2)}
+#macWin[hidden]{display:none}
+.mw-title{position:relative;flex:none;height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;cursor:default;user-select:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-bottom:.5px solid rgba(255,255,255,.08)}
+.tl{display:flex;gap:8px;position:relative;z-index:2}
+.tl button{width:13px;height:13px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.tl-r{background:#ff5f57}.tl-y{background:#febc2e}.tl-g{background:#28c840}
+.tl svg{width:8px;height:8px;fill:none;stroke:rgba(0,0,0,.6);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .12s}
+.tl:hover svg{opacity:1}
+#macWin:not(:hover) .tl button{filter:saturate(.75)}
+.mw-name{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap}
+.mw-name b{font-size:14px;font-weight:700}.mw-name small{font-size:12px;color:var(--muted)}
+.mw-ico svg{width:16px;height:16px;fill:none;stroke:#5ac8fa;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;filter:drop-shadow(0 0 6px rgba(90,200,250,.6))}
+.mw-tools{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.mw-search{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:var(--muted);font:inherit;font-size:13px;min-width:200px;cursor:pointer;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.mw-search:hover{background:rgba(255,255,255,.11);color:#fff}
+.mw-search svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mw-search kbd{margin-left:auto;font:inherit;font-size:11px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.1)}
+.mw-plus{width:30px;height:30px;border:0;border-radius:9px;color:#fff;font-size:20px;line-height:1;background:linear-gradient(135deg,#0a84ff,#30d158);box-shadow:0 4px 14px rgba(10,132,255,.45);cursor:pointer}
+.mw-main{flex:1;min-height:0;display:flex}
+.mw-resize{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;z-index:5}
+body.mac header{position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;right:auto!important;flex:none;width:var(--sb,236px)!important;height:100%!important;margin:0!important;border-radius:0!important;
+  border:0!important;border-right:.5px solid rgba(255,255,255,.08)!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow-y:auto}
+body.mac .app{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;margin:0!important;max-width:none!important;padding:22px 30px 40px!important;position:relative;z-index:auto}
+body.mac .app::-webkit-scrollbar{width:11px}
+
+/* dock */
+#dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:flex-end;gap:5px;padding:7px 9px 9px;border-radius:24px;
+  background:rgba(28,40,58,.38);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.16),0 20px 50px rgba(0,0,0,.45)}
+.dk{--s:1;position:relative;flex:none;width:calc(54px * var(--s));height:calc(54px * var(--s));border:0;padding:0;background:transparent;cursor:pointer;transition:width .16s cubic-bezier(.2,.9,.3,1),height .16s cubic-bezier(.2,.9,.3,1)}
+.dk .ic{position:absolute;inset:0;border-radius:24%;display:grid;place-items:center;color:#fff;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.4)}
+.dk .ic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 46%);pointer-events:none}
+.dk .ic svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.dk .ic.logo{background:#071426}.dk .ic.logo svg{width:100%;height:100%;stroke:none;filter:none}
+.g-today{background:linear-gradient(160deg,#ffcc4d,#ff9500 55%,#ff5e3a)}
+.g-board{background:linear-gradient(160deg,#5ac8fa,#0a84ff 55%,#3634a3)}
+.g-goals{background:linear-gradient(160deg,#7ef0b0,#30d158 55%,#0b8f4b)}
+.g-docs{background:linear-gradient(160deg,#ffffff,#dfe6ef)}.g-docs svg{stroke:#0a84ff!important}
+.g-fin{background:linear-gradient(160deg,#34e0a1,#0f9d58 60%,#055d3b)}
+.g-timer{background:linear-gradient(160deg,#3a3f4a,#15181e)}.g-timer svg{stroke:#ff9f0a!important}
+.g-spot{background:linear-gradient(160deg,#8e8e93,#3a3a3c)}
+.g-msg{background:linear-gradient(160deg,#5dfc8f,#28c840 60%,#0a8f2c)}.g-msg svg{fill:#fff!important;stroke:none!important}
+.g-quote{background:linear-gradient(160deg,#636366,#1c1c1e)}.g-quote svg{stroke:#ff9f0a!important}
+.g-level{background:linear-gradient(160deg,#ffe066,#ffb300 55%,#c97b00)}
+.dk .ic.cal{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.dk .ic.cal b{width:100%;text-align:center;background:#ff3b30;color:#fff;font-size:calc(10px * var(--s));line-height:1.75;font-weight:700;letter-spacing:.06em}
+.dk .ic.cal i{font-style:normal;color:#1c1c1e;font-size:calc(25px * var(--s));font-weight:300;line-height:1.15;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+.dk .dot{position:absolute;left:50%;bottom:-7px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.9);transform:translateX(-50%);opacity:0;box-shadow:0 0 6px #fff}
+.dk.on .dot{opacity:1}
+.dk .tip{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%) translateY(4px);white-space:nowrap;padding:5px 11px;border-radius:9px;font-size:12.5px;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;
+  background:rgba(32,42,58,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+.dk:hover .tip{opacity:1;transform:translateX(-50%)}
+.dk .badge-n{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:#ff3b30;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.dk .badge-n.live{background:#30d158;font-size:9px;animation:blink 1.4s ease-in-out infinite}
+.dk.bounce .ic,.dk.bounce .badge-n{animation:dkbounce .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes dkbounce{0%,100%{transform:none}30%{transform:translateY(-22px)}55%{transform:none}75%{transform:translateY(-7px)}}
+.dk-sep{width:1px;align-self:stretch;margin:6px 4px;background:rgba(255,255,255,.22)}
+
+/* notifications */
+#notifs{position:fixed;top:52px;right:14px;z-index:86;width:370px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.nt{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;color:#fff;cursor:pointer;
+  background:rgba(28,38,54,.88);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.14),0 16px 44px rgba(0,0,0,.45);
+  animation:ntin .55s cubic-bezier(.2,1.25,.3,1)}
+.nt.out{animation:ntout .38s ease-in forwards}
+.nt.static{animation:none;margin-bottom:8px}
+@keyframes ntin{from{opacity:0;transform:translateX(60px) scale(.96)}}
+@keyframes ntout{to{opacity:0;transform:translateX(70px)}}
+.nt .ni{flex:none;width:38px;height:38px;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.nt .ni svg{width:100%;height:100%}
+.ni-money{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#7ef0b0,#30d158);color:#073b1a;font-weight:800;font-size:20px}
+.ni-win{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#ffe066,#ff9f0a);font-size:20px}
+.nt .nb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nt .nh{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(235,235,245,.65)}.nt .nh b{font-weight:600}
+.nt strong{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt .nb>span{font-size:12.5px;color:rgba(235,235,245,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt em{font-style:normal;font-family:var(--rounded);font-weight:800;font-size:17px;color:#30d158;text-shadow:0 0 16px rgba(48,209,88,.6);white-space:nowrap}
+.nt.money{box-shadow:inset 0 0 0 .5px rgba(48,209,88,.5),0 16px 44px rgba(0,0,0,.45),0 0 40px rgba(48,209,88,.18)}
+
+/* panels: control center and notification center */
+.mac-panel{position:fixed;top:50px;right:14px;z-index:78;color:#fff;border-radius:22px;padding:12px;
+  background:rgba(24,33,48,.9);-webkit-backdrop-filter:blur(44px) saturate(190%);backdrop-filter:blur(44px) saturate(190%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),0 26px 70px rgba(0,0,0,.5);animation:menuin .22s cubic-bezier(.2,1.2,.3,1)}
+.mac-panel.cc{width:320px}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cc-tile{border:0;border-radius:16px;padding:12px;text-align:left;color:#fff;background:rgba(255,255,255,.1);display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit}
+.cc-tile b{font-size:13.5px}.cc-tile span{font-size:12px;color:rgba(235,235,245,.65)}
+.cc-tile.on{background:linear-gradient(135deg,#0a84ff,#1fb6e6);box-shadow:0 0 20px rgba(10,132,255,.45)}.cc-tile.on span{color:#fff}
+.cc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);margin-top:6px;font-size:13px}
+.cc-step{display:flex;align-items:center;gap:10px}.cc-step button{width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}
+.mac-panel.nc{width:350px;bottom:96px;overflow-y:auto}
+.nc-head{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px}
+.nc-w{display:flex;flex-direction:column;gap:12px}
+
+/* widgets on the desktop */
+#macWidgets{position:fixed;top:56px;right:20px;width:300px;z-index:15;display:flex;flex-direction:column;gap:14px}
+#macWidgets[hidden]{display:none}
+.wg{border-radius:24px;padding:14px 16px;color:#fff;cursor:pointer;transition:transform .3s cubic-bezier(.2,1.2,.3,1),box-shadow .3s;
+  background:rgba(26,38,56,.42);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.12),0 16px 40px rgba(0,0,0,.3)}
+.wg:hover{transform:translateY(-3px) scale(1.01);box-shadow:inset 0 0 0 .5px rgba(150,220,255,.5),0 20px 50px rgba(0,0,0,.35),0 0 34px rgba(10,132,255,.22)}
+.wg-t{font-size:12px;font-weight:600;color:rgba(235,235,245,.65);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.wg-clock b{display:block;font-family:var(--rounded);font-size:54px;font-weight:300;line-height:1;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#a8e6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(120,200,255,.35))}
+.wg-clock span{font-size:13.5px;color:rgba(235,235,245,.75)}
+.wg-rings{display:flex;align-items:center;gap:14px}.wg-rings p{margin:3px 0;font-size:12.5px;display:flex;align-items:center;gap:6px}.wg-rings p i{width:8px;height:8px;border-radius:50%}.wg-rings p b{margin-left:4px}
+.wg-hrow{display:flex;gap:8px}.wg-hrow button{flex:1;height:42px;border:0;border-radius:14px;font-size:20px;background:rgba(255,255,255,.08);cursor:pointer;transition:transform .2s,background .2s}
+.wg-hrow button.on{background:linear-gradient(140deg,rgba(48,209,88,.55),rgba(10,132,255,.3));box-shadow:0 0 18px rgba(48,209,88,.4)}
+.wg-hrow button:active{transform:scale(.9)}
+.wg-ev p{margin:5px 0;display:grid;grid-template-columns:8px 1fr;column-gap:8px;font-size:13px}.wg-ev p i{width:8px;height:8px;border-radius:50%;margin-top:5px}
+.wg-ev p small{grid-column:2;color:rgba(235,235,245,.6);font-size:11.5px}.wg-ev .muted{color:rgba(235,235,245,.6);display:block}
+.wg-money b{font-family:var(--rounded);font-size:26px;display:block;margin-bottom:6px;text-shadow:0 0 20px rgba(48,209,88,.45)}.wg-money small{color:rgba(235,235,245,.7);font-size:12px}
+
+/* spotlight */
+#spot{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.18);animation:fadein .15s}
+#spot.out{opacity:0;transition:opacity .18s}
+@keyframes fadein{from{opacity:0}}
+.sp-box{position:absolute;left:50%;top:16vh;transform:translateX(-50%);width:min(680px,92vw);border-radius:22px;overflow:hidden;
+  background:rgba(24,33,48,.88);-webkit-backdrop-filter:blur(44px) saturate(190%);backdrop-filter:blur(44px) saturate(190%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.24),0 40px 100px rgba(0,0,0,.6),0 0 60px rgba(10,132,255,.2);animation:spin2 .28s cubic-bezier(.2,1.25,.3,1)}
+@keyframes spin2{from{opacity:0;transform:translateX(-50%) scale(.96) translateY(-8px)}}
+.sp-in{display:flex;align-items:center;gap:12px;padding:16px 20px}
+.sp-in svg{width:22px;height:22px;fill:none;stroke:rgba(235,235,245,.7);stroke-width:2;stroke-linecap:round;flex:none}
+.sp-in input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#fff;font-size:22px;font-weight:300;font-family:var(--font)}
+.sp-in kbd{font:inherit;font-size:11px;color:rgba(235,235,245,.55);padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08)}
+.sp-res{max-height:50vh;overflow-y:auto;padding:6px 8px 10px;border-top:.5px solid rgba(255,255,255,.1)}
+.sp-g{font-size:11.5px;font-weight:600;color:rgba(235,235,245,.5);text-transform:uppercase;letter-spacing:.06em;margin:8px 10px 4px}
+.sp-it{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.sp-it b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-it small{color:rgba(235,235,245,.55);font-size:12px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.sp-it.on,.sp-it:hover{background:linear-gradient(135deg,#0a84ff,#1aa6e8)}.sp-it.on small{color:rgba(255,255,255,.85)}
+.sp-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:color-mix(in srgb,var(--c,#5ac8fa) 30%,rgba(255,255,255,.06))}
+.sp-empty{padding:20px;text-align:center;color:rgba(235,235,245,.55)}
+
+/* boot */
+#boot{position:fixed;inset:0;z-index:300;background:#000;display:grid;place-items:center;transition:opacity .6s ease}
+#boot.out{opacity:0}
+.boot-in{display:flex;flex-direction:column;align-items:center;gap:40px}
+.boot-logo{width:86px;height:86px;border-radius:22px;overflow:hidden;filter:drop-shadow(0 0 30px rgba(10,132,255,.55));animation:bootlogo 1.4s ease-out}
+.boot-logo svg{width:100%;height:100%}
+@keyframes bootlogo{from{opacity:0;transform:scale(.9)}}
+.boot-bar{width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;border-radius:3px;background:#fff;animation:bootbar 1.35s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes bootbar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){ .dk,.dk .tip,#macWin.animating{transition:none!important} .nt,.mb-menu,.sp-box{animation:none!important} }
 </style>
 </head>
 <body>
@@ -3838,6 +4020,7 @@ function afterRender(){
   checkLevel();
   document.querySelectorAll('.heat-scroll').forEach(el => { el.scrollLeft = el.scrollWidth; });
   if (entering) stagger(root);
+  macRefresh();
 }
 
 /* ---------- pull down to sync (phone) ---------- */
@@ -4924,6 +5107,397 @@ if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matche
   document.addEventListener('pointerleave', () => { reset(tEl); tEl = null; });
 }
 
+/* ===================== macOS desktop shell (PC) ===================== */
+const MAC = { on:false, menu:null, notes:[], win:null };
+const VIEW_NAMES = {today:'Today', board:'Board', agenda:'Agenda', goals:'Goals', docs:'Documents', finance:'Finances'};
+const WIN_LS = 'cavernboard.win';
+const LOGO_SVG = `<svg viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#071426"/><path fill="#30d158" d="M15 155 L80 35 L110 80 L130 55 L165 155 Z"/><path fill="#0a84ff" d="M15 155 L80 35 L145 155 Z"/><path fill="#071426" d="M62 155 v-24 a18 18 0 0 1 36 0 v24 Z"/><circle fill="#fff" cx="80" cy="138" r="5"/></svg>`;
+const MB_ICON = {
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  control:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="3"/><circle cx="8" cy="8" r="1.6"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="16" cy="16" r="1.6"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg>',
+  wifi:'<svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1"/></svg>',
+  battery:'<svg viewBox="0 0 26 24"><rect x="2" y="7" width="19" height="10" rx="3"/><rect x="4" y="9" width="13" height="6" rx="1.5" fill="currentColor"/><path d="M23 10.5v3"/></svg>'
+};
+const dkIcon = (cls, inner) => `<span class="ic ${cls}">${inner}</span>`;
+const navSvg = v => { const b = document.querySelector(`nav.views [data-view="${v}"] svg`); return b ? b.outerHTML : ''; };
+const calTile = () => { const d = new Date(); return `<span class="ic cal"><b>${d.toLocaleDateString('en-US',{month:'short'}).toUpperCase()}</b><i>${d.getDate()}</i></span>`; };
+function dockItems(){
+  return [
+    {id:'app', name:'Cavern', html:`<span class="ic logo">${LOGO_SVG}</span>`},
+    {sep:true},
+    {id:'v:today', name:'Today', html:dkIcon('g-today', navSvg('today'))},
+    {id:'v:board', name:'Board', html:dkIcon('g-board', navSvg('board'))},
+    {id:'v:agenda', name:'Agenda', html:calTile()},
+    {id:'v:goals', name:'Goals', html:dkIcon('g-goals', navSvg('goals'))},
+    {id:'v:docs', name:'Documents', html:dkIcon('g-docs', navSvg('docs'))},
+    {id:'v:finance', name:'Finances', html:dkIcon('g-fin', navSvg('finance'))},
+    {sep:true},
+    {id:'t:timer', name:'Focus timer', html:dkIcon('g-timer', '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5v3"/></svg>')},
+    {id:'t:spot', name:'Search everything · Ctrl K', html:dkIcon('g-spot', MB_ICON.search)},
+    {id:'t:msgs', name:'Messages', html:dkIcon('g-msg', '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>')},
+    {id:'t:quote', name:'Quick quote', html:dkIcon('g-quote', '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h3.5"/></svg>')},
+    {id:'t:level', name:'Level and rewards', html:dkIcon('g-level', '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>')}
+  ];
+}
+function dockBadges(){
+  const t = todayStr(), live = state.cards.filter(c => c.status !== 'done');
+  const evToday = (AG.events || []).filter(e => e.status !== 'cancelled' && evDay(e) === t && !agHidden().includes(e._calId)).length;
+  const bills = ((state.finance && state.finance.bills) || []).filter(b => !billPaid(b) && billDue(b) <= addDays(1)).length;
+  return {'v:today': live.filter(c => c.due && c.due <= t).length, 'v:agenda': evToday, 'v:finance': bills, 't:timer': state.timer || state.extra ? '●' : 0};
+}
+function renderDock(){
+  const d = document.getElementById('dock'); if (!d) return;
+  const bd = dockBadges();
+  d.innerHTML = dockItems().map(x => x.sep ? '<span class="dk-sep"></span>' :
+    `<button class="dk ${x.id === 'v:' + ui.view && !MAC.win.min ? 'on' : ''} ${x.id === 'app' && !MAC.win.min ? 'on' : ''}" data-dk="${x.id}" aria-label="${esc(x.name)}">${x.html}<span class="tip">${esc(x.name)}</span>${bd[x.id] ? `<span class="badge-n ${bd[x.id] === '●' ? 'live' : ''}">${bd[x.id]}</span>` : ''}<span class="dot"></span></button>`).join('');
+}
+function dockAction(id, el){
+  if (el && !reduceMotion()){ el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
+  if (id === 'app'){ if (MAC.win.min) restoreWin(); else minimizeWin(); return; }
+  if (id.startsWith('v:')){ ui.view = id.slice(2); if (MAC.win.min) restoreWin(); render(); return; }
+  if (id === 't:timer'){ if (state.timer || state.pomo) return openFocusMode(); ui.view = 'today'; if (MAC.win.min) restoreWin(); render(); setTimeout(() => { const b = $('#quickTimer'); if (b) b.click(); }, 60); return; }
+  if (id === 't:spot') return openSpot();
+  if (id === 't:msgs') return openMessages();
+  if (id === 't:quote') return openQuote();
+  if (id === 't:level') return openLevel();
+}
+// dock magnification, like the real one
+function dockMagnify(e){
+  const d = document.getElementById('dock'); if (!d || reduceMotion()) return;
+  d.querySelectorAll('.dk').forEach(b => {
+    const r = b.getBoundingClientRect(), cx = r.left + r.width/2, dist = Math.abs(e.clientX - cx), s = e.type === 'pointerleave' ? 1 : 1 + .62 * Math.max(0, 1 - dist/150);
+    b.style.setProperty('--s', s.toFixed(3));
+  });
+}
+
+/* ---------- menu bar ---------- */
+function menus(){
+  const m = (label, act, kbd, check) => ({label, act, kbd, check});
+  return {
+    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Level and rewards', openLevel), m('Settings…', openMenu), '-', m('Hide window', minimizeWin, 'M')],
+    File:[m('New card', () => editCard(null), 'N'), m('New event', () => editEvent(null, todayStr())), m('New document', () => { ui.view = 'docs'; render(); editDoc(null); }), m('New goal', () => editGoal(null)), '-',
+      m('Log income', () => editEntry('in')), m('Log expense', () => editEntry('out')), '-', m('Export data…', () => $('#exportBtn').click()), m('Import data…', () => $('#importBtn').click())],
+    Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
+    View:[...Object.keys(VIEW_NAMES).map((v, i) => m(VIEW_NAMES[v], () => { ui.view = v; if (MAC.win.min) restoreWin(); render(); }, String(i+1), ui.view === v)), '-',
+      m('Compact view', toggleCompact, '', isCompact()), m('Enter full screen', () => { try { document.documentElement.requestFullscreen(); } catch(e){} }, 'F11')],
+    Go:[m('Week review', weekReview, 'W'), m('Monthly report', () => monthReport()), m('Close the day', dayClose), m('Portfolio', openPortfolio), m('Messages', () => openMessages())],
+    Window:[m('Minimize', minimizeWin, 'M'), m(MAC.win.max ? 'Restore size' : 'Zoom', toggleMax), m('Center window', centerWin), m('Reset window size', resetWin), '-', m('Float timer', openFloat), m('Focus mode', () => (state.timer || state.pomo) ? openFocusMode() : toast('Start a timer first'), 'F')],
+    Help:[m('How Cavern works', () => $('#helpBtn').click(), '?'), m('Version history', openHistory), m('Sync…', openSync)]
+  };
+}
+function renderMenubar(){
+  const mb = document.getElementById('menubar'); if (!mb) return;
+  const running = state.timer && cardOf(state.timer.cardId);
+  const lv = levelOf(xpTotal());
+  mb.innerHTML = `<button class="mb-logo" data-mb="Cavern" aria-label="Cavern menu">${LOGO_SVG}</button>
+    ${Object.keys(menus()).map(k => `<button class="mb-item ${k === 'Cavern' ? 'mb-app' : ''} ${MAC.menu === k ? 'open' : ''}" data-mb="${k}">${k}</button>`).join('')}
+    <span class="mb-right">
+      ${running ? `<button class="mb-chip live" id="mbTimer" title="Focus mode"><i></i><span data-mbclock>${mmss(elapsed())}</span><small>${esc(running.title.slice(0,22))}</small></button>` : ''}
+      <button class="mb-chip" id="mbLevel" title="Level">${badgeSVG(lv, 16)}<span>Lv ${lv}</span></button>
+      <button class="mb-ic ${SY.busy ? 'busy' : ''} ${SY.error ? 'err' : ''}" id="mbSync" title="${esc(syncLabel())}">${MB_ICON.cloud}</button>
+      <span class="mb-ic deco">${MB_ICON.wifi}</span><span class="mb-ic deco">${MB_ICON.battery}</span>
+      <button class="mb-ic" id="mbSpot" title="Search everything (Ctrl K)">${MB_ICON.search}</button>
+      <button class="mb-ic" id="mbCC" title="Control Center">${MB_ICON.control}</button>
+      <button class="mb-clock" id="mbClock" data-mbtime>${clockLabel()}</button>
+    </span>`;
+}
+const clockLabel = () => { const d = new Date(); return `${d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'})}&nbsp;&nbsp;${d.toLocaleTimeString('en-US',{hour:'2-digit', minute:'2-digit'})}`; };
+function openMbMenu(name, btn){
+  closePanels();
+  const list = menus()[name]; if (!list) return;
+  MAC.menu = name; renderMenubar();
+  const b = document.querySelector(`#menubar [data-mb="${name}"].mb-item`) || btn, r = b.getBoundingClientRect();
+  const el = document.createElement('div'); el.className = 'mb-menu'; el.id = 'mbMenu';
+  el.style.left = Math.max(8, r.left) + 'px';
+  el.innerHTML = list.map((x, i) => x === '-' ? '<div class="mb-sep"></div>' : `<button data-mi2="${i}"><span>${x.check ? '✓ ' : ''}${esc(x.label)}</span><span class="kbd">${esc(x.kbd || '')}</span></button>`).join('');
+  el.addEventListener('click', e => { const it = e.target.closest('[data-mi2]'); if (!it) return; const x = list[Number(it.dataset.mi2)]; closePanels(); setTimeout(() => x.act(), 10); });
+  document.body.appendChild(el);
+}
+function closePanels(){
+  MAC.menu = null;
+  ['mbMenu','ccPanel','ncPanel'].forEach(id => { const x = document.getElementById(id); if (x) x.remove(); });
+  document.querySelectorAll('#menubar .open').forEach(b => b.classList.remove('open'));
+}
+
+/* ---------- control center & notification center ---------- */
+function openCC(){
+  closePanels();
+  const el = document.createElement('div'); el.id = 'ccPanel'; el.className = 'mac-panel cc';
+  const g = goalFor(todayStr());
+  el.innerHTML = `<div class="cc-grid">
+      <button class="cc-tile ${soundOn() ? 'on' : ''}" data-cc="sound"><b>Sounds</b><span>${soundOn() ? 'On' : 'Off'}</span></button>
+      <button class="cc-tile ${isCompact() ? 'on' : ''}" data-cc="compact"><b>Compact</b><span>${isCompact() ? 'On' : 'Off'}</span></button>
+      <button class="cc-tile" data-cc="sync"><b>Sync now</b><span>${esc(syncOn() ? 'Private GitHub' : 'Off')}</span></button>
+      <button class="cc-tile" data-cc="today"><b>Customize</b><span>Today blocks</span></button>
+    </div>
+    <div class="cc-row"><span>Work goal today</span><div class="cc-step"><button data-cc="g-">−</button><b>${g ? fmtDur(g*60000) : 'none'}</b><button data-cc="g+">+</button></div></div>
+    <div class="cc-row"><span>Focus today</span><b>${fmtDur(focusStats(startOfDay(0), Date.now()).total)}</b></div>`;
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-cc]'); if (!b) return;
+    const k = b.dataset.cc;
+    if (k === 'sound'){ setSound(!soundOn()); sndInit(); }
+    else if (k === 'compact') toggleCompact();
+    else if (k === 'sync'){ closePanels(); return syncPull(); }
+    else if (k === 'today'){ closePanels(); return editTodayLayout(); }
+    else if (k === 'g+' || k === 'g-'){ const cur = goalFor(todayStr()) || 0, nv = Math.max(0, Math.min(16*60, cur + (k === 'g+' ? 30 : -30))); dayGoals()[todayStr()] = nv; save(); render(); }
+    openCC();
+  });
+  document.body.appendChild(el);
+}
+function openNC(){
+  closePanels();
+  const el = document.createElement('div'); el.id = 'ncPanel'; el.className = 'mac-panel nc';
+  el.innerHTML = `${MAC.notes.length ? `<div class="nc-head"><b>Notifications</b><button class="btn ghost sm" data-ncclear>Clear</button></div>${MAC.notes.slice(0, 8).map(n => noteHTML(n, true)).join('')}` : '<div class="nc-head"><b>No new notifications</b></div>'}
+    <div class="nc-w">${widgetsHTML()}</div>`;
+  el.addEventListener('click', e => { if (e.target.closest('[data-ncclear]')){ MAC.notes = []; openNC(); return; } widgetClick(e); });
+  document.body.appendChild(el);
+}
+
+/* ---------- notifications (macOS banners) ---------- */
+function noteHTML(n, inCenter){
+  return `<div class="nt ${n.kind || ''} ${inCenter ? 'static' : ''}" data-nt="${n.id}"><span class="ni">${n.icon || LOGO_SVG}</span><div class="nb"><div class="nh"><b>${esc(n.app || 'Cavern')}</b><small>${esc(new Date(n.at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}))}</small></div><strong>${esc(n.title)}</strong>${n.body ? `<span>${esc(n.body)}</span>` : ''}</div>${n.amount ? `<em>${esc(n.amount)}</em>` : ''}</div>`;
+}
+function macNotify(n){
+  n = {id:uid(), at:Date.now(), ...n}; MAC.notes.unshift(n); MAC.notes = MAC.notes.slice(0, 30);
+  const box = document.getElementById('notifs'); if (!box) return;
+  const w = document.createElement('div'); w.innerHTML = noteHTML(n); const el = w.firstElementChild;
+  box.prepend(el);
+  while (box.children.length > 3) box.lastElementChild.remove();
+  let t = setTimeout(() => dismiss(), n.kind === 'money' ? 6500 : 4200);
+  const dismiss = () => { el.classList.add('out'); setTimeout(() => el.remove(), 380); };
+  el.addEventListener('mouseenter', () => clearTimeout(t)); el.addEventListener('mouseleave', () => { t = setTimeout(dismiss, 2500); });
+  el.addEventListener('click', dismiss);
+}
+function macToast(msg){
+  const s = String(msg);
+  const money = s.match(/^[+−-]\s?(R\$|\$)\s?[\d.,]+/);
+  if (money && /^\+/.test(s)) return macNotify({kind:'money', icon:'<span class="ni-money">$</span>', title:'Payment received', body:s.replace(money[0], '').replace(/^\s*·\s*/, '') || 'Added to Finances', amount:money[0].replace(/\s/g,' ')});
+  if (/^(Done|All|Top 3|Level|New rank|Achievement|Weekly challenge|Focus goal|You finished|English level)/.test(s)) return macNotify({kind:'win', icon:'<span class="ni-win">🏆</span>', title:s.split(/[·!]/)[0].trim(), body:s.includes('·') ? s.split('·').slice(1).join('·').trim() : ''});
+  macNotify({title:s});
+}
+
+/* ---------- widgets ---------- */
+function widgetsHTML(){
+  const d = new Date(), rd = ringData(), t = todayStr();
+  const next = (AG.events || []).filter(e => e.status !== 'cancelled' && !agHidden().includes(e._calId) && (!e.end || !e.end.dateTime || new Date(e.end.dateTime) > d)).slice(0, 3);
+  const hs = habits(), mk = monthKey(), inM = F().entries.filter(e => e.type === 'in' && (e.date||'').slice(0,7) === mk).reduce((a,e)=>a+Number(e.amount||0),0), ig = Number(F().incomeGoal) || 0;
+  return `<div class="wg wg-clock" data-wg="today"><b data-wgtime>${d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</b><span>${d.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'})}</span></div>
+    <div class="wg wg-rings" data-wg="rings">${ringsSVG(rd.p, null, 74)}<div><p><i style="background:${RING_COLORS[0]}"></i>Tasks <b>${rd.tasks.done}/${rd.tasks.total}</b></p><p><i style="background:${RING_COLORS[1]}"></i>Focus <b>${fmtDur(rd.focus.done)}</b></p><p><i style="background:${RING_COLORS[2]}"></i>Top 3 <b>${rd.top.done}/${rd.top.total}</b></p></div></div>
+    <div class="wg wg-hab"><div class="wg-t">Habits</div><div class="wg-hrow">${hs.map(h => `<button class="${habitDone(h.id, t) ? 'on' : ''}" data-wghab="${h.id}" title="${esc(h.name)}">${esc(h.icon || '✓')}</button>`).join('')}</div></div>
+    <div class="wg wg-ev" data-wg="agenda"><div class="wg-t">Up next</div>${next.length ? next.map(e => `<p><i style="background:${e._color || '#0a84ff'}"></i><span>${esc(e.summary || '(No title)')}</span><small>${diffDays(evDay(e)) <= 0 ? '' : esc(dayLabel(evDay(e))) + ' · '}${esc(evTime(e))}</small></p>`).join('') : '<p class="muted">Nothing on your calendar</p>'}</div>
+    <div class="wg wg-money" data-wg="finance"><div class="wg-t">This month</div><b>${money(inM)}</b>${ig ? `<div class="bar"><i style="width:${Math.min(100, Math.round(inM/ig*100))}%"></i></div><small>${Math.round(inM/ig*100)}% of ${money(ig)}</small>` : `<small>Balance ${money(balance())}</small>`}</div>`;
+}
+function widgetClick(e){
+  const h = e.target.closest('[data-wghab]'); if (h){ toggleHabit(h.dataset.wghab, h); return; }
+  const w = e.target.closest('[data-wg]'); if (!w) return;
+  const k = w.dataset.wg; closePanels();
+  if (k === 'rings') return openRings();
+  ui.view = k; if (MAC.win.min) restoreWin(); render();
+}
+function renderWidgets(){
+  const el = document.getElementById('macWidgets'); if (!el) return;
+  const W = MAC.win, space = innerWidth - (W.x + W.w) - 24;
+  const show = W.min || space >= 300;
+  el.hidden = !show; if (!show) return;
+  el.innerHTML = widgetsHTML();
+}
+
+/* ---------- the window ---------- */
+function winDefault(){
+  const top = 52, bottom = 96, wide = innerWidth >= 1560;
+  const w = wide ? Math.min(1320, innerWidth - 40 - 330) : innerWidth - 40;
+  return {x: wide ? 20 : 20, y: top, w, h: Math.max(480, innerHeight - top - bottom), max:false, min:false};
+}
+function clampWin(){
+  const W = MAC.win;
+  W.w = Math.max(760, Math.min(W.w, innerWidth - 16)); W.h = Math.max(440, Math.min(W.h, innerHeight - 52 - 20));
+  W.x = Math.max(8 - W.w + 120, Math.min(W.x, innerWidth - 120)); W.y = Math.max(46, Math.min(W.y, innerHeight - 80));
+}
+function applyWin(animate){
+  const el = document.getElementById('macWin'); if (!el) return;
+  const W = MAC.win;
+  let g = W;
+  if (W.max) g = {x:8, y:46, w:innerWidth - 16, h:innerHeight - 46 - 92};
+  el.classList.toggle('animating', !!animate);
+  Object.assign(el.style, {left:g.x + 'px', top:g.y + 'px', width:g.w + 'px', height:g.h + 'px'});
+  el.classList.toggle('maxed', !!W.max);
+  el.hidden = !!W.min;
+  if (animate) setTimeout(() => el.classList.remove('animating'), 420);
+  try { localStorage.setItem(WIN_LS, JSON.stringify(W)); } catch(e){}
+  renderWidgets(); renderDock();
+}
+function toggleMax(){ MAC.win.max = !MAC.win.max; applyWin(true); }
+function resetWin(){ MAC.win = {...winDefault()}; clampWin(); applyWin(true); placeNavInd(); }
+function centerWin(){ const W = MAC.win; W.max = false; W.x = Math.round((innerWidth - W.w)/2); W.y = 52; applyWin(true); }
+function dockTarget(){ const b = document.querySelector(`#dock [data-dk="v:${ui.view}"]`) || document.querySelector('#dock [data-dk="app"]'); return b ? b.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight, width:0, height:0}; }
+function minimizeWin(){
+  const el = document.getElementById('macWin'); if (!el || MAC.win.min) return;
+  const r = el.getBoundingClientRect(), t = dockTarget();
+  const done = () => { MAC.win.min = true; el.style.transform = ''; el.style.opacity = ''; applyWin(); };
+  if (reduceMotion() || !el.animate) return done();
+  const dx = (t.left + t.width/2) - (r.left + r.width/2), dy = (t.top + t.height/2) - (r.top + r.height/2);
+  el.animate([{transform:'none', opacity:1, filter:'none'}, {transform:`translate(${dx*.35}px,${dy*.45}px) scale(.55,.4)`, opacity:.9, offset:.45}, {transform:`translate(${dx}px,${dy}px) scale(.04)`, opacity:0}], {duration:520, easing:'cubic-bezier(.55,0,.65,.2)'}).onfinish = done;
+}
+function restoreWin(){
+  const el = document.getElementById('macWin'); if (!el) return;
+  MAC.win.min = false; applyWin();
+  if (reduceMotion() || !el.animate) return;
+  const r = el.getBoundingClientRect(), t = dockTarget();
+  const dx = (t.left + t.width/2) - (r.left + r.width/2), dy = (t.top + t.height/2) - (r.top + r.height/2);
+  el.animate([{transform:`translate(${dx}px,${dy}px) scale(.04)`, opacity:0}, {transform:`translate(${dx*.35}px,${dy*.45}px) scale(.55,.4)`, opacity:.9, offset:.55}, {transform:'none', opacity:1}], {duration:520, easing:'cubic-bezier(.2,.9,.3,1)'});
+}
+function macTitle(){
+  const t = document.getElementById('mwName'); if (!t) return;
+  t.innerHTML = `<span class="mw-ico">${navSvg(ui.view)}</span><b>${esc(VIEW_NAMES[ui.view] || '')}</b>`;
+}
+function macRefresh(){ if (!MAC.on) return; if (MAC.lastView !== ui.view){ const first = !MAC.lastView; MAC.lastView = ui.view; const a = document.querySelector('.app'); if (a && !first) a.scrollTop = 0; } macTitle(); renderDock(); renderMenubar(); renderWidgets(); }
+
+function macInit(){
+  if (innerWidth < 980 || window.claude) return;
+  MAC.on = true; document.body.classList.add('mac');
+  const app = document.querySelector('.app'), header = app.querySelector('header');
+  try { const sv = JSON.parse(localStorage.getItem(WIN_LS)) || {}; MAC.win = sv.custom ? {...winDefault(), ...sv} : {...winDefault(), max:!!sv.max}; } catch(e){ MAC.win = winDefault(); }
+  MAC.win.min = false;
+  const win = document.createElement('div'); win.id = 'macWin';
+  win.innerHTML = `<div class="mw-title"><div class="tl"><button class="tl-r" data-tl="close" aria-label="Close window"><svg viewBox="0 0 10 10"><path d="M3 3l4 4M7 3l-4 4"/></svg></button><button class="tl-y" data-tl="min" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button><button class="tl-g" data-tl="max" aria-label="Zoom"><svg viewBox="0 0 10 10"><path d="M3 6.8V3h3.8M7 3.2V7H3.2"/></svg></button></div>
+      <div class="mw-name" id="mwName"></div>
+      <div class="mw-tools"><button class="mw-search" id="mwSearch">${MB_ICON.search}<span>Search</span><kbd>Ctrl K</kbd></button><button class="mw-plus" id="mwNew" aria-label="New">+</button></div></div>
+    <div class="mw-main"></div><span class="mw-resize" aria-hidden="true"></span>`;
+  win.querySelector('.mw-main').append(header, app);
+  document.body.insertBefore(win, document.getElementById('overlay'));
+  ['menubar','dock','notifs','macWidgets'].forEach(id => { const x = document.createElement('div'); x.id = id; document.body.appendChild(x); });
+  // menu bar
+  const mb = document.getElementById('menubar');
+  mb.addEventListener('click', e => {
+    const m = e.target.closest('[data-mb]'); if (m){ e.stopPropagation(); if (MAC.menu === m.dataset.mb) return closePanels(); return openMbMenu(m.dataset.mb, m); }
+    if (e.target.closest('#mbTimer')) return openFocusMode();
+    if (e.target.closest('#mbLevel')) return openLevel();
+    if (e.target.closest('#mbSync')) return openSync();
+    if (e.target.closest('#mbSpot')) return openSpot();
+    if (e.target.closest('#mbCC')){ e.stopPropagation(); return document.getElementById('ccPanel') ? closePanels() : openCC(); }
+    if (e.target.closest('#mbClock')){ e.stopPropagation(); return document.getElementById('ncPanel') ? closePanels() : openNC(); }
+  });
+  mb.addEventListener('mouseover', e => { const m = e.target.closest('.mb-item,.mb-logo'); if (m && MAC.menu && MAC.menu !== m.dataset.mb) openMbMenu(m.dataset.mb, m); });
+  document.addEventListener('mousedown', e => { if (!(e.target.closest && e.target.closest('#menubar,#mbMenu,#ccPanel,#ncPanel'))) closePanels(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanels(); });
+  // dock
+  const dock = document.getElementById('dock');
+  dock.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) dockAction(b.dataset.dk, b); });
+  dock.addEventListener('pointermove', dockMagnify); dock.addEventListener('pointerleave', dockMagnify);
+  // widgets
+  document.getElementById('macWidgets').addEventListener('click', widgetClick);
+  // window: traffic lights, drag, resize, double click
+  win.querySelector('.tl').addEventListener('click', e => { const b = e.target.closest('[data-tl]'); if (!b) return; const k = b.dataset.tl; if (k === 'max') toggleMax(); else minimizeWin(); });
+  $('#mwSearch').onclick = openSpot; $('#mwNew').onclick = () => fabAction();
+  const title = win.querySelector('.mw-title');
+  title.addEventListener('dblclick', e => { if (!e.target.closest('button')) toggleMax(); });
+  title.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    const W = MAC.win; if (W.max){ return; }
+    const sx = e.clientX - W.x, sy = e.clientY - W.y; title.setPointerCapture(e.pointerId); win.classList.add('dragging');
+    let moved = false; const mv = ev => { moved = true; W.x = ev.clientX - sx; W.y = ev.clientY - sy; clampWin(); win.style.left = W.x + 'px'; win.style.top = W.y + 'px'; };
+    const up = () => { title.removeEventListener('pointermove', mv); win.classList.remove('dragging'); if (moved) W.custom = true; applyWin(); };
+    title.addEventListener('pointermove', mv); title.addEventListener('pointerup', up, {once:true}); title.addEventListener('pointercancel', up, {once:true});
+  });
+  const rz = win.querySelector('.mw-resize');
+  rz.addEventListener('pointerdown', e => {
+    const W = MAC.win; if (W.max) return; e.preventDefault();
+    const sx = e.clientX, sy = e.clientY, w0 = W.w, h0 = W.h; rz.setPointerCapture(e.pointerId);
+    const mv = ev => { W.w = w0 + ev.clientX - sx; W.h = h0 + ev.clientY - sy; clampWin(); win.style.width = W.w + 'px'; win.style.height = W.h + 'px'; };
+    rz.addEventListener('pointermove', mv); rz.addEventListener('pointerup', () => { rz.removeEventListener('pointermove', mv); W.custom = true; applyWin(); placeNavInd(); }, {once:true});
+  });
+  addEventListener('resize', () => { if (!MAC.on) return; if (innerWidth < 980) return location.reload(); if (!MAC.win.custom){ const {min, max} = MAC.win; MAC.win = {...winDefault(), min, max}; } clampWin(); applyWin(); });
+  toast = macToast;
+  clampWin(); applyWin(); renderMenubar(); macTitle();
+  setInterval(() => {
+    document.querySelectorAll('[data-mbtime]').forEach(el => el.innerHTML = clockLabel());
+    document.querySelectorAll('[data-wgtime]').forEach(el => el.textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
+  }, 15000);
+  setInterval(() => { const c = document.querySelector('[data-mbclock]'); if (c && state.timer) c.textContent = mmss(elapsed()); }, 1000);
+  setTimeout(() => {
+    const t = todayStr(), live = state.cards.filter(c => c.status !== 'done'), due = live.filter(c => c.due && c.due <= t).length, dl = live.filter(c => isClientWork(c) && c.due && c.due <= addDays(1)).length;
+    macNotify({title:`${greeting()}!`, body:`${due} task${due===1?'':'s'} for today${dl ? ` · ${dl} client deliver${dl===1?'y':'ies'}` : ''} · ${habits().filter(h => !habitDone(h.id, t)).length} habits to do`});
+  }, 1900);
+}
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')){ e.preventDefault(); openSpot(); } });
+// single-key shortcuts, like a Mac app (only when not typing and nothing is open)
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if (document.querySelector('#overlay.open, #spot, .confirm, #focusMode, .fm')) return;
+  const views = Object.keys(VIEW_NAMES), k = e.key;
+  const go = v => { closePanels(); ui.view = v; if (MAC.on && MAC.win.min) restoreWin(); render(); };
+  if (/^[1-6]$/.test(k)){ e.preventDefault(); return go(views[Number(k) - 1]); }
+  if (k === 'n' || k === 'N'){ e.preventDefault(); closePanels(); return editCard(null); }
+  if (k === '/'){ e.preventDefault(); go('today'); return setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 60); }
+  if (k === 'w' || k === 'W'){ e.preventDefault(); closePanels(); return weekReview(); }
+  if ((k === 'f' || k === 'F') && (state.timer || state.pomo)){ e.preventDefault(); return openFocusMode(); }
+  if ((k === 'm' || k === 'M') && MAC.on){ e.preventDefault(); return MAC.win.min ? restoreWin() : minimizeWin(); }
+  if (k === '?'){ e.preventDefault(); const h = $('#helpBtn'); if (h) h.click(); }
+});
+
+/* ---------- boot screen ---------- */
+function bootScreen(){
+  try { if (sessionStorage.getItem('cavern.booted')) return; sessionStorage.setItem('cavern.booted', '1'); } catch(e){ return; }
+  if (reduceMotion()) return;
+  const b = document.createElement('div'); b.id = 'boot';
+  b.innerHTML = `<div class="boot-in"><span class="boot-logo">${LOGO_SVG}</span><span class="boot-bar"><i></i></span></div>`;
+  document.body.appendChild(b);
+  setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 700); }, 1500);
+}
+
+/* ---------- Spotlight: search everything ---------- */
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function spotItems(){
+  const go = v => () => { ui.view = v; if (MAC.on && MAC.win.min) restoreWin(); render(); };
+  const out = [];
+  Object.keys(VIEW_NAMES).forEach(v => out.push({g:'Go to', t:VIEW_NAMES[v], s:'Open the tab', run:go(v), ic:'↗'}));
+  [['New card', () => editCard(null)], ['New event', () => editEvent(null, todayStr())], ['New document', () => editDoc(null)], ['Log income', () => editEntry('in')], ['Log expense', () => editEntry('out')],
+   ['Week review', weekReview], ['Monthly report', () => monthReport()], ['Close the day', dayClose], ['Messages', () => openMessages()], ['Quick quote', openQuote], ['Level and rewards', openLevel], ['English practice', () => logEnglish(false)]]
+    .forEach(([t, run]) => out.push({g:'Actions', t, s:'Command', run, ic:'⌘'}));
+  state.cards.filter(c => !c.quick).forEach(c => out.push({g:'Tasks', t:c.title, s:`${tagOf(c.tagId).name}${c.due ? ' · ' + fmtDate(c.due) : ''}${c.status === 'done' ? ' · done' : ''}`, run:() => editCard(c.id), ic:'☑', c:tagOf(c.tagId).color, k:c.desc}));
+  clients().forEach(c => out.push({g:'Clients', t:c.name, s:c.contact || 'Client', run:() => editClient(c.id), ic:'👤', k:c.notes}));
+  state.docs.forEach(d => out.push({g:'Documents', t:d.title, s:tagOf(d.tagId).name, run:() => { ui.view = 'docs'; ui.docTab = 'docs'; render(); editDoc(d.id); }, ic:'📄', k:d.content}));
+  refs().forEach(r => out.push({g:'References', t:r.title, s:(r.tags||[]).map(x => '#' + x).join(' '), run:() => editRef(r.id), ic:'🎬', k:r.note}));
+  hooks().forEach(h => out.push({g:'Hooks & ideas', t:h.text, s:`Score ${h.score}/10`, run:() => editHook(h.id), ic:'💡', k:h.notes}));
+  state.goals.forEach(g => out.push({g:'Goals', t:g.title, s:`${goalProgress(g).pct}%`, run:() => editGoal(g.id), ic:'🎯'}));
+  books().forEach(b => out.push({g:'Books', t:b.title, s:`${b.page||0}/${b.pages||'?'} pages`, run:() => logPages(b.id), ic:'📖', k:b.author}));
+  vocab().forEach(v => out.push({g:'Words', t:v.word, s:v.mean || '', run:openVocab, ic:'🔤'}));
+  (AG.events || []).forEach(e => out.push({g:'Calendar', t:e.summary || '(No title)', s:`${dayLabel(evDay(e))} · ${evTime(e)}`, run:() => editEvent(e), ic:'📅', c:e._color}));
+  return out;
+}
+function openSpot(){
+  closePanels(); closeModal();
+  if (document.getElementById('spot')) return;
+  const items = spotItems();
+  const el = document.createElement('div'); el.id = 'spot';
+  el.innerHTML = `<div class="sp-box"><div class="sp-in">${MB_ICON.search}<input id="spIn" placeholder="Search tasks, clients, docs, words, events…" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><div class="sp-res" id="spRes"></div></div>`;
+  document.body.appendChild(el);
+  let sel = 0, shown = [];
+  const draw = () => {
+    const q = norm($('#spIn').value.trim());
+    const hit = !q ? items.filter(x => x.g === 'Go to' || x.g === 'Actions').slice(0, 12)
+      : items.map(x => { const t = norm(x.t), k = norm(x.s + ' ' + (x.k || '')); const sc = t.startsWith(q) ? 3 : t.includes(q) ? 2 : k.includes(q) ? 1 : 0; return {...x, sc}; }).filter(x => x.sc).sort((a,b) => b.sc - a.sc);
+    const groups = {}; hit.forEach(x => { (groups[x.g] = groups[x.g] || []).length < 6 && groups[x.g].push(x); });
+    shown = Object.values(groups).flat(); sel = Math.min(sel, Math.max(0, shown.length - 1));
+    $('#spRes').innerHTML = shown.length ? Object.keys(groups).map(g => `<div class="sp-g">${esc(g)}</div>${groups[g].map(x => { const i = shown.indexOf(x); return `<button class="sp-it ${i === sel ? 'on' : ''}" data-spi="${i}"><span class="sp-ic" ${x.c ? `style="--c:${x.c}"` : ''}>${x.ic}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></button>`; }).join('')}`).join('') : '<div class="sp-empty">No results</div>';
+    const on = $('#spRes').querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest'});
+  };
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 180); };
+  const run = i => { const x = shown[i]; if (!x) return; close(); setTimeout(() => x.run(), 60); };
+  $('#spIn').addEventListener('input', () => { sel = 0; draw(); });
+  $('#spIn').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); draw(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); sel = Math.max(0, sel - 1); draw(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); run(sel); }
+    else if (e.key === 'Escape'){ e.preventDefault(); close(); }
+  });
+  el.addEventListener('mousedown', e => { if (!e.target.closest('.sp-box')) close(); });
+  $('#spRes').addEventListener('click', e => { const b = e.target.closest('[data-spi]'); if (b) run(Number(b.dataset.spi)); });
+  draw(); setTimeout(() => $('#spIn').focus(), 20);
+}
+
 /* ---------- year heatmap ---------- */
 function dayScores(){
   const sc = {};
@@ -4970,6 +5544,7 @@ function openMenu(){
   openModal(`<h2>Menu</h2><div class="sheet-list">
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
     <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
+    <button class="sheet-item" data-mi="spot"><b>Search everything</b><span>Tasks, clients, documents, words and events</span></button>
     <button class="sheet-item" data-mi="today"><b>Customize Today</b><span>Choose the blocks and their order</span></button>
     <button class="sheet-item" data-mi="report"><b>Monthly report</b><span>Your month in numbers</span></button>
     <button class="sheet-item" data-mi="portfolio"><b>Portfolio</b><span>Links of your delivered work, ready to copy</span></button>
@@ -4988,7 +5563,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -5682,6 +6257,8 @@ if ('serviceWorker' in navigator && location.protocol==='https:' && !(window.cla
 SY.applying = true; load(); SY.applying = false;
 document.querySelector('.app').appendChild($('#filters')); $('#filters').classList.add('tagbar');
 applyDensity();
+bootScreen();
+macInit();
 render();
 setTimeout(dailyCheck, 1500);
 syncPull(true);
