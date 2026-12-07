@@ -1617,6 +1617,29 @@ a.clc-li,.clc-li[data-clcard]{cursor:pointer}a.clc-li:hover,.clc-li[data-clcard]
 #clBuddy .c3-lbl{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%) translateY(4px);white-space:nowrap;font:600 12px var(--ui,system-ui);color:#fff;background:rgba(20,24,34,.92);padding:4px 9px;border-radius:8px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 #clBuddy:hover .c3-lbl,#clBuddy:focus-visible .c3-lbl{opacity:1;transform:translateX(-50%)}
 body.cl-on #clBuddy,body:not(.mac) #clBuddy{display:none}
+#clAsk{position:fixed;right:20px;bottom:96px;z-index:90;width:min(400px,calc(100vw - 24px));max-height:min(74vh,660px);display:flex;flex-direction:column;border-radius:20px;color:#e6f5ff;overflow:hidden;
+  background:linear-gradient(160deg,#10306e,#061638);box-shadow:0 0 0 1px rgba(120,200,255,.35),0 0 40px rgba(40,140,255,.35),0 30px 80px rgba(0,0,0,.55);animation:clcard .35s cubic-bezier(.2,1.1,.3,1)}
+.ca-h{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}.ca-h > div{flex:1;min-width:0}
+.ca-h .c3{font-size:3.4px;flex:none}.ca-h .c3-shadow{display:none}
+.ca-h > div > b{display:block;font-size:15px}.ca-h > div > small{display:block;font-size:12.5px;color:#9cc9f2;line-height:1.35}
+.clc-cur{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(120,200,255,.18);color:#bfe6ff;font-weight:800;font-size:12px}
+.ca-x{border:0;background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
+.ca-out{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 12px}
+.ca-out .cl-card{animation:none;box-shadow:0 0 0 1px rgba(80,170,255,.15);margin:4px 0 8px;padding:12px 14px}.ca-out .clc-h{font-size:18px}.ca-out .clc-clock{font-size:44px}
+.ca-msg{font-size:14px;line-height:1.45;margin:6px 2px 10px;color:#dff0ff}
+.ca-chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 8px}
+.ca-chips button{border:0;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:600;color:#dff3ff;background:rgba(120,190,255,.14);box-shadow:inset 0 0 0 1px rgba(120,200,255,.3);cursor:pointer}
+.ca-chips button:hover{background:rgba(120,190,255,.26)}
+.ca-in{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid rgba(120,200,255,.15)}
+.ca-in input{flex:1;min-width:0;border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;outline:none}
+.ca-in input:focus{box-shadow:inset 0 0 0 1px rgba(120,200,255,.6)}
+.ca-mic,.ca-go{border:0;border-radius:12px;width:42px;flex:none;background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}.ca-go{background:linear-gradient(135deg,#0a84ff,#25c2ff)}
+body.cl-on #clAsk{display:none}
+@media (max-width:979px){
+  body:not(.mac):not(.cl-on) #clBuddy{display:block;left:10px;right:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:4px}
+  #clAsk{left:10px;right:10px;width:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 200px)}
+}
+
 /* Claudinho: modals over the briefing stay light and responsive */
 body:has(#cl) .overlay,body:has(#cl) .overlay.open{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,6,24,.72)}
 body:has(#cl) .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0e1828!important}
@@ -4217,6 +4240,7 @@ document.addEventListener('keydown', e => {
   if ((k === 'f' || k === 'F') && (state.timer || state.pomo)){ openFocusMode(); return; }
   if (k === 'w' || k === 'W'){ weekReview(); return; }
   if (k === 'b' || k === 'B'){ e.preventDefault(); openClaudinho(true); return; }
+  if (k === 'c' || k === 'C'){ e.preventDefault(); clAsk(); return; }
   if (k === 'r' || k === 'R'){ if (ui.view === 'today') openRings(); return; }
   if (k === '?'){ $('#helpBtn').click(); }
 });
@@ -5702,7 +5726,8 @@ function clLoad(){
   if (CL.loading) return CL.loading;
   const pick = (name, fn) => fn().then(v => { CL.data[name] = v; }, e => { CL.data[name] = null; CL.data[name + 'Err'] = (e && e.message) || 'error'; });
   CL.data = {};
-  CL.loading = Promise.all([pick('lit', clLiturgy), pick('wx', clWeather), pick('news', clNews), pick('mail', clMail)]);
+  CL.loading = Promise.all([pick('lit', clLiturgy), pick('wx', clWeather), pick('news', clNews), pick('mail', clMail), pick('fx', clFx)]);
+  CL.loadedAt = Date.now();
   return CL.loading;
 }
 
@@ -5753,12 +5778,90 @@ function clTips(f){
 const clCard = (k, h, body, extra) => `<div class="cl-card ${extra || ''}"><div class="clc-k">${k}</div><div class="clc-h">${h}</div><div class="clc-b">${body}</div></div>`;
 const clLi = (ic, main, sub, attrs) => `<div class="clc-li" ${attrs || ''}><span class="clc-ic">${ic}</span><span><b>${esc(main)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
 const clVerse = s => String(s || '').replace(/(^|[\s"“(])\d{1,3}(?=[A-Za-zÀ-ú"“—–-])/g, '$1').replace(/\s+/g, ' ').trim();
+const CL_FX = {USD:['<i class="clc-cur">$</i>','Dólar'], EUR:['<i class="clc-cur">€</i>','Euro'], GBP:['<i class="clc-cur">£</i>','Libra esterlina']};
+async function clFx(){
+  const k = 'cavern.cl.fx', c = clLS(k); if (c && Date.now() - c.at < 30*60000) return c.data;
+  let data = [];
+  try {
+    const r = await clTimeout(fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,GBP-BRL'), 8000); if (!r.ok) throw new Error('fx');
+    const d = await r.json(); data = ['USD','EUR','GBP'].map(id => { const x = d[id + 'BRL']; return x && {id, v:Number(x.bid), ch:Number(x.pctChange)}; }).filter(x => x && x.v > 0);
+  } catch(e){
+    const r = await clTimeout(fetch('https://open.er-api.com/v6/latest/BRL'), 8000); const d = await r.json();
+    data = ['USD','EUR','GBP'].filter(id => d.rates && d.rates[id]).map(id => ({id, v:1 / d.rates[id], ch:null}));
+  }
+  if (!data.length) throw new Error('fx');
+  clLS(k, {at:Date.now(), data}); return data;
+}
+const clReaisC = n => { let r = Math.floor(n), c = Math.round((n - r) * 100); if (c === 100){ r++; c = 0; } return `${r} ${r === 1 ? 'real' : 'reais'}${c ? ` e ${c} ${c === 1 ? 'centavo' : 'centavos'}` : ''}`; };
+const clBR = (n, d = 2) => Number(n).toFixed(d).replace('.', ',');
+const clMins = m => m < 60 ? `${m} min` : `${Math.floor(m/60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
+const clDurPt = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60; return `${h ? clPlural(h, 'hora', 'horas') : ''}${h && r ? ' e ' : ''}${r || !h ? clPlural(r, 'minuto', 'minutos') : ''}`; };
+const clSayTime = at => { const [h, m] = at.split(':').map(Number); return m ? `${h} e ${m}` : `${h} ${h === 1 ? 'hora' : 'horas'}`; };
+function clSlideFx(fx){
+  if (!fx || !fx.length) return null;
+  return {id:'fx', html: clCard('MERCADO · CÂMBIO', 'Cotações agora', fx.map(x => clLi(CL_FX[x.id][0], `${CL_FX[x.id][1]} · R$ ${clBR(x.v)}`, x.ch == null || isNaN(x.ch) ? 'Valor em reais' : `${x.ch >= 0 ? '▲ subindo' : '▼ caindo'} ${clBR(Math.abs(x.ch))}% hoje`)).join('') + '<p class="clc-more">Valor de compra em reais. Fonte: AwesomeAPI.</p>'),
+    speak:'No câmbio: ' + fx.map(x => `${CL_FX[x.id][1].toLowerCase()} a ${clReaisC(x.v)}${x.ch == null || isNaN(x.ch) ? '' : `, ${x.ch >= 0 ? 'subindo' : 'caindo'} ${clBR(Math.abs(x.ch), 1)} por cento`}`).join('; ') + '.'};
+}
+// the plan: what to do from now on, in order, around today's fixed appointments
+function clPlan(f){
+  f = f || clFacts();
+  const now = new Date(), cur = new Date(now); cur.setSeconds(0, 0); cur.setMinutes(Math.ceil(cur.getMinutes() / 15) * 15);
+  const end = new Date(now); end.setHours(22, 30, 0, 0);
+  const evs = f.events.filter(e => e.start && e.start.dateTime && new Date(e.end && e.end.dateTime || e.start.dateTime) > now)
+    .map(e => ({s:new Date(e.start.dateTime), e:new Date(e.end && e.end.dateTime || new Date(e.start.dateTime).getTime() + 3600000), title:e.summary || 'Compromisso'}));
+  const rank = c => (isClientWork(c) ? 0 : 3) + (c.priority === 'urgent' ? 0 : c.priority === 'medium' ? 1 : 2) - (c.pinned ? 1 : 0);
+  const seen = new Set(), list = [];
+  const add = (arr, why) => arr.slice().sort((a, b) => rank(a) - rank(b)).forEach(c => { if (!seen.has(c.id)){ seen.add(c.id); list.push({c, why}); } });
+  add(f.deliveries.filter(c => c.due <= f.t), 'entrega');
+  add(f.overdue, 'atrasada'); add(f.today, 'para hoje'); add(f.follow, 'retomar contato'); add(f.pinned, 'fixada');
+  const hhmm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const items = [], used = [];
+  let left = 0;
+  for (const {c, why} of list){
+    const mins = isClientWork(c) ? 90 : c.priority === 'urgent' ? 60 : 30;
+    let st = new Date(cur), en = new Date(st.getTime() + mins * 60000);
+    for (const ev of evs){ if (st < ev.e && en > ev.s){ st = new Date(ev.e); en = new Date(st.getTime() + mins * 60000); } }
+    if (en > end || now.getHours() >= 22){ left++; continue; }
+    items.push({at:hhmm(st), t:st.getTime(), title:c.title, mins, why, id:c.id});
+    cur.setTime(en.getTime() + 10 * 60000);
+  }
+  evs.forEach(ev => items.push({at:hhmm(ev.s), t:ev.s.getTime(), title:ev.title, ev:true}));
+  items.sort((a, b) => a.t - b.t);
+  return {items, left};
+}
+function clSlidePlan(f){
+  const pl = clPlan(f), tasks = pl.items.filter(x => !x.ev);
+  return {id:'plan', html: clCard('PLANO · A PARTIR DE AGORA', tasks.length ? 'Sugestão de ordem' : 'Nada urgente para encaixar',
+    pl.items.length ? pl.items.slice(0, 8).map(x => clLi(x.ev ? '📅' : '▸', `${x.at} · ${x.title}`, x.ev ? 'Compromisso na agenda' : `${clMins(x.mins)} · ${x.why}`, x.id ? `data-clcard="${x.id}"` : '')).join('') + (pl.left ? `<p class="clc-more">+${pl.left} não cabem até as 22h30: ficam para amanhã.</p>` : '')
+      : '<p class="clc-p">Nenhuma tarefa com prazo para agora. Bom momento para adiantar algo da semana.</p>', 'tall'),
+    speak: tasks.length ? `Minha sugestão de plano: ${tasks.slice(0, 3).map((x, k) => `${['primeiro', 'depois', 'em seguida'][k]}, às ${clSayTime(x.at)}, ${x.title}`).join('; ')}.${pl.left ? ` ${clPlural(pl.left, 'tarefa fica', 'tarefas ficam')} para amanhã.` : ''}` : 'Não há nenhuma tarefa com prazo para agora. Bom momento para adiantar algo da semana.'};
+}
+function clSlideDay(f){
+  f = f || clFacts();
+  const done = state.cards.filter(c => c.status === 'done' && c.doneAt && ymd(new Date(c.doneAt)) === f.t);
+  const st = new Date(); st.setHours(0, 0, 0, 0); const fs = focusStats(st.getTime(), Date.now());
+  const day = F().entries.filter(e => e.date === f.t), inT = day.filter(e => e.type === 'in').reduce((a, e) => a + Number(e.amount || 0), 0), outT = day.filter(e => e.type === 'out').reduce((a, e) => a + Number(e.amount || 0), 0);
+  const pend = f.today.length;
+  return {id:'day', html: clCard('SEU DIA · BALANÇO', done.length ? clPlural(done.length, 'tarefa concluída', 'tarefas concluídas') : 'Nenhuma tarefa concluída hoje',
+    `<div class="clc-row"><span><small>Concluídas</small>${done.length}</span><span><small>Foco</small>${fs.total >= 60000 ? fmtDur(fs.total) : '0m'}</span><span><small>Entrou</small><em class="ok">${money(inT)}</em></span><span><small>Saiu</small><em class="bad">${money(outT)}</em></span></div>`
+    + done.slice(0, 4).map(c => clLi('✅', c.title, '')).join('') + (pend ? `<p class="clc-more">${clPlural(pend, 'tarefa de hoje ficou', 'tarefas de hoje ficaram')} para amanhã.</p>` : ''), 'tall'),
+    speak:`Fechando o dia: ${done.length ? `você concluiu ${clPlural(done.length, 'tarefa', 'tarefas')}` : 'hoje nenhuma tarefa foi marcada como concluída'}${fs.total >= 60000 ? ` e ficou ${clDurPt(fs.total)} em foco` : ''}.${inT ? ` Entraram ${clReais(inT)} hoje.` : ''}${outT ? ` Saíram ${clReais(outT)}.` : ''} ${pend ? `${clPlural(pend, 'tarefa de hoje ficou', 'tarefas de hoje ficaram')} para amanhã.` : 'Nada de hoje ficou pendente.'}`};
+}
+function clSlideTomorrow(f){
+  const tk = f.live.filter(c => c.due === addDays(1)), ev = f.tomorrowEv;
+  return {id:'agenda', html: clCard('AGENDA · AMANHÃ', ev.length || tk.length ? `${clPlural(ev.length, 'compromisso', 'compromissos')} e ${clPlural(tk.length, 'tarefa', 'tarefas')}` : 'Amanhã livre',
+    ev.slice(0, 4).map(e => clLi(`<i class="clc-dot" style="background:${e._color || '#5ac8fa'}"></i>`, e.summary || '(Sem título)', evTime(e).replace('All day', 'Dia todo'))).join('')
+    + tk.slice(0, 4).map(c => clLi(isClientWork(c) ? '🎬' : '☑️', c.title, c.priority === 'urgent' ? 'Urgente' : 'Tarefa', `data-clcard="${c.id}"`)).join('')
+    + (!ev.length && !tk.length ? '<p class="clc-p">Nada marcado para amanhã ainda.</p>' : ''), 'tall'),
+    speak: ev.length || tk.length ? `Para amanhã: ${ev.slice(0, 2).map(e => `${e.start && e.start.dateTime ? 'às ' + clSayTime(e.start.dateTime.slice(11, 16)) + ', ' : ''}${e.summary || 'um compromisso'}`).concat(tk.slice(0, 3).map(c => c.title)).join('; ')}.` : 'Amanhã ainda não tem nada marcado.'};
+}
 const clFirst = (s, max) => { const parts = s.match(/[^.!?]+[.!?]+/g) || [s]; let out = ''; for (const p of parts){ if ((out + p).length > max && out) break; out += p; } return out.trim(); };
 function clBuild(){
   const cf = clCfg(), name = cf.name || '', f = clFacts(), now = new Date(), D = CL.data, S = [];
   const h = now.getHours(), m = now.getMinutes();
+  const night = h >= 18 || h < 4;
   const hs = `${h} ${h === 1 ? 'hora' : 'horas'}${m ? ` e ${m} ${m === 1 ? 'minuto' : 'minutos'}` : ' em ponto'}`;
-  const lit = D.lit;
+  const lit = D.lit && typeof D.lit.liturgia === "string" ? D.lit : null;
   // 1 hello and time
   S.push({id:'hello', html: clCard('PODEROSO CLAUDINHO · AGORA', `${clGreet()}${name ? ', ' + esc(name) : ''}!`,
     `<div class="clc-clock">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}</div><p class="clc-p">${CL_PT_DAYS[now.getDay()]}, ${now.getDate()} de ${CL_PT_MONTHS[now.getMonth()]} de ${now.getFullYear()}</p>${lit ? `<p class="clc-lit"><i style="background:${({Branco:'#f5f5f5',Verde:'#30d158',Roxo:'#8e44ad',Vermelho:'#ff453a',Rosa:'#ff8fb1'})[lit.cor] || '#5ac8fa'}"></i>${esc(lit.liturgia)}</p>` : ''}`),
@@ -5769,11 +5872,11 @@ function clBuild(){
     const ex = clFirst(clVerse(ev.texto), 330);
     S.push({id:'pray', html: clCard('MOMENTO DE ORAÇÃO · PALAVRA DE DEUS', `Evangelho · ${esc(ev.referencia)}`,
       `${ps && ps.refrao ? `<p class="clc-ps">“${esc(ps.refrao)}”<small>${esc(String(ps.referencia || '').replace(/^(Sl|Salmo)\s*/i, 'Salmo '))}</small></p>` : ''}<p class="clc-p">${esc(ex)}</p>${col ? `<p class="clc-pr"><b>Oração do dia</b>${esc(col)}</p>` : ''}<button class="cl-link" data-clgospel>Ler o Evangelho completo</button>`, 'tall'),
-      speak:`Vamos começar com Deus. ${ps && ps.refrao ? `O salmo de hoje diz: ${ps.refrao} ` : ''}${ev.titulo ? ev.titulo.replace('Proclamação do', 'Do') + '.' : 'Do Evangelho.'} ${ex} Palavra da Salvação. ${col ? `Rezemos. ${col} Amém.` : ''}`});
+      speak:`${night ? 'Vamos terminar o dia com Deus.' : 'Vamos começar com Deus.'} ${ps && ps.refrao ? `O salmo de hoje diz: ${ps.refrao} ` : ''}${ev.titulo ? ev.titulo.replace('Proclamação do', 'Do') + '.' : 'Do Evangelho.'} ${ex} Palavra da Salvação. ${col ? `Rezemos. ${col} Amém.` : ''}`});
   } else {
     const prayers = ['Santo Anjo do Senhor, meu zeloso guardador, se a ti me confiou a piedade divina, sempre me rege, me guarda, me governa e me ilumina. Amém.', 'Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.', 'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém.'];
     const p = prayers[now.getDate() % prayers.length];
-    S.push({id:'pray', html: clCard('MOMENTO DE ORAÇÃO', 'Vamos começar com Deus', `<p class="clc-p">${esc(p)}</p>`), speak:`Vamos começar com Deus. ${p}`});
+    S.push({id:'pray', html: clCard('MOMENTO DE ORAÇÃO', 'Vamos começar com Deus', `<p class="clc-p">${esc(p)}</p>`), speak:`${night ? 'Vamos terminar o dia com Deus.' : 'Vamos começar com Deus.'} ${p}`});
   }
   // 3 weather
   const wx = D.wx;
@@ -5784,9 +5887,10 @@ function clBuild(){
       <div class="clc-row"><span><small>Máx</small>${Math.round(mx)}°</span><span><small>Mín</small>${Math.round(mn)}°</span><span><small>Chuva</small>${rain ?? 0}%</span><span><small>Vento</small>${Math.round(c.wind_speed_10m)} km/h</span></div>`),
       speak:`Em ${cf.city || 'sua cidade'}, agora faz ${Math.round(c.temperature_2m)} graus, ${desc}. A máxima será de ${Math.round(mx)} e a mínima de ${Math.round(mn)} graus. A chance de chuva é de ${rain ?? 0} por cento.${rain >= 60 ? ' Leve um guarda-chuva.' : ''}`});
   }
+  { const fxs = clSlideFx(D.fx); if (fxs) S.push(fxs); }
   // 4 agenda
   const evs = f.events;
-  S.push({id:'agenda', html: clCard('AGENDA · HOJE', evs.length ? clPlural(evs.length, 'compromisso', 'compromissos') : 'Agenda livre',
+  if (night) S.push(clSlideTomorrow(f)); else S.push({id:'agenda', html: clCard('AGENDA · HOJE', evs.length ? clPlural(evs.length, 'compromisso', 'compromissos') : 'Agenda livre',
     evs.length ? evs.slice(0, 5).map(e => clLi(`<i class="clc-dot" style="background:${e._color || '#5ac8fa'}"></i>`, e.summary || '(Sem título)', evTime(e).replace('All day', 'Dia todo'))).join('') + (evs.length > 5 ? `<p class="clc-more">+${evs.length - 5} mais</p>` : '')
       : `<p class="clc-p">Nenhum compromisso registrado para hoje.${f.tomorrowEv.length ? ` Amanhã: ${esc(f.tomorrowEv[0].summary || '')}.` : ''}</p>`),
     speak: evs.length ? `Na agenda de hoje você tem ${clPlural(evs.length, 'compromisso', 'compromissos')}. ${evs.slice(0, 3).map(e => `${e.start && e.start.dateTime ? 'Às ' + e.start.dateTime.slice(11,16).replace(':', ' e ') + ', ' : ''}${e.summary || 'sem título'}`).join('. ')}.`
@@ -5802,6 +5906,7 @@ function clBuild(){
     S.push({id:'mail', html: clCard('COMUNICAÇÕES · E-MAIL', 'Gmail ainda não conectado', `<p class="clc-p">Atualize o script do Google uma vez e eu passo a ler seu Gmail aqui, direto do seu aparelho.</p><button class="cl-link" data-clset>Conectar o Gmail</button>`),
       speak:'Ainda não consigo ler seu Gmail. Quando quiser, conecte nas minhas configurações.'});
   }
+  if (night) S.push(clSlideDay(f));
   // 6 priorities
   const pr = [];
   f.billsSoon.forEach(x => pr.push({ic:x.due < f.t ? '🔴' : '🧾', t:`${x.b.name} · ${money(x.b.amount)}`, s: x.due < f.t ? 'Conta atrasada' : x.due === f.t ? 'Conta vence hoje' : 'Conta vence ' + clDate(x.due), say:`a conta ${x.b.name} ${x.due < f.t ? 'está atrasada' : x.due === f.t ? 'vence hoje' : 'vence dia ' + parseDate(x.due).getDate()}`}));
@@ -5809,9 +5914,10 @@ function clBuild(){
   f.overdue.filter(c => !f.deliveries.includes(c)).slice(0, 3).forEach(c => pr.push({ic:'⏰', t:c.title, s:'Atrasada desde ' + clDate(c.due), id:c.id, say:`atrasada: ${c.title}`}));
   f.follow.slice(0, 2).forEach(c => pr.push({ic:'↩️', t:c.title, s:'Retomar contato hoje', id:c.id, say:`retomar contato: ${c.title}`}));
   f.today.filter(c => !f.deliveries.includes(c)).slice(0, 3).forEach(c => pr.push({ic:c.pinned ? '⭐' : '☑️', t:c.title, s:'Para hoje', id:c.id, say:c.title}));
-  S.push({id:'prio', html: clCard('PRIORIDADES · HOJE', pr.length ? 'Pedem sua atenção' : 'Tudo em ordem',
+  S.push({id:'prio', html: clCard(night ? 'PENDÊNCIAS · PARA RESOLVER' : 'PRIORIDADES · HOJE', pr.length ? 'Pedem sua atenção' : 'Tudo em ordem',
     pr.length ? pr.slice(0, 6).map(x => clLi(x.ic, x.t, x.s, x.id ? `data-clcard="${x.id}"` : '')).join('') + (pr.length > 6 ? `<p class="clc-more">+${pr.length - 6} mais</p>` : '') : '<p class="clc-p">Nenhuma tarefa atrasada, nenhuma conta vencendo. Bom momento para adiantar algo importante.</p>', 'tall'),
     speak: pr.length ? `Suas prioridades: ${pr.slice(0, 4).map(x => x.say).join('. ')}.${f.overdue.length > 3 ? ` No total, ${clPlural(f.overdue.length, 'tarefa atrasada', 'tarefas atrasadas')}.` : ''}` : 'Nenhuma tarefa atrasada e nenhuma conta vencendo. Tudo em ordem.'});
+  if (!night) S.push(clSlidePlan(f));
   // 7 money
   const bal = balance();
   S.push({id:'money', html: clCard('FINANÇAS · ' + CL_PT_MONTHS[now.getMonth()].toUpperCase(), money(bal), `<p class="clc-p" style="margin-top:-4px">Saldo atual</p>
@@ -5831,8 +5937,8 @@ function clBuild(){
   S.push({id:'tips', html: clCard('LEITURA DO CLAUDINHO', tips.length ? 'Observações para você' : 'Nenhuma observação', tips.length ? tips.slice(0, 6).map(x => clLi(x.ic, x.t, '')).join('') : '<p class="clc-p">Você está em dia. Continue assim.</p>', 'tall'),
     speak: tips.length ? `Tenho ${clPlural(tips.length, 'observação', 'observações')} para você. ${tips.slice(0, 2).map(x => x.t).join(' ')}` : 'Não tenho observações hoje. Você está em dia.'});
   // 10 end
-  S.push({id:'end', html: clCard('PODEROSO CLAUDINHO', 'Tenha um dia abençoado', `<p class="clc-p">Estou aqui sempre que precisar. Que Deus abençoe o seu trabalho hoje.</p><div class="clc-btns"><button class="cl-btn pri" data-clgo>Entrar no Cavern</button><button class="cl-btn" data-clagain>Ouvir de novo</button></div>`),
-    speak:'Isso é tudo por agora. Tenha um dia abençoado, e que Deus abençoe o seu trabalho. Estou aqui quando precisar.'});
+  S.push({id:'end', html: clCard('PODEROSO CLAUDINHO', night ? 'Tenha uma boa noite' : 'Tenha um dia abençoado', `<p class="clc-p">${night ? 'Estou aqui sempre que precisar. Que Deus abençoe o seu descanso.' : 'Estou aqui sempre que precisar. Que Deus abençoe o seu trabalho hoje.'}</p><div class="clc-btns"><button class="cl-btn pri" data-clgo>Entrar no Cavern</button><button class="cl-btn" data-clagain>Ouvir de novo</button></div>`),
+    speak: night ? 'Isso é tudo por hoje. Tenha uma boa noite, e que Deus abençoe o seu descanso. Estou aqui quando precisar.' : 'Isso é tudo por agora. Tenha um dia abençoado, e que Deus abençoe o seu trabalho. Estou aqui quando precisar.'});
   return S;
 }
 
@@ -5840,10 +5946,12 @@ function clBuild(){
 let CL_VOICES = [];
 function clVoices(){ try { CL_VOICES = speechSynthesis.getVoices() || []; } catch(e){ CL_VOICES = []; } return CL_VOICES; }
 if (typeof speechSynthesis !== 'undefined'){ clVoices(); try { speechSynthesis.addEventListener('voiceschanged', clVoices); } catch(e){} }
+const CL_MALE = /antonio|ant[oô]nio|daniel|donato|f[aá]bio|humberto|j[uú]lio|nicolau|val[eé]rio|thiago|macerio|male\b|masculin/i;
+const CL_PITCH = .88;
 function clVoice(){
   const vs = CL_VOICES.length ? CL_VOICES : clVoices(), pt = vs.filter(v => /^pt[-_]BR/i.test(v.lang));
-  const want = clLS('cavern.cl.voice');
-  return pt.find(v => v.name === want) || pt.find(v => /natural|online|neural/i.test(v.name)) || pt.find(v => /google/i.test(v.name)) || pt[0] || vs.find(v => /^pt/i.test(v.lang)) || null;
+  const want = clLS('cavern.cl.voice2'), male = pt.filter(v => CL_MALE.test(v.name)), nat = v => /natural|online|neural/i.test(v.name);
+  return pt.find(v => v.name === want) || male.find(nat) || male[0] || pt.find(nat) || pt.find(v => /google/i.test(v.name)) || pt[0] || vs.find(v => /^pt/i.test(v.lang)) || null;
 }
 const clCanSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' && clCfg().voice !== false && !CL.muted;
 function clStopVoice(){ CL.gen++; clearTimeout(CL.timer); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch(e){} CL.speaking = false; clTalk(false); }
@@ -5871,7 +5979,7 @@ function clSay(text, done){
   chunks.forEach((c, k) => {
     const u = new SpeechSynthesisUtterance(c);
     if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR';
-    u.rate = rate; u.pitch = 1.02;
+    u.rate = rate; u.pitch = CL_PITCH;
     u.onstart = () => { if (gen === CL.gen) clCaption(c); };
     u.onboundary = () => { CL.level = 1; };
     if (k === chunks.length - 1) u.onend = () => setTimeout(finish, 60);
@@ -5928,7 +6036,7 @@ function clOrb(){
 /* ---------- screen ---------- */
 function openClaudinho(startNow){
   if (document.getElementById('cl')) return;
-  closeModal(); if (typeof closePanels === 'function' && MAC.on) closePanels();
+  clAskClose(); closeModal(); if (typeof closePanels === 'function' && MAC.on) closePanels();
   const b = document.getElementById('boot'); if (b) b.remove();
   CL.open = true; CL.reading = false; CL.started = false; CL.i = 0; CL.paused = false; CL.muted = false; CL.level = 0; CL.lv = 0; CL.loading = null;
   const cf = clCfg(), el = document.createElement('div'); el.id = 'cl';
@@ -6080,6 +6188,8 @@ function clListen(){
     if (/para|pausa|silencio/.test(t)) return clPauseNow();
     if (/entrar|fechar|sair|obrigad/.test(t)) return closeClaudinho();
     if (/resumo|ver tudo|escrito/.test(t)) return clReadAll();
+    if (/cota|dolar|euro|libra|cambio|moeda/.test(t)){ const k = CL.slides.findIndex(s => s.id === 'fx'); if (k >= 0) return clGo(k); }
+    if (/plano/.test(t)){ const k = CL.slides.findIndex(s => s.id === 'plan'); if (k >= 0) return clGo(k); }
     if (/noticia/.test(t)){ const k = CL.slides.findIndex(s => s.id.startsWith('news')); if (k >= 0) return clGo(k); }
     if (/clima|tempo/.test(t)){ const k = CL.slides.findIndex(s => s.id === 'wx'); if (k >= 0) return clGo(k); }
     if (/agenda/.test(t)){ const k = CL.slides.findIndex(s => s.id === 'agenda'); if (k >= 0) return clGo(k); }
@@ -6111,7 +6221,7 @@ function clSettings(){
   openModal(`<h2>Poderoso Claudinho</h2>
     <div class="field"><label>Como devo te chamar</label><input id="cls-name" value="${esc(cf.name || '')}" placeholder="Seu nome"></div>
     <div class="field"><label>Sua cidade (para o clima)</label><div style="display:flex;gap:8px"><input id="cls-city" value="${esc(cf.city || '')}" placeholder="Ex.: São Paulo" style="flex:1"><button class="btn" id="cls-find">Buscar</button></div><small class="fin-help" id="cls-cityok">${cf.lat != null ? 'Localização salva ✓' : 'Só o nome da cidade é enviado ao serviço de clima.'}</small></div>
-    ${vs.length ? `<div class="field"><label>Voz</label><select id="cls-voice">${vs.map(v => `<option ${cur && cur.name === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>` : '<p class="fin-help">Este aparelho não tem voz em português instalada; o Claudinho mostra o texto na tela.</p>'}
+    ${vs.length ? `<div class="field"><label>Voz</label><select id="cls-voice">${vs.map(v => `<option value="${esc(v.name)}" ${cur && cur.name === v.name ? 'selected' : ''}>${esc(v.name)}${CL_MALE.test(v.name) ? ' · masculina' : ''}</option>`).join('')}</select><small class="fin-help">No Edge aparece a voz masculina natural “Antonio”, a mais fluida.</small></div>` : '<p class="fin-help">Este aparelho não tem voz em português instalada; o Claudinho mostra o texto na tela.</p>'}
     <div class="field"><label>Velocidade da voz</label><select id="cls-rate">${[[1,'Normal'],[1.3,'Rápida'],[1.6,'Mais rápida'],[1.9,'Turbo']].map(([r, n]) => `<option value="${r}" ${Math.abs(clRate() - r) < .05 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="cl-check"><input type="checkbox" id="cls-voiceon" ${cf.voice !== false ? 'checked' : ''}> Falar em voz alta</label>
     <label class="cl-check"><input type="checkbox" id="cls-read" ${cf.read ? 'checked' : ''}> Ao abrir, mostrar o resumo escrito direto (sem esperar a voz)</label>
@@ -6131,22 +6241,109 @@ function clSettings(){
       } catch(e){ ok.textContent = 'Sem conexão com o serviço de clima agora.'; }
     };
     const mb = m.querySelector('#cls-mail'); if (mb) mb.onclick = () => { closeModal(); setTimeout(() => openBridgeSetup(!!b), 200); };
-    m.querySelector('#cls-test').onclick = () => { const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice', s.value); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${clGreet()}! Eu sou o Poderoso Claudinho. É nesta velocidade que eu vou falar.`); const v = clVoice(); if (v){ u.voice = v; u.lang = v.lang; } u.rate = Number(m.querySelector('#cls-rate').value) || 1.3; speechSynthesis.speak(u); } catch(e){ toast('Este aparelho não fala em voz alta'); } };
+    m.querySelector('#cls-test').onclick = () => { const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice2', s.value); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${clGreet()}! Eu sou o Poderoso Claudinho. É nesta velocidade que eu vou falar.`); const v = clVoice(); if (v){ u.voice = v; u.lang = v.lang; } u.pitch = CL_PITCH; u.rate = Number(m.querySelector('#cls-rate').value) || 1.3; speechSynthesis.speak(u); } catch(e){ toast('Este aparelho não fala em voz alta'); } };
     m.querySelector('#cls-ok').onclick = () => {
       cf.name = m.querySelector('#cls-name').value.trim(); cf.voice = m.querySelector('#cls-voiceon').checked; cf.auto = m.querySelector('#cls-auto').checked;
       cf.rate = Number(m.querySelector('#cls-rate').value) || 1.3; cf.read = m.querySelector('#cls-read').checked;
-      const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice', s.value);
+      const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice2', s.value);
       CL.muted = cf.voice === false; const mu = document.getElementById('clMute'); if (mu) mu.textContent = CL.muted ? '🔇' : '🔊';
       save(); closeModal(); toast('Claudinho atualizado');
       if (CL.open && CL.started){ CL.loading = null; clLoad().then(() => { if (!CL.open) return; CL.slides = clBuild(); }); }
     };
   });
 }
+// Ask Claudinho: a small panel that is always one click (or the C key) away
+function clSpeak1(text){
+  if (!clCanSpeak()) return;
+  try { speechSynthesis.cancel(); const v = clVoice(), r = clRate(); clChunks(text).forEach(c => { const u = new SpeechSynthesisUtterance(c); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR'; u.rate = r; u.pitch = CL_PITCH; speechSynthesis.speak(u); }); } catch(e){}
+}
+const CA_SAY = [
+  [/plano|o que (eu )?fa[cz]o|proxim|agora/, 'plan'], [/cota|dolar|euro|libra|cambio|moeda/, 'fx'], [/clima|tempo|chuv|temperatura|frio|calor/, 'wx'],
+  [/saldo|financ|dinheiro|gast|assinat|conta(s)? a pagar/, 'money'], [/agenda|compromisso|reuni/, 'agenda'], [/e-?mail|gmail/, 'mail'],
+  [/prioridad|urgent|atrasad|pendenc/, 'prio'], [/noticia/, 'news'], [/reza|oracao|evangelho|palavra|liturgia|salmo/, 'pray'],
+  [/resumo do dia|balanco|como foi|fechar o dia/, 'day'], [/briefing|bom dia|boa noite|boa tarde/, 'brief'], [/amanha/, 'tomorrow']];
+async function caAnswer(k){
+  const out = document.getElementById('caOut'); if (!out) return;
+  if (k === 'brief'){ clAskClose(); return openClaudinho(true); }
+  out.innerHTML = '<p class="ca-msg">Um instante…</p>';
+  let sl = null;
+  try {
+    if (k === 'plan') sl = clSlidePlan(clFacts());
+    else if (k === 'day') sl = clSlideDay(clFacts());
+    else if (k === 'tomorrow') sl = clSlideTomorrow(clFacts());
+    else if (k === 'fx') sl = clSlideFx(await clFx());
+    else {
+      if (!CL.loading || Date.now() - (CL.loadedAt || 0) > 10*60000) CL.loading = null;
+      try { await clTimeout(clLoad(), 9000); } catch(e){}
+      const all = clBuild(); sl = all.find(x => x.id === k) || all.find(x => x.id.startsWith(k));
+    }
+  } catch(e){ sl = null; }
+  if (!document.getElementById('caOut')) return;
+  if (!sl){
+    const why = k === 'wx' ? 'Ainda não sei sua cidade. Abra minhas configurações e busque a cidade.' : k === 'news' ? 'As notícias chegam pela sincronização. Ligue o Sync para eu trazer as notícias.' : k === 'fx' ? 'Não consegui buscar as cotações agora. Confira sua internet.' : 'Não encontrei essa informação agora.';
+    out.innerHTML = `<p class="ca-msg">${esc(why)}</p>`; return clSpeak1(why);
+  }
+  out.innerHTML = sl.html; out.scrollTop = 0; clSpeak1(sl.speak);
+}
+function caText(v){
+  const out = document.getElementById('caOut'); if (!out || !v.trim()) return;
+  const t = norm(v).trim(), make = /^(cri(a|ar)|adicion(a|ar)|anot(a|ar)|lembr(a|ar|e)|nova tarefa|tarefa)/.test(t);
+  // a question or a short command is a request; anything longer reads as a task to create
+  const asking = !make && (/\?$/.test(t) || /^(qual|quais|como|quanto|quantos|quanta|mostr|me mostr|me d|ver |abr|o que|tem |cade|e o |e a |preciso saber|fala|diz)/.test(t) || t.split(/\s+/).length <= 3);
+  const mq = !make && !/\?$/.test(t) && parseMoney(v);
+  const hit = !mq && asking && CA_SAY.find(([re]) => re.test(t)); if (hit) return caAnswer(hit[1]);
+  if (mq){ addMoney(mq); const m = `Anotei: ${mq.type === 'in' ? 'entrada' : 'gasto'} de ${money(mq.amount)}${mq.desc ? ', ' + mq.desc : ''}.`; out.innerHTML = `<p class="ca-msg">✅ ${esc(m)}</p>`; return clSpeak1(m); }
+  const q = parseQuick(v.replace(/^(cri(a|ar)|adicion(a|ar)|anot(a|ar)|lembr(a|ar|e)(-me)?( de)?|nova tarefa:?|tarefa:?)\s+/i, ''));
+  if (!q.title){ out.innerHTML = '<p class="ca-msg">Não entendi. Tente “plano”, “dólar”, “clima” ou escreva uma tarefa.</p>'; return; }
+  out.innerHTML = `<p class="ca-msg">Quer que eu crie esta tarefa?</p><div class="cl-card"><div class="clc-h" style="font-size:16px;margin:0">${esc(q.title)}</div><p class="clc-p">${esc(tagOf(q.tagId).name)}${q.due ? ' · ' + esc(clDate(q.due)) : ''}${q.priority === 'urgent' ? ' · Urgente' : ''}</p><div class="clc-btns"><button class="cl-btn pri" data-ca-add>Criar tarefa</button><button class="cl-btn" data-ca-no>Não</button></div></div>`;
+  out.querySelector('[data-ca-add]').onclick = () => {
+    state.cards.push({id:uid(), title:q.title, desc:'', tagId:q.tagId, priority:q.priority, due:q.due, status:'todo', checklist:[], createdAt:Date.now(), doneAt:null});
+    save(); render(); sfx('add');
+    const m = `Pronto, criei a tarefa ${q.title}${q.due ? ' para ' + clDate(q.due) : ''}.`; out.innerHTML = `<p class="ca-msg">✅ ${esc(m)}</p>`; clSpeak1(m);
+  };
+  out.querySelector('[data-ca-no]').onclick = () => { out.innerHTML = '<p class="ca-msg">Tudo bem. Em que mais posso ajudar?</p>'; };
+}
+function clAskClose(){ const p = document.getElementById('clAsk'); if (p) p.remove(); try { speechSynthesis.cancel(); } catch(e){} }
+function clAsk(){
+  if (document.getElementById('clAsk')) return clAskClose();
+  if (CL.open) return;
+  const cf = clCfg(), p = document.createElement('div'); p.id = 'clAsk'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Poderoso Claudinho');
+  const h = new Date().getHours(), night = h >= 18 || h < 4;
+  p.innerHTML = `<div class="ca-h">${CL_3D_HTML}<div><b>Poderoso Claudinho</b><small>${esc(clGreet())}${cf.name ? ', ' + esc(cf.name) : ''}! Como posso ajudar?</small></div><button class="ca-x" data-ca-x aria-label="Fechar">✕</button></div>
+    <div class="ca-out" id="caOut"><p class="ca-msg">Toque num atalho ou escreva o que precisa: “plano”, “dólar”, “gravar vídeo amanhã”, “mercado 85”…</p></div>
+    <div class="ca-chips">${(night ? [['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['pray','🙏 Evangelho']] : [['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['prio','⚡ Prioridades'],['money','💰 Finanças'],['wx','🌦 Clima']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
+    <form class="ca-in" autocomplete="off"><input id="caIn" placeholder="Peça algo ao Claudinho…" enterkeyhint="send"><button class="ca-mic" type="button" data-ca-mic aria-label="Falar">🎙️</button><button class="ca-go" type="submit" aria-label="Enviar">↵</button></form>`;
+  document.body.appendChild(p);
+  p.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('[data-ca-x]')) return clAskClose();
+    const c = t.closest('[data-ca]'); if (c) return caAnswer(c.dataset.ca);
+    const cc = t.closest('[data-clcard]'); if (cc){ const id = cc.dataset.clcard; clAskClose(); return editCard(id); }
+    if (t.closest('[data-clgospel]')) return caAnswer('pray');
+    if (t.closest('[data-clset]')){ clAskClose(); return clSettings(); }
+    if (t.closest('[data-ca-mic]')){
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition, out = document.getElementById('caOut');
+      if (!R){ out.innerHTML = '<p class="ca-msg">Este navegador não me deixa ouvir. Escreva aqui embaixo.</p>'; return; }
+      try { speechSynthesis.cancel(); } catch(e){}
+      const r = new R(); r.lang = 'pt-BR'; r.interimResults = false; out.innerHTML = '<p class="ca-msg">🎙️ Pode falar…</p>';
+      r.onresult = ev => { const said = ev.results[0][0].transcript; document.getElementById('caIn').value = said; caText(said); };
+      r.onerror = () => { out.innerHTML = '<p class="ca-msg">Não ouvi direito. Tente de novo ou escreva.</p>'; };
+      try { r.start(); } catch(e){}
+    }
+  });
+  p.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('caIn'); const v = i.value; i.value = ''; caText(v); });
+  p.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); clAskClose(); } });
+  setTimeout(() => { const i = document.getElementById('caIn'); if (i && !isPhone()) i.focus(); }, 60);
+}
+document.addEventListener('pointerdown', e => {
+  const p = document.getElementById('clAsk'); if (!p || !e.target || !e.target.closest) return;
+  if (!e.target.closest('#clAsk') && !e.target.closest('#clBuddy') && !e.target.closest('#overlay')) clAskClose();
+}, true);
 function clBuddy(){
   if (document.getElementById('clBuddy') || window.claude) return;
   const b = document.createElement('button'); b.id = 'clBuddy'; b.setAttribute('aria-label', 'Claudinho');
-  b.innerHTML = CL_3D_HTML + '<span class="c3-lbl">Claudinho · B</span>';
-  b.onclick = () => openClaudinho(false);
+  b.innerHTML = CL_3D_HTML + '<span class="c3-lbl">Poderoso Claudinho · C</span>';
+  b.onclick = () => clAsk();
   document.body.appendChild(b);
 }
 function clAuto(){
