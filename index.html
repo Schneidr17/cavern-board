@@ -5646,7 +5646,7 @@ $('#importFile').onchange = e => {
     ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
     pulses = pulses.filter(p => now - p.t0 < p.dur);
     pulses.forEach(p => {
-      const k = (now - p.t0)/p.dur, rr = (.04 + k*(p.big ? 1.1 : .7))*R, x = p.x*SCALE, y = p.y*SCALE;
+      const k = Math.min(1, Math.max(0, (now - p.t0)/p.dur)), rr = (.04 + k*(p.big ? 1.1 : .7))*R, x = p.x*SCALE, y = p.y*SCALE;
       const g = ctx.createRadialGradient(x, y, rr*.72, x, y, rr);
       g.addColorStop(0, 'rgba(120,230,180,0)'); g.addColorStop(.85, `rgba(140,235,200,${(p.big ? .34 : .24)*(1-k)})`); g.addColorStop(1, 'rgba(120,230,180,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
