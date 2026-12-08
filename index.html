@@ -4344,7 +4344,7 @@ const SFX = {
 };
 const SND_LS = 'cavernboard.sound';
 const sndPrefs = () => { try { return JSON.parse(localStorage.getItem(SND_LS)) || {}; } catch(e){ return {}; } };
-const soundOn = () => { const p = sndPrefs(); return p.on === undefined ? !reduceMotion() : !!p.on; };
+const soundOn = () => { const p = sndPrefs(); return p.on === undefined ? true : !!p.on; };
 function setSound(on){ try { localStorage.setItem(SND_LS, JSON.stringify({...sndPrefs(), on})); } catch(e){} }
 const sndPool = {};
 function sndInit(){
@@ -5946,15 +5946,38 @@ function clBuild(){
 let CL_VOICES = [];
 function clVoices(){ try { CL_VOICES = speechSynthesis.getVoices() || []; } catch(e){ CL_VOICES = []; } return CL_VOICES; }
 if (typeof speechSynthesis !== 'undefined'){ clVoices(); try { speechSynthesis.addEventListener('voiceschanged', clVoices); } catch(e){} }
-const CL_MALE = /antonio|ant[oô]nio|daniel|donato|f[aá]bio|humberto|j[uú]lio|nicolau|val[eé]rio|thiago|macerio|male\b|masculin/i;
+const CL_MALE = /felipe|antonio|ant[oô]nio|daniel|donato|f[aá]bio|humberto|j[uú]lio|nicolau|val[eé]rio|thiago|macerio|male\b|masculin/i;
 const CL_PITCH = .88;
 function clVoice(){
   const vs = CL_VOICES.length ? CL_VOICES : clVoices(), pt = vs.filter(v => /^pt[-_]BR/i.test(v.lang));
   const want = clLS('cavern.cl.voice2'), male = pt.filter(v => CL_MALE.test(v.name)), nat = v => /natural|online|neural/i.test(v.name);
   return pt.find(v => v.name === want) || male.find(nat) || male[0] || pt.find(nat) || pt.find(v => /google/i.test(v.name)) || pt[0] || vs.find(v => /^pt/i.test(v.lang)) || null;
 }
-const clCanSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' && clCfg().voice !== false && !CL.muted;
-function clStopVoice(){ CL.gen++; clearTimeout(CL.timer); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch(e){} CL.speaking = false; clTalk(false); }
+const clCanSpeak = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' && clCfg().voice !== false && !CL.muted && !CL.blocked;
+// iPhone: the app's sounds use the "ambient" audio session, which the silent switch mutes.
+// While Claudinho talks, switch to "playback" so his voice comes out; back to ambient when he stops.
+function clAudio(on){ try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'ambient'; } catch(e){} }
+// a cancel() right before speak() makes Safari drop the new speech: cancel only when needed, and wait a moment after
+function clHush(){
+  try {
+    if (typeof speechSynthesis === 'undefined') return false;
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    if (speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); CL.hushAt = Date.now(); return true; }
+  } catch(e){}
+  return false;
+}
+const clAfterHush = fn => { const w = 120 - (Date.now() - (CL.hushAt || 0)); w > 0 ? setTimeout(fn, w) : fn(); };
+// the first speech must start inside the tap itself (iPhone rule)
+function clUnlock(text){
+  if (!clCanSpeak()) return;
+  clAudio(true);
+  try { clHush(); const u = new SpeechSynthesisUtterance(text || 'Ok.'); const v = clVoice(); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR'; u.rate = clRate(); u.pitch = CL_PITCH; speechSynthesis.speak(u); CL.unlocked = true; } catch(e){}
+}
+function clBlocked(err){
+  CL.blocked = true;
+  toast('Não consegui falar em voz alta (' + (err || 'bloqueado') + '). Confira o volume e toque em ▶ para tentar de novo.');
+}
+function clStopVoice(){ CL.gen++; clearTimeout(CL.timer); clHush(); CL.speaking = false; clTalk(false); }
 const clRate = () => { const r = Number(clCfg().rate); return r >= .7 && r <= 2.2 ? r : 1.3; };
 function clChunks(text){
   // whole sentences, joined up to ~190 characters: few pauses, and short enough for Chrome's voices
@@ -5975,17 +5998,25 @@ function clSay(text, done){
     return step();
   }
   const v = clVoice(), total = chunks.join(' ').length;
+  clAudio(true);
+  let started = false;
   // all pieces go in the queue at once, so there is no gap between sentences
-  chunks.forEach((c, k) => {
+  clAfterHush(() => { if (gen !== CL.gen) return; chunks.forEach((c, k) => {
     const u = new SpeechSynthesisUtterance(c);
     if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR';
     u.rate = rate; u.pitch = CL_PITCH;
-    u.onstart = () => { if (gen === CL.gen) clCaption(c); };
+    u.onstart = () => { started = true; if (gen === CL.gen) clCaption(c); };
     u.onboundary = () => { CL.level = 1; };
     if (k === chunks.length - 1) u.onend = () => setTimeout(finish, 60);
-    u.onerror = ev => { if (gen === CL.gen && !/interrupted|canceled/.test(ev && ev.error || '')) finish(); };
+    u.onerror = ev => {
+      const er = ev && ev.error || '';
+      if (gen !== CL.gen || /interrupted|canceled/.test(er)) return;
+      // blocked by the browser: keep going with captions only instead of skipping every card
+      if (/not-allowed|audio-busy|audio-hardware|synthesis-unavailable|synthesis-failed/.test(er) && !started){ clBlocked(er); try { speechSynthesis.cancel(); } catch(e){} CL.speaking = false; return clSay(text, done); }
+      finish();
+    };
     try { speechSynthesis.speak(u); } catch(e){}
-  });
+  }); });
   // safety net: some browsers never report the end
   CL.timer = setTimeout(() => { if (gen === CL.gen && !ended){ try { speechSynthesis.cancel(); } catch(e){} finish(); } }, 6000 + total * 95 / rate);
 }
@@ -6090,7 +6121,7 @@ async function clBegin(){
   document.getElementById('cl').classList.add('on');
   clStatus('PREPARANDO'); clCaption('Um instante, estou reunindo as informações do seu dia…');
   // unlock the voice inside the tap, before anything async
-  try { if (clCanSpeak()){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch(e){}
+  CL.blocked = false; clUnlock('Um instante, estou reunindo as informações do seu dia.');
   try { await clTimeout(clLoad(), 9000); } catch(e){}
   if (!CL.open) return;
   CL.slides = clBuild(); clGo(0);
@@ -6128,9 +6159,9 @@ function clGo(i){
   CL.i = i; clShow(s, i);
   clSay(s.speak, () => { if (!CL.paused && CL.i === i && i < CL.slides.length - 1) CL.timer = setTimeout(() => clGo(i + 1), 220); });
 }
-function clNextSlide(){ if (CL.i < CL.slides.length - 1){ CL.paused = false; clPauseBtn(); clGo(CL.i + 1); } }
+function clNextSlide(){ if (CL.i < CL.slides.length - 1){ CL.paused = false; clPauseBtn(); if (CL.blocked){ CL.blocked = false; clUnlock(' '); } clGo(CL.i + 1); } }
 function clPauseNow(){ if (!CL.started) return; CL.paused = true; clStopVoice(); clStatus('PAUSADO'); clPauseBtn(); }
-function clTogglePause(){ if (!CL.started) return; if (CL.paused){ CL.paused = false; clPauseBtn(); clGo(CL.i); } else clPauseNow(); }
+function clTogglePause(){ if (!CL.started) return; if (CL.paused){ CL.paused = false; clPauseBtn(); if (CL.blocked || !CL.unlocked){ CL.blocked = false; clUnlock(' '); } clGo(CL.i); } else clPauseNow(); }
 function clPauseBtn(){ const b = document.getElementById('clPause'); if (b) b.textContent = CL.paused ? '▶' : '⏸'; }
 // the card in focus shrinks into the tray, like a stack of notes on the desk
 function clShow(s, i){
@@ -6158,7 +6189,7 @@ function clShow(s, i){
 }
 function closeClaudinho(){
   const el = document.getElementById('cl'); if (!el) return;
-  CL.open = false; CL.reading = false; clStopVoice(); cancelAnimationFrame(CL.raf); clearTimeout(CL.idle); clearInterval(CL.clk); removeEventListener('resize', clResize);
+  CL.open = false; CL.reading = false; clStopVoice(); clAudio(false); cancelAnimationFrame(CL.raf); clearTimeout(CL.idle); clearInterval(CL.clk); removeEventListener('resize', clResize);
   try { if (CL.rec) CL.rec.abort(); } catch(e){}
   document.body.classList.remove('cl-on'); el.classList.add('out'); setTimeout(() => el.remove(), 450);
 }
@@ -6241,7 +6272,19 @@ function clSettings(){
       } catch(e){ ok.textContent = 'Sem conexão com o serviço de clima agora.'; }
     };
     const mb = m.querySelector('#cls-mail'); if (mb) mb.onclick = () => { closeModal(); setTimeout(() => openBridgeSetup(!!b), 200); };
-    m.querySelector('#cls-test').onclick = () => { const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice2', s.value); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${clGreet()}! Eu sou o Poderoso Claudinho. É nesta velocidade que eu vou falar.`); const v = clVoice(); if (v){ u.voice = v; u.lang = v.lang; } u.pitch = CL_PITCH; u.rate = Number(m.querySelector('#cls-rate').value) || 1.3; speechSynthesis.speak(u); } catch(e){ toast('Este aparelho não fala em voz alta'); } };
+    m.querySelector('#cls-test').onclick = () => {
+      const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice2', s.value);
+      if (typeof speechSynthesis === 'undefined'){ toast('Este navegador não fala em voz alta'); return; }
+      clAudio(true); clHush(); CL.blocked = false;
+      try {
+        const u = new SpeechSynthesisUtterance(`${clGreet()}! Eu sou o Poderoso Claudinho. É nesta velocidade que eu vou falar.`); const v = clVoice();
+        if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR'; u.pitch = CL_PITCH; u.rate = Number(m.querySelector('#cls-rate').value) || 1.3;
+        let ok = false; u.onstart = () => { ok = true; CL.unlocked = true; };
+        u.onerror = ev => toast('Não saiu som: ' + ((ev && ev.error) || 'erro') + '. Confira o volume e o botão silencioso.');
+        speechSynthesis.speak(u);
+        setTimeout(() => { if (!ok) toast(`Nenhum som começou (${clVoices().filter(x => /^pt/i.test(x.lang)).length} vozes em português). Confira o volume e o botão silencioso.`); }, 3000);
+      } catch(e){ toast('Este aparelho não fala em voz alta'); }
+    };
     m.querySelector('#cls-ok').onclick = () => {
       cf.name = m.querySelector('#cls-name').value.trim(); cf.voice = m.querySelector('#cls-voiceon').checked; cf.auto = m.querySelector('#cls-auto').checked;
       cf.rate = Number(m.querySelector('#cls-rate').value) || 1.3; cf.read = m.querySelector('#cls-read').checked;
@@ -6255,7 +6298,8 @@ function clSettings(){
 // Ask Claudinho: a small panel that is always one click (or the C key) away
 function clSpeak1(text){
   if (!clCanSpeak()) return;
-  try { speechSynthesis.cancel(); const v = clVoice(), r = clRate(); clChunks(text).forEach(c => { const u = new SpeechSynthesisUtterance(c); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR'; u.rate = r; u.pitch = CL_PITCH; speechSynthesis.speak(u); }); } catch(e){}
+  clAudio(true); clHush();
+  clAfterHush(() => { try { const v = clVoice(), r = clRate(); clChunks(text).forEach(c => { const u = new SpeechSynthesisUtterance(c); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'pt-BR'; u.rate = r; u.pitch = CL_PITCH; speechSynthesis.speak(u); }); } catch(e){} });
 }
 const CA_SAY = [
   [/plano|o que (eu )?fa[cz]o|proxim|agora/, 'plan'], [/cota|dolar|euro|libra|cambio|moeda/, 'fx'], [/clima|tempo|chuv|temperatura|frio|calor/, 'wx'],
@@ -6303,7 +6347,7 @@ function caText(v){
   };
   out.querySelector('[data-ca-no]').onclick = () => { out.innerHTML = '<p class="ca-msg">Tudo bem. Em que mais posso ajudar?</p>'; };
 }
-function clAskClose(){ const p = document.getElementById('clAsk'); if (p) p.remove(); try { speechSynthesis.cancel(); } catch(e){} }
+function clAskClose(){ const p = document.getElementById('clAsk'); if (p) p.remove(); clHush(); if (!CL.open) clAudio(false); }
 function clAsk(){
   if (document.getElementById('clAsk')) return clAskClose();
   if (CL.open) return;
@@ -6317,7 +6361,7 @@ function clAsk(){
   p.addEventListener('click', e => {
     const t = e.target;
     if (t.closest('[data-ca-x]')) return clAskClose();
-    const c = t.closest('[data-ca]'); if (c) return caAnswer(c.dataset.ca);
+    const c = t.closest('[data-ca]'); if (c){ if (!CL.unlocked) clUnlock(' '); return caAnswer(c.dataset.ca); }
     const cc = t.closest('[data-clcard]'); if (cc){ const id = cc.dataset.clcard; clAskClose(); return editCard(id); }
     if (t.closest('[data-clgospel]')) return caAnswer('pray');
     if (t.closest('[data-clset]')){ clAskClose(); return clSettings(); }
@@ -6331,7 +6375,7 @@ function clAsk(){
       try { r.start(); } catch(e){}
     }
   });
-  p.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('caIn'); const v = i.value; i.value = ''; caText(v); });
+  p.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (!CL.unlocked) clUnlock(' '); const i = document.getElementById('caIn'); const v = i.value; i.value = ''; caText(v); });
   p.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); clAskClose(); } });
   setTimeout(() => { const i = document.getElementById('caIn'); if (i && !isPhone()) i.focus(); }, 60);
 }
