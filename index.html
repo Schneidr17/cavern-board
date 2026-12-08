@@ -289,7 +289,6 @@ a.ag-row:hover{border-color:rgba(10,132,255,.45);transform:translateX(2px)}
 .ag-connect p{margin:0 0 12px;color:var(--muted)}
 .ag-connect div{display:flex;gap:8px;flex-wrap:wrap}
 .ag-frame{width:100%;height:70vh;min-height:460px;border:0;border-radius:16px;background:#fff}
-#bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 .app{position:relative;z-index:1}
 .overlay,.confirm,.toast{z-index:80}
 /* Top 3 */
@@ -486,6 +485,8 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .play.on{color:#fff;background:var(--grad)}
 .spent{align-self:center;color:var(--muted);font-size:13px}
 .card .live{color:#8fd3ff}
+.night-banner{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(191,90,242,.35);background:linear-gradient(135deg,rgba(60,40,120,.35),rgba(20,20,50,.35))}
+.night-banner span{flex:1;min-width:180px;opacity:.85;font-size:13.5px}.night-banner.off{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 .review-banner{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(10,132,255,.4);background:linear-gradient(135deg,rgba(10,132,255,.18),rgba(100,210,255,.06));color:inherit}
 .review-banner b{font-family:var(--display)} .review-banner span{font-size:12.5px;color:var(--muted)}
 .wr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:6px}
@@ -625,9 +626,6 @@ nav.views button.active{background:transparent!important;box-shadow:none!importa
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body{font-family:var(--font);background:#050a12;letter-spacing:-.005em}
 ::selection{background:rgba(10,132,255,.4)}
-#bgRidge{position:fixed;left:-3%;bottom:0;width:106%;height:30vh;z-index:0;pointer-events:none;opacity:.92}
-#bgRidge .rg-back{transform:translateX(calc(var(--px,0px) * .45));transition:transform .4s ease-out}
-#bgRidge .rg-front{transform:translateX(var(--px,0px));transition:transform .4s ease-out}
 
 /* chrome: frosted glass with a light edge */
 header,.modal,.toast,#ptr{background:var(--glass-bg);-webkit-backdrop-filter:blur(34px) saturate(185%);backdrop-filter:blur(34px) saturate(185%);border:.5px solid rgba(255,255,255,.15);box-shadow:var(--glass-hi),0 14px 40px rgba(0,0,0,.38)}
@@ -877,9 +875,7 @@ button.ag-row:hover,a.ag-row:hover{background:rgba(255,255,255,.05);transform:no
   .month{padding:10px}
   .focus-live em{font-size:22px}
   .vh-cmp{grid-template-columns:1fr}
-  #bgRidge{height:24vh}
-}
-@media (prefers-reduced-motion:reduce){ #bgRidge .rg-back,#bgRidge .rg-front{transition:none} }
+  }
 header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2}
 #menuBtn svg{stroke-width:3.4}
 .qt-btn{margin:0 0 12px}
@@ -1198,8 +1194,6 @@ html{scroll-behavior:smooth}
 @keyframes fabglow{50%{box-shadow:0 12px 34px rgba(10,132,255,.6),0 0 0 6px rgba(10,132,255,.08),inset 0 1px 0 rgba(255,255,255,.3)}}
 .brand::before{animation:logofloat 6s ease-in-out infinite}
 @keyframes logofloat{50%{transform:translateY(-2px) rotate(-2deg)}}
-#bgRidge{animation:ridge 18s ease-in-out infinite alternate}
-@keyframes ridge{to{transform:translateY(-8px) scaleY(1.03)}}
 
 /* agenda: the current time pulses, events slide in */
 .wk-now{animation:nowpulse 2s ease-in-out infinite}
@@ -1215,7 +1209,7 @@ nav.views button.active svg{animation:tabbounce .5s cubic-bezier(.2,1.7,.4,1)}
 @media (min-width:761px){ nav.views button.active svg{animation:none} }
 
 @media (prefers-reduced-motion:reduce){
-  .ripple,.bar i::after,.focus.running::before,.hello h1,.fab,.brand::before,#bgRidge,.wk-now,.wk-ev,.rings-btn.full,.eng-sw.on,.focus-live em,.mday.today .mnum,.hab.on .hab-ic,nav.views button.active svg,.view.active{animation:none!important}
+  .ripple,.bar i::after,.focus.running::before,.hello h1,.fab,.brand::before,.wk-now,.wk-ev,.rings-btn.full,.eng-sw.on,.focus-live em,.mday.today .mnum,.hab.on .hab-ic,nav.views button.active svg,.view.active{animation:none!important}
   .tilting{transform:none!important}
 }
 /* ===================== LUX: luminous glass ===================== */
@@ -1235,7 +1229,6 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 90% at 50% 40%,transparent 55%,rgba(2,5,10,.6) 100%)}
 
-#bgfx,#bgRidge{z-index:0}
 .app{z-index:2}
 
 /* luminous gradient edge on every panel */
@@ -1328,8 +1321,7 @@ nav.views button.active svg{filter:drop-shadow(0 0 8px rgba(120,210,255,.9))}
 @media (prefers-reduced-motion:reduce){ .btn.primary::before{display:none} }
 /* ===================== macOS desktop (PC) ===================== */
 body.mac{overflow:hidden;height:100vh}
-body.mac #bgRidge{height:42vh}
-body.mac .fab,body.mac .toast{display:none!important}
+body.mac body.mac .fab,body.mac .toast{display:none!important}
 
 /* menu bar: a floating glass pill */
 #menubar{position:fixed;top:8px;left:10px;right:10px;height:34px;z-index:70;display:flex;align-items:center;gap:1px;padding:0 8px;border-radius:14px;color:#fff;font-size:13.5px;user-select:none;
@@ -1352,6 +1344,11 @@ body.mac .fab,body.mac .toast{display:none!important}
 .mb-chip.live span{font-family:var(--rounded);font-weight:700;font-variant-numeric:tabular-nums}
 .mb-chip.live small{opacity:.8;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes blink{50%{opacity:.25}}
+.mb-goal em{position:relative;display:block;width:64px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:visible}
+.mb-goal em i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#30d158}
+.mb-goal.low em i{background:#ffd60a}.mb-goal.hit em i{background:linear-gradient(90deg,#30d158,#64d2ff)}
+.mb-goal em s{position:absolute;top:-2px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:#fff;opacity:.7}
+.mb-goal span{font-variant-numeric:tabular-nums;font-weight:600}
 .mb-clock{padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mb-clock:hover{background:rgba(255,255,255,.14)!important}
 .mb-menu{position:fixed;top:46px;z-index:76;min-width:240px;padding:6px;border-radius:12px;color:#fff;font-size:13.5px;
@@ -1528,7 +1525,7 @@ body.fm-on #macWin,body.fm-on #dock,body.fm-on #menubar,body.fm-on #macWidgets,b
 @keyframes bootbar{to{width:100%}}
 @media (prefers-reduced-motion:reduce){ .dk,.dk .tip,#macWin.animating{transition:none!important} .nt,.mb-menu,.sp-box{animation:none!important} }
 /* ===================== Poderoso Claudinho ===================== */
-body.cl-on #macWin,body.cl-on #dock,body.cl-on #menubar,body.cl-on #macWidgets,body.cl-on #notifs,body.cl-on .app,body.cl-on header,body.cl-on #bgRidge,body.cl-on #bgfx,body.cl-on nav.views,body.cl-on .fab{visibility:hidden}
+body.cl-on #macWin,body.cl-on #dock,body.cl-on #menubar,body.cl-on #macWidgets,body.cl-on #notifs,body.cl-on .app,body.cl-on header,body.cl-on nav.views,body.cl-on .fab{visibility:hidden}
 body:has(#cl) .overlay,body:has(#cl) .confirm{z-index:260}body:has(#cl) #notifs,body:has(#cl) .toast{z-index:270}
 #cl{position:fixed;inset:0;z-index:240;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#dff3ff;
   background:radial-gradient(80% 70% at 50% 42%,#0b3a9e 0%,#06205e 38%,#020a24 75%,#01040f 100%);animation:clin .6s ease;font-family:var(--font)}
@@ -1659,7 +1656,7 @@ body.cl-on #clAsk{display:none}
 }
 
 /* ===================== Olho de Gavião (world globe) ===================== */
-body.hk-on #macWin,body.hk-on #dock,body.hk-on #menubar,body.hk-on #macWidgets,body.hk-on #notifs,body.hk-on .app,body.hk-on header,body.hk-on #bgRidge,body.hk-on #bgfx,body.hk-on nav.views,body.hk-on .fab,body.hk-on #clBuddy,body.hk-on #clAsk{visibility:hidden}
+body.hk-on #macWin,body.hk-on #dock,body.hk-on #menubar,body.hk-on #macWidgets,body.hk-on #notifs,body.hk-on .app,body.hk-on header,body.hk-on nav.views,body.hk-on .fab,body.hk-on #clBuddy,body.hk-on #clAsk{visibility:hidden}
 #hawk{position:fixed;inset:0;z-index:240;color:#e6f5ff;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,#0b2148,#030814 68%);animation:hkin .45s ease}
 @keyframes hkin{from{opacity:0}}
 #hawk.out{opacity:0;transition:opacity .35s ease}
@@ -1717,7 +1714,6 @@ body.hk-on #macWin,body.hk-on #dock,body.hk-on #menubar,body.hk-on #macWidgets,b
 .cls-ai{margin:12px 0;padding:12px;border-radius:12px;background:rgba(127,127,127,.08)}
 .cls-ai input[type=password]{width:100%}
 /* still macOS-style wallpaper (no animation behind the windows) */
-#bgfx,#bgRidge{display:none!important}
 html{background:#000}
 body,body.mac{background:#000 url('wall/mac.webp') center/cover no-repeat fixed!important}
 @media (max-aspect-ratio:4/5){body,body.mac{background-image:url('wall/mac-phone.webp')!important;background-attachment:scroll!important}}
@@ -1770,8 +1766,6 @@ body:has(#overlay.open) #cl *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
-<canvas id="bgfx" aria-hidden="true"></canvas>
-<svg id="bgRidge" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a44" stop-opacity=".55"/><stop offset="1" stop-color="#07050a"/></linearGradient><linearGradient id="rgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061a22" stop-opacity=".9"/><stop offset="1" stop-color="#07050a"/></linearGradient></defs><path class="rg-back" fill="url(#rgA)" d="M0 170 C120 120 200 150 300 110 C400 70 470 120 560 95 C660 68 740 130 840 100 C940 70 1030 120 1200 90 L1200 300 L0 300 Z"/><path class="rg-front" fill="url(#rgB)" d="M0 230 C140 190 230 220 340 185 C450 150 520 210 640 180 C760 150 860 215 980 190 C1080 170 1140 200 1200 185 L1200 300 L0 300 Z"/></svg>
 <div class="app">
   <header>
     <div class="brand">Cavern<span>Board</span></div>
@@ -2034,8 +2028,10 @@ function renderToday(){
     ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
     ${isTouch() && !(state.tips && state.tips.swipe) ? '<div class="hold-tip">Tip: swipe a task right to finish it, left to start the timer. Press and hold for more options.</div>' : ''}
-    ${todayLayout().filter(x => x.on).map(x => BL[x.id]()).join('\n')}`;
-  if (qv){ $('#quickIn').value = qv; quickPreview(); } if (qf) $('#quickIn').focus();
+    ${nightBanner()}
+    ${(nightOn() ? [{id:'habits'}, {id:'tomorrow'}] : todayLayout().filter(x => x.on)).map(x => BL[x.id]()).join('\n')}`;
+  nightCheck();
+  if (qv && $('#quickIn')){ $('#quickIn').value = qv; quickPreview(); } if (qf && $('#quickIn')) $('#quickIn').focus();
   fxAfterToday(rd);
 }
 
@@ -3991,7 +3987,6 @@ function celebrate(target, big){
   else if (target && typeof target.x === 'number'){ x = target.x; y = target.y; }
   if (big){ if (since('lastBig') < 1500) return; ui.lastBig = Date.now(); }
   burst(x, y, big); haptic(); if (big) sfx('big');
-  if (window.__wall) window.__wall.pulse(x, y, big);
 }
 // check pops, then the task is marked done
 function completeFx(id, el){
@@ -4306,7 +4301,6 @@ function afterRender(){
   const root = document.getElementById('view-' + ui.view); if (!root) return;
   animateCounts(root, entering);
   placeNavInd();
-  if (window.__wall) window.__wall.view(ui.view);
   checkLevel();
   document.querySelectorAll('.heat-scroll').forEach(el => { el.scrollLeft = el.scrollWidth; });
   if (entering) stagger(root);
@@ -5323,9 +5317,32 @@ function editEngEntry(id){
   });
 }
 
+/* ---------- night mode: work ends at 20:30; until 5:00 Today shows only habits and tomorrow ---------- */
+const NIGHT_FROM = 20*60 + 30, NIGHT_TO = 5*60;
+function nightKey(){ const d = new Date(); if (d.getHours()*60 + d.getMinutes() < NIGHT_TO) d.setDate(d.getDate() - 1); return ymd(d); }
+function nightTime(){ const d = new Date(), m = d.getHours()*60 + d.getMinutes(); return m >= NIGHT_FROM || m < NIGHT_TO; }
+function nightOn(){ if (!nightTime()) return false; try { return localStorage.getItem('cavern.night.off') !== nightKey(); } catch(e){ return true; } }
+function nightBanner(){
+  if (!nightTime()) return '';
+  return nightOn()
+    ? '<div class="night-banner"><b>🌙 Night mode</b><span>Work ended at 20:30. Only your habits and tomorrow until morning.</span><button class="btn ghost sm" id="nightOff">Show everything</button></div>'
+    : '<div class="night-banner off"><span>Night mode is off for tonight.</span><button class="btn ghost sm" id="nightBack">🌙 Turn it back on</button></div>';
+}
+let NIGHT_WAS = null;
+function nightCheck(){
+  document.body.classList.toggle('night', nightOn());
+  const t = nightTime(), turned = NIGHT_WAS === false && t;
+  NIGHT_WAS = t;                         // set first: renderToday() below calls back in here
+  if (turned && nightOn()){ try { macNotify({title:'🌙 Boa noite', body:'Work ended. Only habits and tomorrow until morning.'}); } catch(e){} if (ui.view === 'today') renderToday(); }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#nightOff')){ try { localStorage.setItem('cavern.night.off', nightKey()); } catch(err){} renderToday(); }
+  else if (e.target.closest('#nightBack')){ try { localStorage.removeItem('cavern.night.off'); } catch(err){} renderToday(); }
+});
+
 /* ---------- Today: you choose the blocks and their order ---------- */
 const TODAY_BLOCKS = [
-  {id:'quick', name:'Quick add'}, {id:'habits', name:'Daily habits'}, {id:'focus', name:'Work timer'}, {id:'stats', name:'Counters'},
+  {id:'quick', name:'Quick add'}, {id:'habits', name:'Daily habits'}, {id:'stats', name:'Counters'},
   {id:'top3', name:'Top 3 today'}, {id:'deliver', name:'Client deliveries'}, {id:'follow', name:'Follow-ups'},
   {id:'overdue', name:'Overdue'}, {id:'today', name:'Today'}, {id:'tomorrow', name:'Tomorrow'}
 ];
@@ -5430,10 +5447,7 @@ function dockItems(){
     {id:'v:finance', name:'Finances', html:dkIcon('g-fin', navSvg('finance'))},
     {sep:true},
     {id:'t:timer', name:'Focus timer', html:dkIcon('g-timer', '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5v3"/></svg>')},
-    {id:'t:spot', name:'Search everything · Ctrl K', html:dkIcon('g-spot', MB_ICON.search)},
-    {id:'t:msgs', name:'Messages', html:dkIcon('g-msg', '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>')},
-    {id:'t:quote', name:'Quick quote', html:dkIcon('g-quote', '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h3.5"/></svg>')},
-    {id:'t:level', name:'Level and rewards', html:dkIcon('g-level', '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>')}
+    {id:'t:spot', name:'Search everything · Ctrl K', html:dkIcon('g-spot', MB_ICON.search)}
   ];
 }
 function dockBadges(){
@@ -5452,7 +5466,7 @@ function dockAction(id, el){
   if (el && !reduceMotion()){ el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
   if (id === 'app'){ if (MAC.win.min) restoreWin(); else minimizeWin(); return; }
   if (id.startsWith('v:')){ ui.view = id.slice(2); if (MAC.win.min) restoreWin(); render(); return; }
-  if (id === 't:timer'){ if (state.timer || state.pomo) return openFocusMode(); ui.view = 'today'; if (MAC.win.min) restoreWin(); render(); setTimeout(() => { const b = $('#quickTimer'); if (b) b.click(); }, 60); return; }
+  if (id === 't:timer') return openFocusMode();
   if (id === 't:cl') return openClaudinho(true);
   if (id === 't:hk') return openHawk();
   if (id === 't:spot') return openSpot();
@@ -5492,6 +5506,7 @@ function renderMenubar(){
     ${Object.keys(menus()).map(k => `<button class="mb-item ${k === 'Cavern' ? 'mb-app' : ''} ${MAC.menu === k ? 'open' : ''}" data-mb="${k}">${k}</button>`).join('')}
     <span class="mb-right">
       ${running ? `<button class="mb-chip live" id="mbTimer" title="Focus mode"><i></i><span data-mbclock>${mmss(elapsed())}</span><small>${esc(running.title.slice(0,22))}</small></button>` : ''}
+      ${mbGoalHTML()}
       <button class="mb-chip" id="mbLevel" title="Level">${badgeSVG(lv, 16)}<span>Lv ${lv}</span></button>
       <button class="mb-ic ${SY.busy ? 'busy' : ''} ${SY.error ? 'err' : ''}" id="mbSync" title="${esc(syncLabel())}">${MB_ICON.cloud}</button>
       <span class="mb-ic deco">${MB_ICON.wifi}</span><span class="mb-ic deco">${MB_ICON.battery}</span>
@@ -5499,6 +5514,15 @@ function renderMenubar(){
       <button class="mb-ic" id="mbCC" title="Control Center">${MB_ICON.control}</button>
       <button class="mb-clock" id="mbClock" data-mbtime>${clockLabel()}</button>
     </span>`;
+}
+// month income goal: a thin bar in the menubar (click to open Finances, or to set the goal)
+function mbGoalHTML(){
+  const g = Number(F().incomeGoal) || 0, mk = monthKey();
+  if (!g) return `<button class="mb-chip mb-goal" id="mbGoal" title="Set an income goal for the month"><span>🎯 Month goal</span></button>`;
+  const got = F().entries.filter(e => e.type === 'in' && (e.date||'').slice(0,7) === mk).reduce((a,e)=>a+Number(e.amount||0),0);
+  const now = new Date(), last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const pct = Math.min(100, Math.round(got / g * 100)), pace = Math.min(100, now.getDate() / last * 100);
+  return `<button class="mb-chip mb-goal ${got >= g ? 'hit' : pct >= pace ? 'ok' : 'low'}" id="mbGoal" title="Month goal: ${money(got)} of ${money(g)} · ${pct >= pace ? 'ahead of pace' : 'behind pace'}"><span>${pct}%</span><em><i style="width:${pct}%"></i><s style="left:${pace}%"></s></em></button>`;
 }
 const clockLabel = () => { const d = new Date(); return `${d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'})}&nbsp;&nbsp;${d.toLocaleTimeString('en-US',{hour:'2-digit', minute:'2-digit'})}`; };
 function openMbMenu(name, btn){
@@ -5677,6 +5701,7 @@ function macInit(){
     const m = e.target.closest('[data-mb]'); if (m){ e.stopPropagation(); if (MAC.menu === m.dataset.mb) return closePanels(); return openMbMenu(m.dataset.mb, m); }
     if (e.target.closest('#mbTimer')) return openFocusMode();
     if (e.target.closest('#mbLevel')) return openLevel();
+    if (e.target.closest('#mbGoal')){ if (!Number(F().incomeGoal)) return editIncomeGoal(); ui.view = 'finance'; if (MAC.win.min) restoreWin(); return render(); }
     if (e.target.closest('#mbSync')) return openSync();
     if (e.target.closest('#mbSpot')) return openSpot();
     if (e.target.closest('#mbCC')){ e.stopPropagation(); return document.getElementById('ccPanel') ? closePanels() : openCC(); }
@@ -5721,6 +5746,8 @@ function macInit(){
   setInterval(() => { const c = document.querySelector('[data-mbclock]'); if (c && state.timer) c.textContent = mmss(elapsed()); const w = document.querySelector('[data-wgrun]'); if (w && state.timer) w.textContent = fmClock(fmSessionMs()); }, 1000);
   setTimeout(() => {
     const t = todayStr(), live = state.cards.filter(c => c.status !== 'done'), due = live.filter(c => c.due && c.due <= t).length, dl = live.filter(c => isClientWork(c) && c.due && c.due <= addDays(1)).length;
+    // one hello a day: skipped when today's briefing (or an earlier visit) already greeted you
+    try { if (localStorage.getItem('cavern.hello') === t) return; localStorage.setItem('cavern.hello', t); } catch(e){}
     macNotify({title:`${greeting()}!`, body:`${due} task${due===1?'':'s'} for today${dl ? ` · ${dl} client deliver${dl===1?'y':'ies'}` : ''} · ${habits().filter(h => !habitDone(h.id, t)).length} habits to do`});
   }, 1900);
 }
@@ -7085,7 +7112,7 @@ function clAsk(){
   const h = new Date().getHours(), night = h >= 18 || h < 4;
   p.innerHTML = `<div class="ca-h">${CL_3D_HTML}<div><b>Poderoso Claudinho</b><small>${esc(clGreet())}${cf.name ? ', ' + esc(cf.name) : ''}! Como posso ajudar?</small></div><button class="ca-x" data-ca-x aria-label="Fechar">✕</button></div>
     <div class="ca-out" id="caOut"><p class="ca-msg">Fale ou escreva: “vou trabalhar”, “me lembra às 15h de ligar pro cliente”, “quem me deve?”, “cobra o Lucas”, “ideias de reels”, “como está meu Instagram?”, “responde o João dizendo que entrego sexta”, “mercado 85”…</p></div>
-    <div class="ca-chips">${(night ? [['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['rem','⏰ Lembretes'],['insta','📈 Instagram'],['hawk','🌍 Mundo'],['ideas','💡 Ideias'],['owe','💸 Quem me deve'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['pray','🙏 Evangelho'],['mem','🧠 Memória']] : [['plan','🗓 Plano de agora'],['prio','⚡ Prioridades'],['rem','⏰ Lembretes'],['insta','📈 Instagram'],['ideas','💡 Ideias'],['hawk','🌍 Mundo'],['owe','💸 Quem me deve'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['wx','🌦 Clima'],['mem','🧠 Memória']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
+    <div class="ca-chips">${(night ? [['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['rem','⏰ Lembretes'],['owe','💸 Quem me deve'],['hawk','🌍 Mundo'],['pray','🙏 Evangelho']] : [['plan','🗓 Plano de agora'],['prio','⚡ Prioridades'],['rem','⏰ Lembretes'],['owe','💸 Quem me deve'],['brief','▶ Briefing'],['wx','🌦 Clima']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
     <form class="ca-in" autocomplete="off"><input id="caIn" placeholder="Peça algo ao Claudinho…" enterkeyhint="send"><button class="ca-mic" type="button" data-ca-mic aria-label="Falar">🎙️</button><button class="ca-go" type="submit" aria-label="Enviar">↵</button></form>`;
   document.body.appendChild(p);
   p.addEventListener('click', e => {
@@ -7126,7 +7153,8 @@ function clBuddy(){
 }
 function clAuto(){
   if (window.claude || clCfg().auto === false) return;
-  try { if (sessionStorage.getItem('cavern.cl')) return; sessionStorage.setItem('cavern.cl', '1'); } catch(e){ return; }
+  // the automatic briefing opens once a day (the first visit), not on every visit
+  try { const t = todayStr(); if (localStorage.getItem('cavern.hello') === t) return; localStorage.setItem('cavern.hello', t); } catch(e){ return; }
   openClaudinho(false);
 }
 
@@ -7144,8 +7172,16 @@ function openFocusMode(cardId){
     const list = top.concat(open.filter(c => !top.includes(c))).slice(0, 12);
     if (!list.length){ toast('Crie uma tarefa primeiro'); return; }
     if (list.length > 1){
-      openModal(`<h2>Modo Foco</h2><p class="muted" style="margin:0 0 10px">Em que você vai trabalhar?</p><div class="sheet-list">${list.map(c => `<button class="sheet-item" data-fmpick="${c.id}"><b>${esc(c.title)}</b><span>${c.due ? esc(fmtDate(c.due)) : 'Sem prazo'}</span></button>`).join('')}</div>`,
-        m => m.querySelectorAll('[data-fmpick]').forEach(b => b.onclick = () => { closeModal(); setTimeout(() => openFocusMode(b.dataset.fmpick), 200); }));
+      openModal(`<h2>Modo Foco</h2><div class="fm-goal">${goalBarHTML(focusStats(startOfDay(0), Date.now()).total)}</div><p class="muted" style="margin:10px 0">Em que você vai trabalhar?</p><div class="sheet-list">${list.map(c => `<button class="sheet-item" data-fmpick="${c.id}"><b>${esc(c.title)}</b><span>${c.due ? esc(fmtDate(c.due)) : 'Sem prazo'}</span></button>`).join('')}</div>`,
+        m => {
+          m.querySelectorAll('[data-fmpick]').forEach(b => b.onclick = () => { closeModal(); setTimeout(() => openFocusMode(b.dataset.fmpick), 200); });
+          const g = m.querySelector('.fm-goal');
+          g.addEventListener('click', e => {
+            const h = e.target.closest('[data-ghours]');
+            if (h){ dayGoals()[todayStr()] = Number(h.dataset.ghours)*60; save(); toast(`Today's goal: ${h.dataset.ghours}h`); g.innerHTML = goalBarHTML(focusStats(startOfDay(0), Date.now()).total); return; }
+            if (e.target.closest('#setFocusGoal')){ closeModal(); setTimeout(editFocusGoal, 200); }
+          });
+        });
       return;
     }
     id = list[0].id;
@@ -7577,34 +7613,47 @@ function openWall(){
 }
 wallSize(); wallGet().then(b => { if (b) wallApply(b); });
 
-function openMenu(){
+function openMenu(group){
   const n = notifyState();
-  openModal(`<h2>Menu</h2><div class="sheet-list">
-    <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
-    <button class="sheet-item" data-mi="focus"><b>Focus mode</b><span>One task, a big clock and calm sound, nothing else</span></button>
-    <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
-    <button class="sheet-item" data-mi="cl"><b>Claudinho</b><span>Your morning briefing: prayer, weather, agenda, e-mail, news</span></button>
-    <button class="sheet-item" data-mi="hawk"><b>Olho de Gavião</b><span>Spin the globe and read the news of any country</span></button>
-    <button class="sheet-item" data-mi="spot"><b>Search everything</b><span>Tasks, clients, documents, words and events</span></button>
-    <button class="sheet-item" data-mi="today"><b>Customize Today</b><span>Choose the blocks and their order</span></button>
-    <button class="sheet-item" data-mi="report"><b>Monthly report</b><span>Your month in numbers</span></button>
-    <button class="sheet-item" data-mi="portfolio"><b>Portfolio</b><span>Links of your delivered work, ready to copy</span></button>
-    <button class="sheet-item" data-mi="compact"><b>Compact view</b><span>${isCompact() ? 'On · tap to turn off' : 'Off · fits more on the screen'}</span></button>
-    <button class="sheet-item" data-mi="msgs"><b>Messages</b><span>Ready replies for clients, with Copy</span></button>
-    <button class="sheet-item" data-mi="quote"><b>Quick quote</b><span>Price a video from your real R$/h</span></button>
-    <button class="sheet-item" data-mi="level"><b>Level, rewards and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
-    <button class="sheet-item" data-mi="history"><b>Version history</b><span>Bring back your data from an earlier time</span></button>
-    <button class="sheet-item" data-mi="gcal"><b>Google Calendar editing</b><span>${bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern'}</span></button>
-    <button class="sheet-item" data-mi="wall"><b>Wallpaper</b><span>Zoom, or use your own picture (stays only on this device)</span></button>
-    <button class="sheet-item" data-mi="sound"><b>Sounds</b><span>${soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'}</span></button>
-    <button class="sheet-item" data-mi="notify"><b>Notifications</b><span>${esc(n.label)}</span></button>
-    <button class="sheet-item" data-mi="help"><b>How it works</b><span>A quick guide to every tab</span></button>
-    <button class="sheet-item" data-mi="export"><b>Export data</b><span>Copy a backup or move it to another device</span></button>
-    <button class="sheet-item" data-mi="import"><b>Import data</b><span>Paste a backup</span></button>
-    <button class="sheet-item" data-mi="tpl"><b>Checklist templates</b><span>Create and edit your ready-made checklists</span></button>
-    <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
+  const it = (k, t, d) => `<button class="sheet-item" data-mi="${k}"><b>${t}</b><span>${d}</span></button>`;
+  const back = '<button class="sheet-item sheet-back" data-mi="g:"><b>‹ Menu</b><span>Back to the main menu</span></button>';
+  const G = {
+    '': ['Menu', [
+      it('focus', 'Focus mode', 'One task, a big clock and calm sound, nothing else'),
+      it('close', 'Close the day', 'Review today and move what is left to tomorrow'),
+      it('cl', 'Claudinho', 'Your morning briefing: prayer, weather, agenda, e-mail, news'),
+      it('hawk', 'Olho de Gavião', 'Spin the globe and read the news of any country'),
+      it('spot', 'Search everything', 'Tasks, clients, documents, words and events'),
+      it('g:tools', 'Tools ›', 'Messages, quick quote, level, report, portfolio, templates, tags'),
+      it('g:set', 'Settings ›', 'Sync, Today blocks, wallpaper, sounds, notifications, calendar'),
+      it('g:backup', 'Backup ›', 'Export, import and version history'),
+      it('help', 'How it works', 'A quick guide to every tab')]],
+    'tools': ['Tools', [back,
+      it('msgs', 'Messages', 'Ready replies for clients, with Copy'),
+      it('quote', 'Quick quote', 'Price a video from your real R$/h'),
+      it('level', 'Level, rewards and achievements', `Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements`),
+      it('report', 'Monthly report', 'Your month in numbers'),
+      it('portfolio', 'Portfolio', 'Links of your delivered work, ready to copy'),
+      it('tpl', 'Checklist templates', 'Create and edit your ready-made checklists'),
+      it('tags', 'Edit tags', 'Names, colors and descriptions')]],
+    'set': ['Settings', [back,
+      it('sync', 'Sync across devices', esc(syncLabel())),
+      it('today', 'Customize Today', 'Choose the blocks and their order'),
+      it('compact', 'Compact view', isCompact() ? 'On · tap to turn off' : 'Off · fits more on the screen'),
+      it('wall', 'Wallpaper', 'Zoom, or use your own picture (stays only on this device)'),
+      it('sound', 'Sounds', soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'),
+      it('notify', 'Notifications', esc(n.label)),
+      it('gcal', 'Google Calendar editing', bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern')]],
+    'backup': ['Backup', [back,
+      it('export', 'Export data', 'Copy a backup or move it to another device'),
+      it('import', 'Import data', 'Paste a backup'),
+      it('history', 'Version history', 'Bring back your data from an earlier time')]]
+  };
+  const g = G[group || ''] || G[''];
+  openModal(`<h2>${g[0]}</h2><div class="sheet-list">${g[1].join('')}</div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
+      if (k.startsWith('g:')) return setTimeout(() => openMenu(k.slice(2)), 180);
       setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
@@ -8192,112 +8241,6 @@ $('#importFile').onchange = e => {
   r.readAsText(f);
 };
 
-/* ---------- living wallpaper: a macOS-style colour field that follows you ---------- */
-// Red leads on every tab; the other colours change with the tab and the time of day.
-// It follows the mouse or finger, ripples when you finish something, and the ridges move with you.
-(function(){
-  window.__wall = {view(){}, pulse(){}};   // the wallpaper is a still picture now (lighter); kept as no-ops
-  if (true) return;
-  const cv = document.getElementById('bgfx'); if (!cv || !cv.getContext) return;
-  const ctx = cv.getContext('2d'); if (!ctx) return;
-  const still = reduceMotion(), SCALE = 0.4;
-  const PAL = {
-    today:  ['#0a84ff','#30d158','#64d2ff','#5e5ce6','#0fa3c9'],
-    board:  ['#0a84ff','#5e5ce6','#30d158','#64d2ff','#0062cc'],
-    agenda: ['#0a84ff','#64d2ff','#5e5ce6','#30d158','#0fa3c9'],
-    goals:  ['#30d158','#0a84ff','#a8e6ff','#64d2ff','#34c759'],
-    docs:   ['#5e5ce6','#0a84ff','#64d2ff','#30d158','#0062cc'],
-    finance:['#30d158','#0a84ff','#34c759','#64d2ff','#0fa3c9']
-  };
-  const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-  let cur = PAL.today.map(hex), target = cur.map(c => c.slice());
-  const B = [
-    {x:.16, y:.10, r:.66, sx:.9, sy:.6, p:0.0, a:.50},
-    {x:.88, y:.18, r:.56, sx:.6, sy:.8, p:1.7, a:.40},
-    {x:.72, y:.88, r:.62, sx:.7, sy:.5, p:3.1, a:.44},
-    {x:.08, y:.80, r:.52, sx:.5, sy:.7, p:4.4, a:.34},
-    {x:.50, y:.46, r:.44, sx:.8, sy:.6, p:5.6, a:.20}
-  ];
-  let W = 1, H = 1, t = Math.random()*50, raf = 0, last = 0, mx = .5, my = .35, tmx = .5, tmy = .35, pulses = [];
-  const ridge = document.getElementById('bgRidge');
-  function size(){ W = Math.max(2, Math.round(innerWidth*SCALE)); H = Math.max(2, Math.round(innerHeight*SCALE)); cv.width = W; cv.height = H; }
-  function warmth(){ const h = new Date().getHours(); return h < 6 ? -.35 : h < 11 ? .25 : h < 17 ? .1 : h < 21 ? -.1 : -.3; }
-  function draw(now){
-    const R = Math.max(W, H), w = warmth();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = w < 0 ? '#03060d' : '#040a12'; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    B.forEach((b, i) => {
-      const c = cur[i];
-      const x = (b.x + Math.sin(t*b.sx + b.p)*.13 + (mx - .5)*(i % 2 ? .10 : -.07)) * W;
-      const y = (b.y + Math.cos(t*b.sy + b.p)*.11 + (my - .5)*.07) * H;
-      const r = b.r * R * (1 + Math.sin(t*.7 + b.p)*.07);
-      const a = b.a * (1 + w*.25);
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`);
-      g.addColorStop(.5, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a*.38})`);
-      g.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    });
-    // slow light beams falling from the top
-    for (let b = 0; b < 3; b++){
-      ctx.save();
-      ctx.translate(W*(.18 + b*.27) + (mx - .5)*W*.04, -H*.08);
-      ctx.rotate(-.42 + b*.2 + Math.sin(t*5 + b*1.7)*.06);
-      const bw = W*(.05 + b*.025), bg = ctx.createLinearGradient(0, 0, 0, H*1.25);
-      bg.addColorStop(0, `rgba(170,225,255,${.09 + Math.sin(t*7 + b)*.03})`); bg.addColorStop(.6, 'rgba(150,235,200,.025)'); bg.addColorStop(1, 'rgba(150,235,200,0)');
-      ctx.fillStyle = bg; ctx.fillRect(-bw/2, 0, bw, H*1.35);
-      ctx.restore();
-    }
-    // flowing aurora ribbons
-    for (let k = 0; k < 2; k++){
-      const c = cur[k+1], baseY = H*(.26 + k*.24), amp = H*(.07 + k*.03), lw = H*(.17 - k*.05);
-      const gr = ctx.createLinearGradient(0, 0, W, 0);
-      gr.addColorStop(0, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`); gr.addColorStop(.5, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${.17 - k*.04})`); gr.addColorStop(1, `rgba(${c[0]|0},${c[1]|0},${c[2]|0},0)`);
-      ctx.strokeStyle = gr; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath();
-      for (let x = -20; x <= W + 20; x += 6){
-        const y = baseY + Math.sin(x/W*Math.PI*2*(1 + k*.5) + t*(9 + k*5) + k*2) * amp + Math.sin(x/W*9 - t*14) * amp*.22 + (my - .5)*H*.06;
-        if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-    const lx = mx*W, ly = my*H, lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, R*.3);
-    lg.addColorStop(0, 'rgba(120,200,255,.16)'); lg.addColorStop(1, 'rgba(120,200,255,0)');
-    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
-    pulses = pulses.filter(p => now - p.t0 < p.dur);
-    pulses.forEach(p => {
-      const k = Math.min(1, Math.max(0, (now - p.t0)/p.dur)), rr = (.04 + k*(p.big ? 1.1 : .7))*R, x = p.x*SCALE, y = p.y*SCALE;
-      const g = ctx.createRadialGradient(x, y, rr*.72, x, y, rr);
-      g.addColorStop(0, 'rgba(120,230,180,0)'); g.addColorStop(.85, `rgba(140,235,200,${(p.big ? .34 : .24)*(1-k)})`); g.addColorStop(1, 'rgba(120,230,180,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    });
-    ctx.globalCompositeOperation = 'source-over';
-    const vg = ctx.createLinearGradient(0, 0, 0, H);
-    vg.addColorStop(0, 'rgba(6,3,7,.30)'); vg.addColorStop(.55, 'rgba(6,3,7,.50)'); vg.addColorStop(1, 'rgba(6,3,7,.62)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    if (ridge){ ridge.style.setProperty('--px', ((mx - .5)*-26).toFixed(1) + 'px'); }
-  }
-  function frame(now){
-    raf = requestAnimationFrame(frame);
-    if (CL.open || HK.open || now - last < 33) return;
-    const dt = Math.min(120, now - last || 16); last = now;
-    t += dt*.00006;
-    mx += (tmx - mx)*.05; my += (tmy - my)*.05;
-    for (let i = 0; i < cur.length; i++) for (let j = 0; j < 3; j++) cur[i][j] += (target[i][j] - cur[i][j])*.035;
-    draw(now);
-  }
-  addEventListener('resize', () => { size(); if (still) draw(performance.now()); });
-  addEventListener('pointermove', e => { tmx = e.clientX / Math.max(1, innerWidth); tmy = e.clientY / Math.max(1, innerHeight); }, {passive:true});
-  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !still) raf = requestAnimationFrame(frame); });
-  window.__wall = {
-    view: v => { target = (PAL[v] || PAL.today).map(hex); if (still){ cur = target.map(c => c.slice()); draw(performance.now()); } },
-    pulse: (x, y, big) => { if (!still) pulses.push({x, y, big, t0: performance.now(), dur: big ? 1900 : 1200}); }
-  };
-  size();
-  if (still) draw(performance.now()); else raf = requestAnimationFrame(frame);
-})();
-
-
 /* shake the mouse to find it: a bigger copy of the normal pointer grows, then shrinks back */
 (function(){
   if (!matchMedia('(pointer:fine)').matches || window.claude) return;
@@ -8338,7 +8281,7 @@ checkFocusGoal(true);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeNavInd);
 agendaInit();
 // refresh "today" at midnight-ish if the tab stays open
-setInterval(() => { if (ui.view==='today' && !$('#overlay').classList.contains('open')) renderToday(); }, 60000);
+setInterval(() => { nightCheck(); if (ui.view==='today' && !$('#overlay').classList.contains('open')) renderToday(); }, 60000);
 })();
 </script>
 </body>
