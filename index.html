@@ -1684,6 +1684,20 @@ body.hk-on #macWin,body.hk-on #dock,body.hk-on #menubar,body.hk-on #macWidgets,b
   .hk-brand{font-size:15px}.hk-brand small{display:none}.hk-search{width:44vw;font-size:16px}
   .hk-hint{display:none}.hk-zoom{left:auto;right:12px;bottom:calc(42vh + 20px)}
 }
+.jv-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;margin:0 0 6px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;line-height:1.35;color:#dff0ff}
+.jv-row button{flex:none;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:8px;width:26px;height:26px;cursor:pointer}
+#jvAlert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 40px);transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:14px;max-width:min(520px,calc(100vw - 24px));padding:12px 14px 12px 18px;border-radius:18px;background:linear-gradient(135deg,#1b2a44,#25163a);border:1px solid rgba(255,160,110,.45);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(255,130,80,.25);color:#fff;font-size:3.6px;animation:jvIn .35s ease}
+#jvAlert .jv-t{flex:1;min-width:0;font-size:14px}
+#jvAlert .jv-t small{display:block;color:#ffb48a;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+#jvAlert .jv-t b{display:block;font-size:15px;line-height:1.3}
+.jv-ab{display:flex;gap:6px;font-size:13px}
+.jv-ab button{border:0;border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-weight:600}
+.jv-ab button[data-jv-ok]{background:#e07850}
+@keyframes jvIn{from{opacity:0;transform:translate(-50%,-12px)}}
+#clBuddy.jv-ear::after{content:'';position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:jvEar 2s ease-in-out infinite}
+@keyframes jvEar{50%{opacity:.35}}
+.cls-ai{margin:12px 0;padding:12px;border-radius:12px;background:rgba(127,127,127,.08)}
+.cls-ai input[type=password]{width:100%}
 /* Claudinho: modals over the briefing stay light and responsive */
 body:has(#cl) .overlay,body:has(#cl) .overlay.open{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,6,24,.72)}
 body:has(#cl) .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0e1828!important}
@@ -6238,6 +6252,7 @@ function closeClaudinho(){
   const el = document.getElementById('cl'); if (!el) return;
   CL.open = false; CL.reading = false; clStopVoice(); clAudio(false); cancelAnimationFrame(CL.raf); clearTimeout(CL.idle); clearInterval(CL.clk); removeEventListener('resize', clResize);
   try { if (CL.rec) CL.rec.abort(); } catch(e){}
+  JV.wakePaused = false; setTimeout(jvWake, 900);
   document.body.classList.remove('cl-on'); el.classList.add('out'); setTimeout(() => el.remove(), 450);
 }
 document.addEventListener('keydown', e => {
@@ -6256,7 +6271,7 @@ function clListen(){
   if (!R){ clCaption('Este navegador não me deixa ouvir. Toque no botão Começar.'); return; }
   try { if (CL.rec) CL.rec.abort(); } catch(e){}
   if (CL.started && !CL.paused) clPauseNow();
-  const r = new R(); CL.rec = r; r.lang = 'pt-BR'; r.interimResults = false; r.maxAlternatives = 1;
+  jvWakeStop(); const r = new R(); CL.rec = r; r.lang = 'pt-BR'; r.interimResults = false; r.maxAlternatives = 1;
   clStatus('OUVINDO'); clCaption('Pode falar…'); CL.level = .6;
   r.onresult = ev => {
     const said = ev.results[0][0].transcript, t = norm(said); clCaption('“' + said + '”');
@@ -6305,7 +6320,9 @@ function clSettings(){
     <label class="cl-check"><input type="checkbox" id="cls-read" ${cf.read ? 'checked' : ''}> Ao abrir, mostrar o resumo escrito direto (sem esperar a voz)</label>
     <label class="cl-check"><input type="checkbox" id="cls-auto" ${cf.auto !== false ? 'checked' : ''}> Abrir o Claudinho toda vez que eu entrar</label>
     <div class="cl-mailbox"><b>Gmail</b><span>${mailOn ? 'Conectado ✓ O Claudinho lê seus e-mails não lidos dos últimos 3 dias.' : b ? 'Seu script do Google precisa de uma atualização para ler o Gmail.' : 'Conecte o script do Google (o mesmo da Agenda) para eu ler seu Gmail.'}</span>${mailOn ? '' : `<button class="btn" id="cls-mail">${b ? 'Atualizar script' : 'Conectar'}</button>`}</div>
-    <p class="fin-help">Tudo isso roda no seu aparelho: sem IA e sem gastar tokens. Os e-mails vão direto do Google para a sua tela e não são salvos na sincronização.</p>
+    <label class="cl-check"><input type="checkbox" id="cls-wake" ${jvWakeWanted() ? 'checked' : ''}> Ouvir “Ei, Claudinho” enquanto o Cavern estiver aberto (melhor no PC, Chrome ou Edge)</label>
+    <div class="cls-ai"><b>🧠 Cérebro de IA grátis (Google Gemini)</b><p class="fin-help" style="margin:6px 0">Com ele eu converso sobre qualquer assunto e entendo pedidos livres. Crie uma chave grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (sem cartão) e cole aqui. A chave fica só neste aparelho.</p><input type="password" id="cls-aikey" value="${esc(jvKey())}" placeholder="Cole a chave do Gemini (AIza…)" autocomplete="off"><small class="fin-help" id="cls-aiok">${jvKey() ? 'Chave salva neste aparelho ✓' : 'Sem chave, eu continuo funcionando com os comandos prontos.'}</small><p class="fin-help" style="margin:6px 0 0">Quando ligado, sua pergunta e um resumo das tarefas, agenda, finanças e memória vão para o Google gerar a resposta. No plano grátis o Google pode usar esses dados para melhorar os produtos dele. Seus e-mails nunca são enviados.</p></div>
+    <p class="fin-help">Lembretes, memória e comandos prontos rodam no seu aparelho, de graça. Os e-mails vão direto do Google para a sua tela e não são salvos na sincronização.</p>
     <div class="actions"><button class="btn" id="cls-test">Testar voz</button><button class="btn primary" id="cls-ok">Salvar</button></div>`, m => {
     m.querySelector('#cls-find').onclick = async () => {
       const q = m.querySelector('#cls-city').value.trim(); if (!q) return;
@@ -6335,6 +6352,8 @@ function clSettings(){
     m.querySelector('#cls-ok').onclick = () => {
       cf.name = m.querySelector('#cls-name').value.trim(); cf.voice = m.querySelector('#cls-voiceon').checked; cf.auto = m.querySelector('#cls-auto').checked;
       cf.rate = Number(m.querySelector('#cls-rate').value) || 1.3; cf.read = m.querySelector('#cls-read').checked;
+      const wk = m.querySelector('#cls-wake').checked; clLS('cavern.cl.wake', wk); if (wk){ JV.wakePaused = false; jvWake(); } else jvWakeStop();
+      const ak = m.querySelector('#cls-aikey').value.trim(); if (ak !== jvKey()){ try { ak ? localStorage.setItem('cavern.cl.aikey', ak) : localStorage.removeItem('cavern.cl.aikey'); } catch(e){} clLS('cavern.cl.aimodel', null); JV.chat = []; if (ak) jvModel(true).then(() => toast('Cérebro de IA conectado ✓')).catch(e => toast(e && e.code === 'key' ? 'A chave do Gemini foi recusada' : 'Não consegui testar a chave agora')); }
       const s = m.querySelector('#cls-voice'); if (s) clLS('cavern.cl.voice2', s.value);
       CL.muted = cf.voice === false; const mu = document.getElementById('clMute'); if (mu) mu.textContent = CL.muted ? '🔇' : '🔊';
       save(); closeModal(); toast('Claudinho atualizado');
@@ -6342,6 +6361,270 @@ function clSettings(){
     };
   });
 }
+/* ---------- Claudinho Jarvis Lite: reminders, memory, "Ei Claudinho" and a free AI brain ---------- */
+const JV = {chat:[], wake:null, wakeOn:false, wakePaused:false, alerted:{}, tick:null};
+const jvMem = () => { const c = clCfg(); if (!Array.isArray(c.mem)) c.mem = []; return c.mem; };
+const jvRem = () => { const c = clCfg(); if (!Array.isArray(c.rem)) c.rem = []; return c.rem; };
+const jvHM = ts => { const d = new Date(ts); return `${d.getHours()}h${d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : ''}`; };
+const jvWhen = ts => { const d = new Date(ts), day = ymd(d); return `${day === todayStr() ? 'hoje' : day === addDays(1) ? 'amanhã' : clDate(day)} às ${jvHM(ts)}`; };
+const jvNum = s => /^\d+$/.test(s) ? Number(s) : /^(um|uma)$/.test(s) ? 1 : /^(dois|duas)$/.test(s) ? 2 : /^tres$/.test(s) ? 3 : /^meia$/.test(s) ? .5 : NaN;
+// "me lembra às 15h de ligar pro cliente", "me avisa em 20 minutos de tirar o bolo", "timer de 10 minutos"
+function jvParseRemind(v){
+  let s = ' ' + norm(v).replace(/[.!?]+$/, '') + ' ', at = null, m;
+  const timer = /\b(timer|cronometro|temporizador|alarme)\b/.test(s);
+  if (!timer && !/^\s*(me )?(lembr|avis)\w*( me)?\b/.test(s)) return null;
+  if ((m = s.match(/\s(?:em|daqui(?: a)?|de|por)\s+(\d+|uma?|dois|duas|tres|meia)\s*(segundos?|seg|s|minutos?|min|m|horas?|h)(?:\s+e\s+meia)?(?=\s)/))){
+    const n = jvNum(m[1]), u = m[2][0]; if (isNaN(n)) return null;
+    at = Date.now() + n * (u === 'h' ? 3600000 : u === 's' ? 1000 : 60000) + (/e meia/.test(m[0]) ? 1800000 : 0);
+    s = s.replace(m[0], ' ');
+  } else {
+    let day = 0; const dm = s.match(/\s(amanha|hoje)(?=\s)/); if (dm){ day = dm[1] === 'amanha' ? 1 : 0; s = s.replace(dm[0], ' '); }
+    let h = null, mi = 0;
+    if ((m = s.match(/\s(?:as|a|pras?|para as|ao)?\s*meio[- ]dia(?=\s)/))){ h = 12; s = s.replace(m[0], ' '); }
+    else if ((m = s.match(/\s(?:(?:as|a|pras?|para as)\s+(\d{1,2})(?:[:h](\d{2}))?\s*(?:h|horas?)?|(\d{1,2})(?::(\d{2})|h(\d{2})?))(?:\s+da\s+(manha|tarde|noite))?(?=\s)/))){
+      h = Number(m[1] || m[3]); mi = Number(m[2] || m[4] || m[5] || 0);
+      if (/tarde|noite/.test(m[6] || '') && h < 12) h += 12;
+      s = s.replace(m[0], ' ');
+    }
+    if (h == null && dm && dm[1] === 'amanha') h = 9;
+    if (h == null || h > 23 || mi > 59) return timer || !/^\s*me (lembr|avis)/.test(s) ? null : {text:'', at:null};
+    const d = new Date(); d.setDate(d.getDate() + day); d.setHours(h, mi, 0, 0);
+    if (!dm && d.getTime() < Date.now() - 30000) d.setDate(d.getDate() + 1);
+    at = d.getTime();
+  }
+  let text = s.replace(/^\s*(me )?(lembr\w*|avis\w*)( me)?\s+/, ' ').replace(timer ? /\b(coloca|poe|cria|faz|liga|bota)\s+(um\s+)?/ : /^$/, ' ')
+    .replace(/\b(timer|cronometro|temporizador|alarme)\b/, ' ').replace(/^\s*(de|que|para|pra|do|da)\s+/, ' ').replace(/\s+/g, ' ').trim();
+  text = text.replace(/^(de|que|para|pra)\s+/, '');
+  if (timer && !text) text = 'o seu timer acabou';
+  // keep the person's own words (with accents) when the cleaned text is found there
+  const orig = v.trim().replace(/[.!?]+$/, ''), k = norm(orig).indexOf(text);
+  if (text && k >= 0) text = orig.slice(k, k + text.length);
+  return {text, at};
+}
+function jvAddRem(text, at){
+  const r = {id:uid(), text, at, done:false}; jvRem().push(r);
+  const keep = Date.now() - 7*86400000; clCfg().rem = jvRem().filter(x => !x.done || x.at > keep);
+  save(); jvTick(); return r;
+}
+function jvRemList(){
+  const list = jvRem().filter(r => !r.done).sort((a, b) => a.at - b.at);
+  return list.length ? `<p class="ca-msg">⏰ Seus lembretes:</p>${list.map(r => `<div class="jv-row"><span><b>${esc(jvWhen(r.at))}</b> · ${esc(r.text)}</span><button data-jv-delrem="${esc(r.id)}" aria-label="Apagar">✕</button></div>`).join('')}`
+    : '<p class="ca-msg">Nenhum lembrete marcado. Diga, por exemplo: “me lembra às 15h de ligar pro cliente”.</p>';
+}
+function jvMemList(){
+  const m = jvMem();
+  return m.length ? `<p class="ca-msg">🧠 O que eu sei sobre você:</p>${m.map((x, i) => `<div class="jv-row"><span>${esc(x.t)}</span><button data-jv-delmem="${i}" aria-label="Esquecer">✕</button></div>`).join('')}`
+    : '<p class="ca-msg">Ainda não guardei nada. Diga, por exemplo: “lembre que meu cliente João prefere vídeos curtos”.</p>';
+}
+// finds the open task that best matches the words said
+function jvFindCard(q){
+  const words = norm(q).split(/\s+/).filter(w => w.length > 2 && !/^(a|o|de|da|do|que|para|pra|com|uma?|tarefa)$/.test(w)); if (!words.length) return null;
+  let best = null, score = 0;
+  state.cards.filter(c => c.status !== 'done').forEach(c => { const t = norm(c.title); const s = words.filter(w => t.includes(w)).length / words.length; if (s > score){ score = s; best = c; } });
+  return score >= .5 ? best : null;
+}
+const jvOut = (html, speak) => { const out = document.getElementById('caOut'); if (!out) return true; out.innerHTML = html; out.scrollTop = 0; if (speak) clSpeak1(speak); return true; };
+// rule commands that work offline and for free. Returns true when handled.
+function jvText(v){
+  const t = norm(v).trim().replace(/[.!]+$/, ''); let m;
+  if (/^(que|quais) horas?( sao| e)?\??$|^horas?\??$/.test(t)){ const s = `Agora são ${jvHM(Date.now())}.`; return jvOut(`<p class="ca-msg">🕒 ${esc(s)}</p>`, s); }
+  if (/^(que|qual) (dia|data) (e )?hoje|^hoje e (que )?dia/.test(t)){ const d = new Date(), s = `Hoje é ${d.toLocaleDateString('pt-BR', {weekday:'long'})}, ${clDate(todayStr())} de ${d.getFullYear()}.`; return jvOut(`<p class="ca-msg">📅 ${esc(s)}</p>`, s); }
+  if (/(meus|quais|ver|mostra\w*( os)?) lembretes|^lembretes$/.test(t)) return jvOut(jvRemList());
+  if (/o que (voce )?(sabe|lembra|guardou) (sobre|de) mim|(suas|minhas) memorias|^memoria$/.test(t)) return jvOut(jvMemList());
+  if ((m = t.match(/^(?:lembre|lembra|guarde|guarda|anote|anota|grave|grava|memorize|saiba)(?:-se)? (?:que|isso:?) (.{3,})/))){
+    const fact = v.trim().replace(/^\S+(?:-se)?\s+(?:que|isso:?)\s+/i, '').replace(/[.!]+$/, '');
+    jvMem().push({t:fact.charAt(0).toUpperCase() + fact.slice(1), at:Date.now()}); if (jvMem().length > 60) jvMem().shift(); save();
+    const s = 'Pode deixar, guardei isso na memória.'; return jvOut(`<p class="ca-msg">🧠 ${esc(s)}</p><div class="jv-row"><span>${esc(fact)}</span></div>`, s);
+  }
+  if ((m = t.match(/^(?:esquece|esqueca|apaga da memoria|apague da memoria)(?: que| de| o| a)? (.{3,})/))){
+    const words = m[1].split(/\s+/).filter(w => w.length > 3), before = jvMem().length;
+    clCfg().mem = jvMem().filter(x => !words.length || words.filter(w => norm(x.t).includes(w)).length < Math.ceil(words.length * .6));
+    save(); const s = before > jvMem().length ? 'Pronto, esqueci.' : 'Não achei isso na minha memória.'; return jvOut(`<p class="ca-msg">${esc(s)}</p>`, s);
+  }
+  const rq = jvParseRemind(v);
+  if (rq){
+    if (!rq.at) return jvOut('<p class="ca-msg">Para quando? Diga, por exemplo: “me lembra às 15h de ligar pro cliente” ou “em 20 minutos”.</p>');
+    const r = jvAddRem(rq.text || 'seu lembrete', rq.at), s = `Combinado. ${jvWhen(r.at).replace(/^./, c => c.toUpperCase())} eu te lembro: ${r.text}.`;
+    return jvOut(`<p class="ca-msg">⏰ ${esc(s)}</p><p class="ca-msg" style="opacity:.7;font-size:12px">O aviso aparece com o Cavern aberto (no PC ou no celular).</p>`, s);
+  }
+  if ((m = t.match(/^(?:conclui|concluir|concluida|terminei|finalizei|completei|feito|fiz|marca(?:r)? (?:como )?feit[ao]|marca(?:r)? (?:como )?concluid[ao])\s*(?:a tarefa|tarefa)?\s*(.{3,})/))){
+    const c = jvFindCard(m[1]);
+    if (!c) return jvOut('<p class="ca-msg">Não achei essa tarefa aberta. Tente com outras palavras do título.</p>');
+    setStatus(c, 'done'); save(); render(); sfx('done');
+    const s = `Boa! Marquei como feita: ${c.title}.`;
+    jvOut(`<p class="ca-msg">✅ ${esc(s)}</p><div class="clc-btns"><button class="cl-btn" data-jv-undo="${esc(c.id)}">Desfazer</button></div>`, s); return true;
+  }
+  if (/quanto (eu )?(ja )?gastei|meus gastos|quanto (eu )?(ja )?ganhei|quanto entrou/.test(t)){
+    const E = F().entries, sum = (f, ty) => E.filter(e => e.type === ty && f(e.date || '')).reduce((a, e) => a + Number(e.amount || 0), 0);
+    const td = todayStr(), mk = monthKey(), wk = addDays(-6);
+    const outD = sum(d => d === td, 'out'), outW = sum(d => d >= wk && d <= td, 'out'), outM = sum(d => d.slice(0, 7) === mk, 'out'), inM = sum(d => d.slice(0, 7) === mk, 'in');
+    const s = `Hoje você gastou ${money(outD)}. Nos últimos 7 dias, ${money(outW)}. No mês, saiu ${money(outM)} e entrou ${money(inM)}.`;
+    return jvOut(`<p class="ca-msg">💰 ${esc(s)}</p>`, s);
+  }
+  return false;
+}
+/* ---------- proactive: reminders and "meeting in 10 minutes" ---------- */
+function jvAlert(title, text, id){
+  sfx('add');
+  const old = document.getElementById('jvAlert'); if (old) old.remove();
+  const a = document.createElement('div'); a.id = 'jvAlert'; a.setAttribute('role', 'alert');
+  a.innerHTML = `${CL_3D_HTML}<div class="jv-t"><small>${esc(title)}</small><b>${esc(text)}</b></div><div class="jv-ab">${id ? `<button data-jv-snooze="${esc(id)}">+10 min</button>` : ''}<button data-jv-ok>OK</button></div>`;
+  document.body.appendChild(a);
+  a.onclick = e => {
+    const sn = e.target.closest('[data-jv-snooze]');
+    if (sn){ const r = jvRem().find(x => x.id === sn.dataset.jvSnooze); if (r){ r.done = false; r.at = Date.now() + 600000; save(); toast('Te lembro de novo em 10 minutos'); } }
+    if (sn || e.target.closest('[data-jv-ok]')){ a.remove(); clHush(); }
+  };
+  if (clCfg().voice !== false && !document.hidden) clSpeak1(`${title}. ${text}.`);
+  try {
+    if (state.notify && 'Notification' in window && Notification.permission === 'granted'){
+      const opt = {body:text, icon:'icons/icon-192-v3.png', badge:'icons/icon-192-v3.png', tag:'cavern-jv-' + (id || Date.now())};
+      navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(title, opt) : new Notification(title, opt)).catch(() => {}) : new Notification(title, opt);
+    }
+  } catch(e){}
+}
+function jvTick(){
+  if (window.claude) return;
+  const now = Date.now(), due = jvRem().filter(r => !r.done && r.at <= now);
+  if (due.length){
+    due.forEach(r => { r.done = true; });
+    save();
+    const r = due[due.length - 1], late = now - r.at > 5*60000;
+    jvAlert(late ? `Lembrete (era ${jvHM(r.at)})` : '⏰ Lembrete', r.text + (due.length > 1 ? ` (e mais ${due.length - 1})` : ''), r.id);
+  }
+  const t = todayStr(), seen = clLS('cavern.jv.seen') || {};
+  if (seen.d !== t){ seen.d = t; seen.ids = []; }
+  (AG.events || []).forEach(e => {
+    const st = e.start && e.start.dateTime; if (!st || e.status === 'cancelled' || evDay(e) !== t) return;
+    const ms = new Date(st).getTime() - now, key = (e.id || e.summary || '') + st;
+    if (ms > 0 && ms <= 10*60000 && !seen.ids.includes(key)){
+      seen.ids.push(key); jvAlert(`Em ${Math.max(1, Math.round(ms / 60000))} minutos`, e.summary || 'Compromisso na agenda');
+    }
+  });
+  clLS('cavern.jv.seen', seen);
+}
+/* ---------- "Ei, Claudinho": the browser's free speech recognition, listening for the name ---------- */
+const jvWakeWanted = () => !!clLS('cavern.cl.wake');
+function jvWakeStop(){ JV.wakePaused = true; try { if (JV.wake) JV.wake.abort(); } catch(e){} JV.wake = null; jvEar(); }
+function jvWakeResume(){ JV.wakePaused = false; setTimeout(jvWake, 500); }
+function jvEar(){ const b = document.getElementById('clBuddy'); if (b) b.classList.toggle('jv-ear', !!JV.wake); }
+function jvWake(){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R || !jvWakeWanted() || JV.wakePaused || JV.wake || document.hidden || CL.open || window.claude) return jvEar();
+  let r; try { r = new R(); } catch(e){ return; }
+  r.lang = 'pt-BR'; r.continuous = true; r.interimResults = false; JV.wake = r;
+  r.onresult = ev => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++){
+      if (!ev.results[i].isFinal) continue;
+      const said = ev.results[i][0].transcript, n = norm(said);
+      // ignore Claudinho's own voice saying his name
+      try { if (speechSynthesis.speaking) continue; } catch(e){}
+      const m = n.match(/(?:^|\s)(?:ei|oi|ok|hey|e ai|fala)?\s*,?\s*(?:poderoso\s+)?claudi\w*[,.!]?\s*(.*)$/); if (!m) continue;
+      const rest = m[1].trim();
+      if (!document.getElementById('clAsk')) clAsk();
+      sfx('add');
+      if (rest.length > 2){ const i2 = document.getElementById('caIn'); if (i2) i2.value = rest; caText(rest); }
+      else setTimeout(() => { const mic = document.querySelector('#clAsk [data-ca-mic]'); if (mic) mic.click(); }, 250);
+    }
+  };
+  r.onerror = ev => { if (ev && /not-allowed|service-not-allowed/.test(ev.error || '')){ clLS('cavern.cl.wake', false); toast('Sem permissão do microfone: “Ei, Claudinho” desligado'); } };
+  r.onend = () => { if (JV.wake === r) JV.wake = null; jvEar(); if (jvWakeWanted() && !JV.wakePaused) setTimeout(jvWake, 700); };
+  try { r.start(); } catch(e){ JV.wake = null; }
+  jvEar();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden){ try { if (JV.wake) JV.wake.abort(); } catch(e){} } else { jvTick(); jvWake(); } });
+/* ---------- free AI brain: Google Gemini with the person's own free key (stays on this device) ---------- */
+const jvKey = () => { try { return localStorage.getItem('cavern.cl.aikey') || ''; } catch(e){ return ''; } };
+const jvAiOn = () => !!jvKey() && !window.claude;
+async function jvModel(force){
+  const c = clLS('cavern.cl.aimodel');
+  if (!force && c && c.m && Date.now() - c.at < 3*86400000) return c.m;
+  const r = await clTimeout(fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':jvKey()}}), 12000);
+  if (r.status === 400 || r.status === 401 || r.status === 403) throw {code:'key'};
+  if (!r.ok) throw {code:'http', status:r.status};
+  const list = ((await r.json()).models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name);
+  const ok = list.filter(n => /gemini/.test(n) && /flash/.test(n) && !/image|tts|audio|live|embed|vision|thinking|exp|preview|8b|native/.test(n));
+  const ver = n => { const v = n.match(/gemini-(\d+(?:\.\d+)?)/); return v ? Number(v[1]) : 0; };
+  const pick = list.find(n => n === 'models/gemini-flash-latest') || ok.filter(n => !/lite/.test(n)).sort((a, b) => ver(b) - ver(a))[0] || ok.sort((a, b) => ver(b) - ver(a))[0] || list.find(n => /gemini/.test(n));
+  if (!pick) throw {code:'model'};
+  clLS('cavern.cl.aimodel', {m:pick, at:Date.now()}); return pick;
+}
+function jvContext(){
+  const f = clFacts(), cf = clCfg(), now = new Date();
+  const tl = c => `- ${c.title}${c.due ? ` (prazo ${c.due})` : ''}${c.priority === 'urgent' ? ' [urgente]' : ''}`;
+  const ev = e => `- ${e.start && e.start.dateTime ? jvHM(e.start.dateTime) : 'dia todo'}: ${e.summary || 'compromisso'}`;
+  const tasks = f.live.slice().sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 30);
+  return [`Hoje: ${now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}, ${jvHM(now)}. Data ISO: ${todayStr()}.`,
+    `Pessoa: ${cf.name || 'usuário'}${cf.city ? ', mora em ' + cf.city : ''}. Cristão católico.`,
+    `Tarefas abertas (${f.live.length}, ${f.overdue.length} atrasadas):\n${tasks.map(tl).join('\n') || '- nenhuma'}`,
+    `Agenda de hoje:\n${f.events.map(ev).join('\n') || '- nada'}\nAgenda de amanhã:\n${f.tomorrowEv.map(ev).join('\n') || '- nada'}`,
+    `Finanças do mês: entrou ${money(f.inM)}, saiu ${money(f.outM)}. Contas a pagar: ${f.bills.length} (${money(f.billsLeft)}).`,
+    `Lembretes marcados:\n${jvRem().filter(r => !r.done).map(r => `- ${jvWhen(r.at)}: ${r.text}`).join('\n') || '- nenhum'}`,
+    `Memória (fatos que a pessoa pediu para guardar):\n${jvMem().map(x => '- ' + x.t).join('\n') || '- nada ainda'}`].join('\n\n');
+}
+const JV_SYS = `Você é o Poderoso Claudinho, assistente pessoal (estilo Jarvis) dentro do app Cavern Board. Fale sempre em português do Brasil, de forma calorosa, direta e curta (no máximo 3 frases, sem markdown, sem emojis), porque a resposta é lida em voz alta. Use os dados do contexto para responder sobre tarefas, agenda, finanças, lembretes e memória. Nunca invente dados que não estão no contexto. Se a pessoa pedir algo que você pode fazer no app, proponha UMA ação.
+Responda só com JSON: {"resposta":"texto","acao":null}
+Ações possíveis em "acao":
+{"tipo":"tarefa","titulo":"...","data":"AAAA-MM-DD ou vazio","urgente":false}
+{"tipo":"lembrete","texto":"...","quando":"AAAA-MM-DDTHH:MM"}
+{"tipo":"memoria","fato":"..."}
+{"tipo":"gasto","valor":0,"descricao":"...","entrada":false}
+{"tipo":"concluir","titulo":"título da tarefa aberta"}
+{"tipo":"abrir","alvo":"globo|briefing|financas|agenda|metas"}`;
+async function jvAI(v){
+  const out = document.getElementById('caOut'); if (!out) return;
+  out.innerHTML = '<p class="ca-msg">🧠 Pensando…</p>';
+  let ans;
+  try {
+    const model = await jvModel();
+    JV.chat.push({role:'user', parts:[{text:v}]}); JV.chat = JV.chat.slice(-10);
+    const body = {systemInstruction:{parts:[{text:JV_SYS + '\n\nCONTEXTO:\n' + jvContext()}]}, contents:JV.chat,
+      generationConfig:{responseMimeType:'application/json', temperature:.6, maxOutputTokens:700}};
+    const r = await clTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':jvKey()}, body:JSON.stringify(body)}), 25000);
+    if (r.status === 404){ clLS('cavern.cl.aimodel', null); throw {code:'http', status:404}; }
+    if (r.status === 429) throw {code:'limit'};
+    if (r.status === 400 || r.status === 401 || r.status === 403) throw {code:'key'};
+    if (!r.ok) throw {code:'http', status:r.status};
+    const d = await r.json(), txt = ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+    try { ans = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch(e){ ans = {resposta:txt.trim(), acao:null}; }
+    JV.chat.push({role:'model', parts:[{text:txt}]});
+  } catch(e){
+    JV.chat.pop();
+    const why = e && e.code === 'key' ? 'A chave do Gemini foi recusada. Confira nas minhas configurações.' : e && e.code === 'limit' ? 'Atingi o limite grátis do Gemini por agora. Tente de novo em um minuto.' : 'Não consegui falar com o cérebro de IA agora. Confira sua internet.';
+    return jvOut(`<p class="ca-msg">${esc(why)}</p>`, why);
+  }
+  if (!document.getElementById('caOut')) return;
+  const say = String(ans && (ans.resposta || ans.reply) || 'Pronto.'), a = ans && ans.acao;
+  let html = `<p class="ca-msg">${esc(say)}</p>`, label = '';
+  if (a && a.tipo === 'tarefa' && a.titulo) label = `Criar tarefa: ${a.titulo}${a.data ? ' · ' + clDate(a.data) : ''}`;
+  else if (a && a.tipo === 'lembrete' && a.texto && !isNaN(new Date(a.quando).getTime())) label = `Lembrete ${jvWhen(new Date(a.quando).getTime())}: ${a.texto}`;
+  else if (a && a.tipo === 'memoria' && a.fato) label = `Guardar na memória: ${a.fato}`;
+  else if (a && a.tipo === 'gasto' && Number(a.valor) > 0) label = `${a.entrada ? 'Anotar entrada' : 'Anotar gasto'} de ${money(Number(a.valor))}${a.descricao ? ': ' + a.descricao : ''}`;
+  else if (a && a.tipo === 'concluir' && jvFindCard(a.titulo || '')) label = `Marcar como feita: ${jvFindCard(a.titulo).title}`;
+  if (label) html += `<div class="cl-card"><p class="clc-p" style="margin:0 0 8px">${esc(label)}</p><div class="clc-btns"><button class="cl-btn pri" data-jv-do>Fazer</button><button class="cl-btn" data-jv-no>Não</button></div></div>`;
+  jvOut(html, say);
+  if (a && a.tipo === 'abrir'){ const go = {globo:() => { clAskClose(); openHawk(); }, briefing:() => { clAskClose(); openClaudinho(true); }, financas:() => { clAskClose(); ui.view = 'finance'; render(); }, agenda:() => { clAskClose(); ui.view = 'agenda'; render(); }, metas:() => { clAskClose(); ui.view = 'goals'; render(); }}[a.alvo]; if (go) setTimeout(go, 1400); }
+  const o = document.getElementById('caOut'), yes = o && o.querySelector('[data-jv-do]');
+  if (yes) yes.onclick = () => {
+    let m = 'Feito.';
+    if (a.tipo === 'tarefa'){ state.cards.push({id:uid(), title:a.titulo, desc:'', tagId:(state.tags[0] || {}).id, priority:a.urgente ? 'urgent' : 'medium', due:/^\d{4}-\d{2}-\d{2}$/.test(a.data || '') ? a.data : '', status:'todo', checklist:[], createdAt:Date.now(), doneAt:null}); m = `Criei a tarefa ${a.titulo}.`; }
+    else if (a.tipo === 'lembrete'){ const r = jvAddRem(a.texto, new Date(a.quando).getTime()); m = `${jvWhen(r.at).replace(/^./, c => c.toUpperCase())} eu te lembro.`; }
+    else if (a.tipo === 'memoria'){ jvMem().push({t:a.fato, at:Date.now()}); m = 'Guardei na memória.'; }
+    else if (a.tipo === 'gasto'){ addMoney({type:a.entrada ? 'in' : 'out', amount:Number(a.valor), desc:a.descricao || ''}); m = 'Anotado nas finanças.'; }
+    else if (a.tipo === 'concluir'){ const c = jvFindCard(a.titulo); if (c){ setStatus(c, 'done'); m = `Marquei como feita: ${c.title}.`; } }
+    save(); render(); sfx('add'); jvOut(`<p class="ca-msg">✅ ${esc(m)}</p>`, m);
+  };
+  const no = o && o.querySelector('[data-jv-no]'); if (no) no.onclick = () => jvOut('<p class="ca-msg">Tudo bem, não fiz nada.</p>');
+}
+// clicks inside the panel for the lists and undo
+document.addEventListener('click', e => {
+  const t = e.target; if (!t.closest || !t.closest('#clAsk')) return;
+  const dr = t.closest('[data-jv-delrem]'); if (dr){ clCfg().rem = jvRem().filter(r => r.id !== dr.dataset.jvDelrem); save(); return jvOut(jvRemList()); }
+  const dm = t.closest('[data-jv-delmem]'); if (dm){ jvMem().splice(Number(dm.dataset.jvDelmem), 1); save(); return jvOut(jvMemList()); }
+  const un = t.closest('[data-jv-undo]'); if (un){ const c = cardOf(un.dataset.jvUndo); if (c){ setStatus(c, 'todo'); save(); render(); } return jvOut('<p class="ca-msg">Desfeito. A tarefa voltou para a lista.</p>'); }
+});
+function jvStart(){ if (window.claude || JV.tick) return; JV.tick = setInterval(jvTick, 20000); setTimeout(jvTick, 3000); setTimeout(jvWake, 1500); }
+
 // Ask Claudinho: a small panel that is always one click (or the C key) away
 function clSpeak1(text){
   if (!clCanSpeak()) return;
@@ -6355,6 +6638,8 @@ const CA_SAY = [
   [/resumo do dia|balanco|como foi|fechar o dia/, 'day'], [/mundo|globo|planeta|gaviao|internaciona/, 'hawk'], [/briefing|bom dia|boa noite|boa tarde/, 'brief'], [/amanha/, 'tomorrow']];
 async function caAnswer(k){
   const out = document.getElementById('caOut'); if (!out) return;
+  if (k === 'rem') return jvOut(jvRemList());
+  if (k === 'mem') return jvOut(jvMemList());
   if (k === 'brief'){ clAskClose(); return openClaudinho(true); }
   if (k === 'hawk'){ clAskClose(); return openHawk(); }
   out.innerHTML = '<p class="ca-msg">Um instante…</p>';
@@ -6379,6 +6664,7 @@ async function caAnswer(k){
 }
 function caText(v){
   const out = document.getElementById('caOut'); if (!out || !v.trim()) return;
+  if (jvText(v)) return;
   const t = norm(v).trim(), make = /^(cri(a|ar)|adicion(a|ar)|anot(a|ar)|lembr(a|ar|e)|nova tarefa|tarefa)/.test(t);
   // a question or a short command is a request; anything longer reads as a task to create
   const asking = !make && (/\?$/.test(t) || /^(qual|quais|como|quanto|quantos|quanta|mostr|me mostr|me d|ver |abr|o que|tem |cade|e o |e a |preciso saber|fala|diz)/.test(t) || t.split(/\s+/).length <= 3);
@@ -6386,6 +6672,8 @@ function caText(v){
   if (place && !/^(hoje|agora|dia|mundo|igreja|tecnologia)$/.test(place[1])){ clAskClose(); return openHawk(place[1]); }
   const mq = !make && !/\?$/.test(t) && parseMoney(v);
   const hit = !mq && asking && CA_SAY.find(([re]) => re.test(t)); if (hit) return caAnswer(hit[1]);
+  if (!mq && !make && jvAiOn() && (asking || /\b(voce|me ajud\w*|explic\w*|sugir\w*|sugest\w*|ideias?|por que|porque|devo|vale a pena)\b/.test(t))) return jvAI(v);
+  if (!mq && !make && /\?$/.test(t)){ out.innerHTML = '<p class="ca-msg">Essa eu ainda não sei responder sozinho. Ligue meu cérebro de IA grátis nas configurações e eu converso sobre qualquer assunto.</p><div class="clc-btns"><button class="cl-btn pri" data-clset>Abrir configurações</button></div>'; return; }
   if (mq){ addMoney(mq); const m = `Anotei: ${mq.type === 'in' ? 'entrada' : 'gasto'} de ${money(mq.amount)}${mq.desc ? ', ' + mq.desc : ''}.`; out.innerHTML = `<p class="ca-msg">✅ ${esc(m)}</p>`; return clSpeak1(m); }
   const q = parseQuick(v.replace(/^(cri(a|ar)|adicion(a|ar)|anot(a|ar)|lembr(a|ar|e)(-me)?( de)?|nova tarefa:?|tarefa:?)\s+/i, ''));
   if (!q.title){ out.innerHTML = '<p class="ca-msg">Não entendi. Tente “plano”, “dólar”, “clima” ou escreva uma tarefa.</p>'; return; }
@@ -6404,8 +6692,8 @@ function clAsk(){
   const cf = clCfg(), p = document.createElement('div'); p.id = 'clAsk'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Poderoso Claudinho');
   const h = new Date().getHours(), night = h >= 18 || h < 4;
   p.innerHTML = `<div class="ca-h">${CL_3D_HTML}<div><b>Poderoso Claudinho</b><small>${esc(clGreet())}${cf.name ? ', ' + esc(cf.name) : ''}! Como posso ajudar?</small></div><button class="ca-x" data-ca-x aria-label="Fechar">✕</button></div>
-    <div class="ca-out" id="caOut"><p class="ca-msg">Toque num atalho ou escreva o que precisa: “plano”, “dólar”, “gravar vídeo amanhã”, “mercado 85”…</p></div>
-    <div class="ca-chips">${(night ? [['hawk','🌍 Mundo'],['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['pray','🙏 Evangelho']] : [['plan','🗓 Plano de agora'],['hawk','🌍 Mundo'],['fx','💱 Cotações'],['brief','▶ Briefing'],['prio','⚡ Prioridades'],['money','💰 Finanças'],['wx','🌦 Clima']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
+    <div class="ca-out" id="caOut"><p class="ca-msg">Toque num atalho, fale ou escreva: “me lembra às 15h de ligar pro cliente”, “quanto gastei?”, “terminei o reel”, “lembre que…”, “gravar vídeo amanhã”, “mercado 85”…</p></div>
+    <div class="ca-chips">${(night ? [['hawk','🌍 Mundo'],['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['rem','⏰ Lembretes'],['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['pray','🙏 Evangelho'],['mem','🧠 Memória']] : [['plan','🗓 Plano de agora'],['hawk','🌍 Mundo'],['rem','⏰ Lembretes'],['fx','💱 Cotações'],['brief','▶ Briefing'],['prio','⚡ Prioridades'],['money','💰 Finanças'],['wx','🌦 Clima'],['mem','🧠 Memória']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
     <form class="ca-in" autocomplete="off"><input id="caIn" placeholder="Peça algo ao Claudinho…" enterkeyhint="send"><button class="ca-mic" type="button" data-ca-mic aria-label="Falar">🎙️</button><button class="ca-go" type="submit" aria-label="Enviar">↵</button></form>`;
   document.body.appendChild(p);
   p.addEventListener('click', e => {
@@ -6422,7 +6710,8 @@ function clAsk(){
       const r = new R(); r.lang = 'pt-BR'; r.interimResults = false; out.innerHTML = '<p class="ca-msg">🎙️ Pode falar…</p>';
       r.onresult = ev => { const said = ev.results[0][0].transcript; document.getElementById('caIn').value = said; caText(said); };
       r.onerror = () => { out.innerHTML = '<p class="ca-msg">Não ouvi direito. Tente de novo ou escreva.</p>'; };
-      try { r.start(); } catch(e){}
+      r.onend = jvWakeResume; jvWakeStop();
+      try { r.start(); } catch(e){ jvWakeResume(); }
     }
   });
   p.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (!CL.unlocked) clUnlock(' '); const i = document.getElementById('caIn'); const v = i.value; i.value = ''; caText(v); });
@@ -7465,6 +7754,7 @@ bootScreen();
 macInit();
 render();
 clBuddy();
+jvStart();
 clAuto();
 setTimeout(dailyCheck, 1500);
 syncPull(true);
