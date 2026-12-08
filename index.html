@@ -1640,6 +1640,50 @@ body.cl-on #clAsk{display:none}
   #clAsk{left:10px;right:10px;width:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 200px)}
 }
 
+/* ===================== Olho de Gavião (world globe) ===================== */
+body.hk-on #macWin,body.hk-on #dock,body.hk-on #menubar,body.hk-on #macWidgets,body.hk-on #notifs,body.hk-on .app,body.hk-on header,body.hk-on #bgRidge,body.hk-on #bgfx,body.hk-on nav.views,body.hk-on .fab,body.hk-on #clBuddy,body.hk-on #clAsk{visibility:hidden}
+#hawk{position:fixed;inset:0;z-index:240;color:#e6f5ff;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,#0b2148,#030814 68%);animation:hkin .45s ease}
+@keyframes hkin{from{opacity:0}}
+#hawk.out{opacity:0;transition:opacity .35s ease}
+#hawk::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#cfe8ff,transparent),radial-gradient(1.4px 1.4px at 85% 64%,#fff,transparent),radial-gradient(1px 1px at 33% 82%,#bfe0ff,transparent),radial-gradient(1px 1px at 55% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 55%,#e8f4ff,transparent),radial-gradient(1px 1px at 92% 88%,#fff,transparent),radial-gradient(1px 1px at 6% 92%,#cfe8ff,transparent),radial-gradient(1px 1px at 64% 92%,#fff,transparent),radial-gradient(1.3px 1.3px at 44% 8%,#fff,transparent)}
+#hkCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hkCv.drag{cursor:grabbing}
+.hk-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) 16px 8px;pointer-events:none}
+.hk-top > *{pointer-events:auto}
+.hk-brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.hk-brand svg{width:26px;height:26px;stroke:#7fd0ff;fill:none;stroke-width:1.6;filter:drop-shadow(0 0 8px rgba(80,190,255,.7))}
+.hk-brand small{display:block;font:600 9.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;color:#7cc4ff;text-transform:uppercase}
+.hk-search{margin-left:auto;width:min(260px,38vw);border:0;border-radius:12px;padding:9px 12px;background:rgba(120,190,255,.12);box-shadow:inset 0 0 0 1px rgba(120,200,255,.3);color:#fff;font:inherit;font-size:14px;outline:none}
+.hk-search::placeholder{color:#8fb9dc}
+.hk-x{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:rgba(120,190,255,.14);box-shadow:inset 0 0 0 1px rgba(120,200,255,.3);color:#fff;font-size:16px;cursor:pointer}
+.hk-panel{position:absolute;z-index:3;right:16px;top:66px;bottom:16px;width:min(380px,36vw);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(14,44,104,.9),rgba(4,14,38,.92));box-shadow:0 0 0 1px rgba(120,200,255,.28),0 0 40px rgba(40,140,255,.25),0 24px 60px rgba(0,0,0,.5)}
+.hk-ph{padding:14px 16px 8px;display:flex;align-items:flex-start;gap:10px}
+.hk-ph > div{flex:1;min-width:0}
+.hk-ph h3{margin:0;font-size:20px;line-height:1.2}
+.hk-ph small{display:block;font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;color:#7cc4ff;text-transform:uppercase;margin-bottom:3px}
+.hk-code{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#d97757,#b35a3c);font:800 13px ui-monospace,monospace;color:#fff;box-shadow:0 0 18px rgba(217,119,87,.5)}
+.hk-acts{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap;align-items:center}
+.hk-acts button,.hk-acts a{border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#dff3ff;background:rgba(120,190,255,.14);box-shadow:inset 0 0 0 1px rgba(120,200,255,.3);cursor:pointer;text-decoration:none}
+.hk-list{flex:1;min-height:0;overflow-y:auto;padding:0 10px 12px}
+.hk-item{display:block;padding:10px;border-radius:12px;color:inherit;text-decoration:none}
+.hk-item:hover{background:rgba(110,190,255,.12)}
+.hk-item b{display:block;font-size:14px;font-weight:600;line-height:1.38}
+.hk-item small{display:block;margin-top:3px;font-size:12px;color:#8fbfe8}
+.hk-item small i{font-style:normal;color:#ffb36b}
+.hk-msg{margin:0;padding:6px 10px;font-size:14px;line-height:1.5;color:#cfe6ff}
+.hk-tip{position:fixed;z-index:4;pointer-events:none;padding:4px 9px;border-radius:8px;background:rgba(8,18,40,.92);box-shadow:0 0 0 1px rgba(120,200,255,.3);font-size:12.5px;font-weight:600;transform:translate(-50%,-150%);white-space:nowrap}
+.hk-tip[hidden]{display:none}
+.hk-hint{position:absolute;z-index:2;left:16px;bottom:10px;margin:0;font-size:12.5px;color:#8fb9dc;pointer-events:none}
+.hk-zoom{position:absolute;z-index:3;left:16px;bottom:40px;display:flex;flex-direction:column;gap:6px}
+.hk-zoom button{width:38px;height:38px;border:0;border-radius:12px;background:rgba(120,190,255,.14);box-shadow:inset 0 0 0 1px rgba(120,200,255,.3);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.g-hk{background:radial-gradient(circle at 40% 35%,#2b8cff,#062358 72%)}.g-hk svg{stroke:#fff!important;fill:none!important}
+@media (max-width:760px){
+  .hk-panel{left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto;height:42vh}
+  .hk-brand{font-size:15px}.hk-brand small{display:none}.hk-search{width:44vw;font-size:16px}
+  .hk-hint{display:none}.hk-zoom{left:auto;right:12px;bottom:calc(42vh + 20px)}
+}
 /* Claudinho: modals over the briefing stay light and responsive */
 body:has(#cl) .overlay,body:has(#cl) .overlay.open{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,6,24,.72)}
 body:has(#cl) .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0e1828!important}
@@ -4241,6 +4285,7 @@ document.addEventListener('keydown', e => {
   if (k === 'w' || k === 'W'){ weekReview(); return; }
   if (k === 'b' || k === 'B'){ e.preventDefault(); openClaudinho(true); return; }
   if (k === 'c' || k === 'C'){ e.preventDefault(); clAsk(); return; }
+  if (k === 'g' || k === 'G'){ e.preventDefault(); openHawk(); return; }
   if (k === 'r' || k === 'R'){ if (ui.view === 'today') openRings(); return; }
   if (k === '?'){ $('#helpBtn').click(); }
 });
@@ -5297,6 +5342,7 @@ function dockItems(){
   return [
     {id:'app', name:'Cavern', html:`<span class="ic logo">${LOGO_SVG}</span>`},
     {id:'t:cl', name:'Claudinho', html:dkIcon('g-cl', CL_BOT)},
+    {id:'t:hk', name:'Olho de Gavião', html:dkIcon('g-hk', HK_ICON)},
     {sep:true},
     {id:'v:today', name:'Today', html:dkIcon('g-today', navSvg('today'))},
     {id:'v:board', name:'Board', html:dkIcon('g-board', navSvg('board'))},
@@ -5330,6 +5376,7 @@ function dockAction(id, el){
   if (id.startsWith('v:')){ ui.view = id.slice(2); if (MAC.win.min) restoreWin(); render(); return; }
   if (id === 't:timer'){ if (state.timer || state.pomo) return openFocusMode(); ui.view = 'today'; if (MAC.win.min) restoreWin(); render(); setTimeout(() => { const b = $('#quickTimer'); if (b) b.click(); }, 60); return; }
   if (id === 't:cl') return openClaudinho(true);
+  if (id === 't:hk') return openHawk();
   if (id === 't:spot') return openSpot();
   if (id === 't:msgs') return openMessages();
   if (id === 't:quote') return openQuote();
@@ -5354,7 +5401,7 @@ function menus(){
     Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
     View:[...Object.keys(VIEW_NAMES).map((v, i) => m(VIEW_NAMES[v], () => { ui.view = v; if (MAC.win.min) restoreWin(); render(); }, String(i+1), ui.view === v)), '-',
       m('Compact view', toggleCompact, '', isCompact()), m('Enter full screen', () => { try { document.documentElement.requestFullscreen(); } catch(e){} }, 'F11')],
-    Go:[m('Claudinho briefing', () => openClaudinho(true), 'B'), '-', m('Week review', weekReview, 'W'), m('Monthly report', () => monthReport()), m('Close the day', dayClose), m('Portfolio', openPortfolio), m('Messages', () => openMessages())],
+    Go:[m('Claudinho briefing', () => openClaudinho(true), 'B'), m('Olho de Gavião (globe)', () => openHawk(), 'G'), '-', m('Week review', weekReview, 'W'), m('Monthly report', () => monthReport()), m('Close the day', dayClose), m('Portfolio', openPortfolio), m('Messages', () => openMessages())],
     Window:[m('Minimize', minimizeWin, 'M'), m(MAC.win.max ? 'Restore size' : 'Zoom', toggleMax), m('Center window', centerWin), m('Reset window size', resetWin), '-', m('Float timer', openFloat), m('Focus mode', () => (state.timer || state.pomo) ? openFocusMode() : toast('Start a timer first'), 'F')],
     Help:[m('How Cavern works', () => $('#helpBtn').click(), '?'), m('Version history', openHistory), m('Sync…', openSync)]
   };
@@ -5619,7 +5666,7 @@ function spotItems(){
   const go = v => () => { ui.view = v; if (MAC.on && MAC.win.min) restoreWin(); render(); };
   const out = [];
   Object.keys(VIEW_NAMES).forEach(v => out.push({g:'Go to', t:VIEW_NAMES[v], s:'Open the tab', run:go(v), ic:'↗'}));
-  [['Claudinho briefing', () => openClaudinho(true)], ['New card', () => editCard(null)], ['New event', () => editEvent(null, todayStr())], ['New document', () => editDoc(null)], ['Log income', () => editEntry('in')], ['Log expense', () => editEntry('out')],
+  [['Claudinho briefing', () => openClaudinho(true)], ['Olho de Gavião: world news globe', () => openHawk()], ['New card', () => editCard(null)], ['New event', () => editEvent(null, todayStr())], ['New document', () => editDoc(null)], ['Log income', () => editEntry('in')], ['Log expense', () => editEntry('out')],
    ['Week review', weekReview], ['Monthly report', () => monthReport()], ['Close the day', dayClose], ['Messages', () => openMessages()], ['Quick quote', openQuote], ['Level and rewards', openLevel], ['English practice', () => logEnglish(false)]]
     .forEach(([t, run]) => out.push({g:'Actions', t, s:'Command', run, ic:'⌘'}));
   state.cards.filter(c => !c.quick).forEach(c => out.push({g:'Tasks', t:c.title, s:`${tagOf(c.tagId).name}${c.due ? ' · ' + fmtDate(c.due) : ''}${c.status === 'done' ? ' · done' : ''}`, run:() => editCard(c.id), ic:'☑', c:tagOf(c.tagId).color, k:c.desc}));
@@ -6305,10 +6352,11 @@ const CA_SAY = [
   [/plano|o que (eu )?fa[cz]o|proxim|agora/, 'plan'], [/cota|dolar|euro|libra|cambio|moeda/, 'fx'], [/clima|tempo|chuv|temperatura|frio|calor/, 'wx'],
   [/saldo|financ|dinheiro|gast|assinat|conta(s)? a pagar/, 'money'], [/agenda|compromisso|reuni/, 'agenda'], [/e-?mail|gmail/, 'mail'],
   [/prioridad|urgent|atrasad|pendenc/, 'prio'], [/noticia/, 'news'], [/reza|oracao|evangelho|palavra|liturgia|salmo/, 'pray'],
-  [/resumo do dia|balanco|como foi|fechar o dia/, 'day'], [/briefing|bom dia|boa noite|boa tarde/, 'brief'], [/amanha/, 'tomorrow']];
+  [/resumo do dia|balanco|como foi|fechar o dia/, 'day'], [/mundo|globo|planeta|gaviao|internaciona/, 'hawk'], [/briefing|bom dia|boa noite|boa tarde/, 'brief'], [/amanha/, 'tomorrow']];
 async function caAnswer(k){
   const out = document.getElementById('caOut'); if (!out) return;
   if (k === 'brief'){ clAskClose(); return openClaudinho(true); }
+  if (k === 'hawk'){ clAskClose(); return openHawk(); }
   out.innerHTML = '<p class="ca-msg">Um instante…</p>';
   let sl = null;
   try {
@@ -6334,6 +6382,8 @@ function caText(v){
   const t = norm(v).trim(), make = /^(cri(a|ar)|adicion(a|ar)|anot(a|ar)|lembr(a|ar|e)|nova tarefa|tarefa)/.test(t);
   // a question or a short command is a request; anything longer reads as a task to create
   const asking = !make && (/\?$/.test(t) || /^(qual|quais|como|quanto|quantos|quanta|mostr|me mostr|me d|ver |abr|o que|tem |cade|e o |e a |preciso saber|fala|diz)/.test(t) || t.split(/\s+/).length <= 3);
+  const place = !make && t.match(/^(?:noticias?|o que (?:esta )?acontec\w*|como esta)\s+(?:n[oa]s?|d[aoe]s?|em)\s+(.+?)\??$/);
+  if (place && !/^(hoje|agora|dia|mundo|igreja|tecnologia)$/.test(place[1])){ clAskClose(); return openHawk(place[1]); }
   const mq = !make && !/\?$/.test(t) && parseMoney(v);
   const hit = !mq && asking && CA_SAY.find(([re]) => re.test(t)); if (hit) return caAnswer(hit[1]);
   if (mq){ addMoney(mq); const m = `Anotei: ${mq.type === 'in' ? 'entrada' : 'gasto'} de ${money(mq.amount)}${mq.desc ? ', ' + mq.desc : ''}.`; out.innerHTML = `<p class="ca-msg">✅ ${esc(m)}</p>`; return clSpeak1(m); }
@@ -6355,7 +6405,7 @@ function clAsk(){
   const h = new Date().getHours(), night = h >= 18 || h < 4;
   p.innerHTML = `<div class="ca-h">${CL_3D_HTML}<div><b>Poderoso Claudinho</b><small>${esc(clGreet())}${cf.name ? ', ' + esc(cf.name) : ''}! Como posso ajudar?</small></div><button class="ca-x" data-ca-x aria-label="Fechar">✕</button></div>
     <div class="ca-out" id="caOut"><p class="ca-msg">Toque num atalho ou escreva o que precisa: “plano”, “dólar”, “gravar vídeo amanhã”, “mercado 85”…</p></div>
-    <div class="ca-chips">${(night ? [['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['pray','🙏 Evangelho']] : [['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['prio','⚡ Prioridades'],['money','💰 Finanças'],['wx','🌦 Clima']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
+    <div class="ca-chips">${(night ? [['hawk','🌍 Mundo'],['day','🌙 Resumo do dia'],['tomorrow','📅 Amanhã'],['plan','🗓 Plano de agora'],['fx','💱 Cotações'],['brief','▶ Briefing'],['money','💰 Finanças'],['pray','🙏 Evangelho']] : [['plan','🗓 Plano de agora'],['hawk','🌍 Mundo'],['fx','💱 Cotações'],['brief','▶ Briefing'],['prio','⚡ Prioridades'],['money','💰 Finanças'],['wx','🌦 Clima']]).map(([k, n]) => `<button data-ca="${k}">${n}</button>`).join('')}</div>
     <form class="ca-in" autocomplete="off"><input id="caIn" placeholder="Peça algo ao Claudinho…" enterkeyhint="send"><button class="ca-mic" type="button" data-ca-mic aria-label="Falar">🎙️</button><button class="ca-go" type="submit" aria-label="Enviar">↵</button></form>`;
   document.body.appendChild(p);
   p.addEventListener('click', e => {
@@ -6396,6 +6446,260 @@ function clAuto(){
   openClaudinho(false);
 }
 
+/* ===================== Olho de Gavião: the world globe ===================== */
+// A 3D globe drawn on a canvas (orthographic projection, no libraries). Spin it, zoom it, tap a country to read its news.
+// Map: Natural Earth 110m (world-atlas). News: world.json, written every 3 hours by the GitHub robot in cavern-data.
+const HK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>';
+const HK = {open:false, polys:null, lon:-40, lat:-10, k:1, vx:0, vy:0, sel:null, hover:null, news:null, newsAt:0, raf:0, pts:new Map(), last:0, idleAt:0, tween:null};
+const D2R = Math.PI / 180;
+async function hkGeo(){
+  if (HK.polys) return HK.polys;
+  const g = await (await fetch('geo/world.json')).json();
+  const T = g.topo, tr = T.transform;
+  const arcs = T.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => tr ? (x += dx, y += dy, [x * tr.scale[0] + tr.translate[0], y * tr.scale[1] + tr.translate[1]]) : [dx, dy]); });
+  const arc = i => i >= 0 ? arcs[i] : arcs[~i].slice().reverse();
+  const ring = ids => { const out = []; ids.forEach((i, k) => { const a = arc(i); for (let j = k ? 1 : 0; j < a.length; j++) out.push(a[j]); }); return out; };
+  const box = r => { let a = 180, b = 90, c = -180, d = -90; r.forEach(([x, y]) => { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }); return [a, b, c, d]; };
+  HK.polys = T.objects.countries.geometries.map(gm => {
+    const polys = (gm.type === 'Polygon' ? [gm.arcs] : gm.type === 'MultiPolygon' ? gm.arcs : []).map(p => p.map(ring)).map(rs => ({rs, bb:box(rs[0])}));
+    const nm = g.names[gm.id] || [String(gm.id), '', null, null];
+    let c = nm[2] != null ? [nm[3], nm[2]] : null;
+    const big = polys.slice().sort((a, b) => (b.bb[2] - b.bb[0]) * (b.bb[3] - b.bb[1]) - (a.bb[2] - a.bb[0]) * (a.bb[3] - a.bb[1]))[0];
+    if (!c && big) c = [(big.bb[0] + big.bb[2]) / 2, (big.bb[1] + big.bb[3]) / 2];
+    const span = big ? Math.max(big.bb[2] - big.bb[0], big.bb[3] - big.bb[1]) : 20;
+    return {id:gm.id, name:nm[0], code:nm[1], polys, c, span};
+  });
+  return HK.polys;
+}
+async function hkLoadNews(){
+  if (HK.news && Date.now() - HK.newsAt < 15*60000) return HK.news;
+  if (!syncOn()) return null;
+  try { const {data} = await clTimeout(readRepoFile('world.json'), 15000); HK.news = data; HK.newsAt = Date.now(); HK.newsErr = !data; } catch(e){ HK.newsErr = true; }
+  return HK.news;
+}
+const hkAgo = ts => { if (!ts) return ''; const m = Math.max(1, Math.round((Date.now() - ts) / 60000)); return m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${clPlural(Math.round(m / 1440), 'dia', 'dias')}`; };
+const hkGoogle = name => `https://news.google.com/search?q=${encodeURIComponent(name)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+function hkInPoly(lon, lat, P){
+  const [a, b, c, d] = P.bb; if (lon < a || lon > c || lat < b || lat > d) return false;
+  let inside = false;
+  P.rs.forEach((r, ri) => { let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++){ const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) hit = !hit; } if (ri === 0) inside = hit; else if (hit) inside = false; });
+  return inside;
+}
+function hkFind(lon, lat){ return (HK.polys || []).find(c => c.polys.some(P => hkInPoly(lon, lat, P))) || null; }
+function hkGeom(){
+  const cv = document.getElementById('hkCv'); if (!cv) return null;
+  const W = cv.clientWidth, H = cv.clientHeight, phone = W <= 760, panel = phone ? 0 : Math.min(380, W * .36) + 16;
+  const cx = (W - panel) / 2, cy = phone ? (H - H * .42) / 2 + 24 : H / 2 + 20;
+  const R = Math.min(W - panel - 40, (phone ? H * .58 : H) - 120) * .46 * HK.k;
+  return {W, H, cx, cy, R: Math.max(60, R)};
+}
+// lon/lat to the screen: x right, y up, z > 0 on the visible side
+function hkProj(lon, lat){
+  const l = (lon - HK.lon) * D2R, p = lat * D2R, p0 = HK.lat * D2R, cp = Math.cos(p), cl = Math.cos(l);
+  return [cp * Math.sin(l), Math.cos(p0) * Math.sin(p) - Math.sin(p0) * cp * cl, Math.sin(p0) * Math.sin(p) + Math.cos(p0) * cp * cl];
+}
+function hkInv(x, y){
+  const rho = Math.hypot(x, y); if (rho > 1) return null; if (rho < 1e-9) return [HK.lon, HK.lat];
+  const c = Math.asin(rho), p0 = HK.lat * D2R;
+  const lat = Math.asin(Math.cos(c) * Math.sin(p0) + y * Math.sin(c) * Math.cos(p0) / rho);
+  const lon = HK.lon + Math.atan2(x * Math.sin(c), rho * Math.cos(p0) * Math.cos(c) - y * Math.sin(p0) * Math.sin(c)) / D2R;
+  return [((lon + 540) % 360) - 180, lat / D2R];
+}
+function hkRing(ctx, r, G){
+  let any = false; const pts = [];
+  for (const [lon, lat] of r){ let [x, y, z] = hkProj(lon, lat); if (z > 0) any = true; else { const n = Math.hypot(x, y) || 1; x /= n; y /= n; } pts.push(x, y); }
+  if (!any) return false;
+  ctx.moveTo(G.cx + pts[0] * G.R, G.cy - pts[1] * G.R);
+  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(G.cx + pts[i] * G.R, G.cy - pts[i + 1] * G.R);
+  ctx.closePath(); return true;
+}
+function hkDraw(now){
+  if (!HK.open) return;
+  const cv = document.getElementById('hkCv'); if (!cv) return;
+  const dt = Math.min(64, now - (HK.last || now)); HK.last = now;
+  const dpr = Math.min(1.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  // motion: a tween to a country, else inertia, else a slow spin when idle
+  if (HK.tween){ const t = HK.tween, u = Math.min(1, (now - t.t0) / t.ms), e = 1 - Math.pow(1 - u, 3); HK.lon = t.lon0 + (t.lon1 - t.lon0) * e; HK.lat = t.lat0 + (t.lat1 - t.lat0) * e; HK.k = t.k0 + (t.k1 - t.k0) * e; if (u >= 1) HK.tween = null; }
+  else if (!HK.drag){
+    if (Math.abs(HK.vx) + Math.abs(HK.vy) > .002){ HK.lon -= HK.vx * dt; HK.lat = Math.max(-80, Math.min(80, HK.lat + HK.vy * dt)); HK.vx *= .94; HK.vy *= .94; }
+    else if (!HK.sel && now - HK.idleAt > 2500 && !reduceMotion()) HK.lon += dt * .004;
+  }
+  HK.lon = ((HK.lon + 540) % 360) - 180;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const G = hkGeom(); HK.G = G;
+  // atmosphere and ocean
+  let gr = ctx.createRadialGradient(G.cx, G.cy, G.R * .9, G.cx, G.cy, G.R * 1.22); gr.addColorStop(0, 'rgba(70,170,255,.45)'); gr.addColorStop(.35, 'rgba(40,120,255,.16)'); gr.addColorStop(1, 'rgba(20,60,160,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.R * 1.22, 0, 7); ctx.fill();
+  gr = ctx.createRadialGradient(G.cx - G.R * .35, G.cy - G.R * .4, G.R * .1, G.cx, G.cy, G.R); gr.addColorStop(0, '#1a5bb0'); gr.addColorStop(.6, '#0a2d66'); gr.addColorStop(1, '#04163a');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.R, 0, 7); ctx.fill();
+  // grid
+  ctx.strokeStyle = 'rgba(140,200,255,.1)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let lo = -180; lo < 180; lo += 30){ let pen = false; for (let la = -90; la <= 90; la += 5){ const [x, y, z] = hkProj(lo, la); if (z > 0){ const X = G.cx + x * G.R, Y = G.cy - y * G.R; pen ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); pen = true; } else pen = false; } }
+  for (let la = -60; la <= 60; la += 30){ let pen = false; for (let lo = -180; lo <= 180; lo += 5){ const [x, y, z] = hkProj(lo, la); if (z > 0){ const X = G.cx + x * G.R, Y = G.cy - y * G.R; pen ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); pen = true; } else pen = false; } }
+  ctx.stroke();
+  // land
+  const news = HK.news && HK.news.countries || {};
+  ctx.save(); ctx.beginPath(); ctx.arc(G.cx, G.cy, G.R, 0, 7); ctx.clip();
+  (HK.polys || []).forEach(c => {
+    const z = c.c ? hkProj(c.c[0], c.c[1])[2] : 1, lit = Math.max(0, z);
+    ctx.beginPath(); let vis = false; c.polys.forEach(P => P.rs.forEach(r => { if (hkRing(ctx, r, G)) vis = true; })); if (!vis) return;
+    ctx.fillStyle = c === HK.sel ? '#e08060' : c === HK.hover ? `hsl(198,70%,${44 + lit * 14}%)` : news[c.code] ? `hsl(205,58%,${24 + lit * 18}%)` : `hsl(210,42%,${18 + lit * 14}%)`;
+    ctx.fill('evenodd');
+    ctx.strokeStyle = c === HK.sel ? 'rgba(255,220,200,.9)' : 'rgba(150,215,255,.32)'; ctx.lineWidth = c === HK.sel ? 1.4 : .6; ctx.stroke();
+  });
+  ctx.restore();
+  // news pins
+  const pulse = (Math.sin(now / 420) + 1) / 2;
+  (HK.polys || []).forEach(c => {
+    const n = news[c.code] && news[c.code].length; if (!n || !c.c) return;
+    const [x, y, z] = hkProj(c.c[0], c.c[1]); if (z < .15) return;
+    const X = G.cx + x * G.R, Y = G.cy - y * G.R, r = 2 + Math.min(3, n * .5);
+    const g2 = ctx.createRadialGradient(X, Y, 0, X, Y, r * 4); g2.addColorStop(0, `rgba(255,190,120,${.45 + pulse * .3})`); g2.addColorStop(1, 'rgba(255,150,80,0)');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(X, Y, r * 4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd2a8'; ctx.beginPath(); ctx.arc(X, Y, r * .7, 0, 7); ctx.fill();
+  });
+  // highlight
+  gr = ctx.createRadialGradient(G.cx - G.R * .45, G.cy - G.R * .5, 0, G.cx - G.R * .3, G.cy - G.R * .35, G.R * 1.1); gr.addColorStop(0, 'rgba(255,255,255,.1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.R, 0, 7); ctx.fill();
+  // the selected country's name on the globe
+  if (HK.sel && HK.sel.c){ const [x, y, z] = hkProj(HK.sel.c[0], HK.sel.c[1]); if (z > .1){ const X = G.cx + x * G.R, Y = G.cy - y * G.R; ctx.font = '700 14px system-ui,-apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(2,8,24,.85)'; ctx.strokeText(HK.sel.name, X, Y - 12); ctx.fillStyle = '#fff'; ctx.fillText(HK.sel.name, X, Y - 12); } }
+  HK.raf = requestAnimationFrame(hkDraw);
+}
+function hkAt(e){
+  const cv = document.getElementById('hkCv'), G = HK.G; if (!cv || !G) return null;
+  const r = cv.getBoundingClientRect(), ll = hkInv((e.clientX - r.left - G.cx) / G.R, (G.cy - (e.clientY - r.top)) / G.R);
+  return ll ? hkFind(ll[0], ll[1]) : null;
+}
+function hkFly(c){
+  if (!c || !c.c) return;
+  let lon1 = c.c[0]; while (lon1 - HK.lon > 180) lon1 -= 360; while (lon1 - HK.lon < -180) lon1 += 360;
+  HK.vx = HK.vy = 0;
+  HK.tween = {t0:performance.now(), ms:reduceMotion() ? 1 : 900, lon0:HK.lon, lat0:HK.lat, k0:HK.k, lon1, lat1:Math.max(-70, Math.min(70, c.c[1])), k1:Math.max(HK.k, Math.min(2.4, Math.max(1.1, 45 / (c.span || 20))))};
+}
+function hkSelect(c, fly){
+  HK.sel = c; if (c && fly !== false) hkFly(c);
+  hkPanel();
+}
+function hkPanel(){
+  const el = document.getElementById('hkPanel'); if (!el) return;
+  const N = HK.news, c = HK.sel, upd = N && N.updatedAt ? `Atualizado ${hkAgo(N.updatedAt)}` : '';
+  const item = x => `<a class="hk-item" href="${esc(x.l)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><small>${esc(x.s || '')}${x.at ? ` · <i>${esc(hkAgo(x.at))}</i>` : ''}</small></a>`;
+  if (!c){
+    el.innerHTML = `<div class="hk-ph"><div><small>Radar · Mundo</small><h3>Manchetes do mundo</h3></div></div>
+      <div class="hk-acts">${N && N.top && N.top.length ? '<button data-hk-say>🔊 Ouvir manchetes</button>' : ''}<span class="hk-msg" style="padding:6px 0">${esc(upd)}</span></div>
+      <div class="hk-list">${!syncOn() ? '<p class="hk-msg">Ligue o Sync para eu trazer as notícias do mundo. Mesmo sem ele, toque num país para abrir as notícias dele no Google Notícias.</p>'
+        : !N ? `<p class="hk-msg">${HK.newsErr ? 'Ainda não há notícias do mundo. O robô busca de 3 em 3 horas; volte daqui a pouco.' : 'Buscando notícias…'}</p>`
+        : (N.top || []).map(item).join('') || '<p class="hk-msg">Sem manchetes agora.</p>'}
+        <p class="hk-msg" style="color:#8fb9dc">Gire o globo com o dedo ou o mouse e toque num país. Os pontos laranja têm notícias.</p></div>`;
+    return;
+  }
+  const list = N && N.countries && N.countries[c.code] || [];
+  el.innerHTML = `<div class="hk-ph"><span class="hk-code">${esc(c.code || '··')}</span><div><small>Olho de Gavião</small><h3>${esc(c.name)}</h3></div><button class="hk-x" data-hk-back aria-label="Voltar ao mundo">✕</button></div>
+    <div class="hk-acts">${list.length ? '<button data-hk-say>🔊 Ouvir</button>' : ''}<a href="${esc(hkGoogle(c.name))}" target="_blank" rel="noopener">Ver mais no Google Notícias ↗</a></div>
+    <div class="hk-list">${list.length ? list.map(item).join('') : `<p class="hk-msg">${!syncOn() ? 'Ligue o Sync para eu trazer as notícias aqui. Enquanto isso, use o botão do Google Notícias.' : !N ? (HK.newsErr ? 'Ainda não há notícias do mundo. O robô busca de 3 em 3 horas.' : 'Buscando notícias…') : 'Sem manchetes recentes deste país. Toque em “Ver mais no Google Notícias”.'}</p>`}
+    ${upd ? `<p class="hk-msg" style="color:#8fb9dc;font-size:12px">${esc(upd)}</p>` : ''}</div>`;
+}
+function hkSay(){
+  const N = HK.news, c = HK.sel, list = c ? (N && N.countries && N.countries[c.code] || []) : (N && N.top || []);
+  if (!list.length) return;
+  clUnlock(' ');
+  clSpeak1(`${c ? 'Notícias de ' + c.name : 'Manchetes do mundo'}. ${list.slice(0, 3).map(x => x.t.replace(/\s+-\s+[^-]+$/, '')).join('. ')}.`);
+}
+async function openHawk(query){
+  if (document.getElementById('hawk')){ if (query) hkSearch(query); return; }
+  clAskClose(); closeModal(); if (typeof closePanels === 'function' && MAC.on) closePanels();
+  if (CL.open) closeClaudinho();
+  HK.open = true; HK.sel = null; HK.hover = null; HK.tween = null; HK.idleAt = 0; HK.k = 1;
+  const el = document.createElement('div'); el.id = 'hawk';
+  el.innerHTML = `<canvas id="hkCv" aria-label="Globo terrestre"></canvas>
+    <div class="hk-top"><span class="hk-brand">${HK_ICON}<span>Olho de Gavião<small>Notícias do planeta</small></span></span>
+      <input class="hk-search" id="hkQ" placeholder="Buscar país…" list="hkNames" enterkeyhint="search" autocomplete="off"><datalist id="hkNames"></datalist>
+      <button class="hk-x" data-hk-close aria-label="Fechar (Esc)">✕</button></div>
+    <div class="hk-tip" id="hkTip" hidden></div>
+    <div class="hk-zoom"><button data-hk-zoom="1" aria-label="Aproximar">+</button><button data-hk-zoom="-1" aria-label="Afastar">−</button></div>
+    <p class="hk-hint">Arraste para girar · role para aproximar · toque num país</p>
+    <aside class="hk-panel" id="hkPanel"></aside>`;
+  document.body.appendChild(el); document.body.classList.add('hk-on');
+  hkPanel();
+  try { await hkGeo(); } catch(e){ const pn = document.getElementById('hkPanel'); if (pn) pn.innerHTML = '<p class="hk-msg" style="padding:16px">Não consegui abrir o mapa. Confira sua internet e tente de novo.</p>'; return; }
+  if (!HK.open) return;
+  const dl = document.getElementById('hkNames'); if (dl) dl.innerHTML = HK.polys.map(c => `<option value="${esc(c.name)}">`).join('');
+  hkWire(el);
+  cancelAnimationFrame(HK.raf); HK.last = 0; HK.raf = requestAnimationFrame(hkDraw);
+  hkLoadNews().then(() => { if (HK.open) hkPanel(); });
+  if (query) hkSearch(query);
+}
+function hkSearch(q){
+  const t = norm(q).trim(); if (!t || !HK.polys) return false;
+  const c = HK.polys.find(x => norm(x.name) === t) || HK.polys.find(x => norm(x.name).startsWith(t)) || HK.polys.find(x => t.includes(norm(x.name))) || HK.polys.find(x => norm(x.name).includes(t));
+  if (c){ hkSelect(c); return true; }
+  toast('Não encontrei esse país'); return false;
+}
+function closeHawk(){
+  const el = document.getElementById('hawk'); if (!el) return;
+  HK.open = false; cancelAnimationFrame(HK.raf); clHush(); clAudio(false);
+  document.body.classList.remove('hk-on'); el.classList.add('out'); setTimeout(() => el.remove(), 350);
+}
+function hkWire(el){
+  const cv = document.getElementById('hkCv'), tip = document.getElementById('hkTip'), ptr = HK.pts; ptr.clear();
+  cv.addEventListener('pointerdown', e => {
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    ptr.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    HK.drag = {x:e.clientX, y:e.clientY, t:performance.now(), t0:performance.now(), moved:ptr.size > 1 ? 99 : 0, pinch:null};
+    HK.tween = null; HK.vx = HK.vy = 0; cv.classList.add('drag'); tip.hidden = true;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (ptr.has(e.pointerId)) ptr.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const G = HK.G;
+    if (HK.drag && G){
+      if (ptr.size >= 2){ const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (HK.drag.pinch) HK.k = Math.max(.7, Math.min(6, HK.k * d / HK.drag.pinch)); HK.drag.pinch = d; HK.drag.moved = 99; return; }
+      const dx = e.clientX - HK.drag.x, dy = e.clientY - HK.drag.y, now = performance.now(), dt = Math.max(8, now - HK.drag.t);
+      const f = 57.3 / G.R; HK.lon -= dx * f; HK.lat = Math.max(-80, Math.min(80, HK.lat + dy * f));
+      HK.vx = dx * f / dt; HK.vy = dy * f / dt;
+      HK.drag.x = e.clientX; HK.drag.y = e.clientY; HK.drag.t = now; HK.drag.moved += Math.abs(dx) + Math.abs(dy);
+      return;
+    }
+    if (e.pointerType === 'mouse'){
+      const c = hkAt(e); HK.hover = c;
+      if (c){ const n = HK.news && HK.news.countries && HK.news.countries[c.code]; tip.hidden = false; tip.textContent = c.name + (n ? ` · ${clPlural(n.length, 'notícia', 'notícias')}` : ''); tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; cv.style.cursor = 'pointer'; }
+      else { tip.hidden = true; cv.style.cursor = ''; }
+    }
+  });
+  const up = e => {
+    ptr.delete(e.pointerId); if (!HK.drag || ptr.size) return;
+    const d = HK.drag, now = performance.now();
+    HK.drag = null; cv.classList.remove('drag'); HK.idleAt = now;
+    if (d.moved < 6 && now - d.t0 < 600){ HK.vx = HK.vy = 0; const c = hkAt(e); if (c) hkSelect(c); return; }
+    if (now - d.t > 80){ HK.vx = HK.vy = 0; }
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { tip.hidden = true; HK.hover = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); HK.tween = null; HK.k = Math.max(.7, Math.min(6, HK.k * Math.exp(-e.deltaY * .0015))); HK.idleAt = performance.now(); }, {passive:false});
+  el.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('[data-hk-close]')) return closeHawk();
+    if (t.closest('[data-hk-back]')){ HK.sel = null; HK.tween = {t0:performance.now(), ms:600, lon0:HK.lon, lat0:HK.lat, k0:HK.k, lon1:HK.lon, lat1:HK.lat, k1:1}; return hkPanel(); }
+    if (t.closest('[data-hk-say]')) return hkSay();
+    const z = t.closest('[data-hk-zoom]'); if (z){ const k1 = Math.max(.7, Math.min(6, HK.k * (z.dataset.hkZoom === '1' ? 1.5 : 1 / 1.5))); HK.tween = {t0:performance.now(), ms:300, lon0:HK.lon, lat0:HK.lat, k0:HK.k, lon1:HK.lon, lat1:HK.lat, k1}; }
+  });
+  const q = document.getElementById('hkQ');
+  q.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (hkSearch(q.value)) q.blur(); } e.stopPropagation(); });
+  q.addEventListener('change', () => { if (HK.polys && HK.polys.some(c => c.name === q.value)) hkSearch(q.value); });
+}
+document.addEventListener('keydown', e => {
+  if (!HK.open || document.querySelector('#overlay.open')) return;
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); if (HK.sel){ HK.sel = null; return hkPanel(); } return closeHawk(); }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const step = 12 / HK.k;
+  if (e.key === 'ArrowLeft'){ HK.lon -= step; HK.idleAt = performance.now(); e.preventDefault(); }
+  if (e.key === 'ArrowRight'){ HK.lon += step; HK.idleAt = performance.now(); e.preventDefault(); }
+  if (e.key === 'ArrowUp'){ HK.lat = Math.min(80, HK.lat + step); e.preventDefault(); }
+  if (e.key === 'ArrowDown'){ HK.lat = Math.max(-80, HK.lat - step); e.preventDefault(); }
+  if (e.key === '+' || e.key === '='){ HK.k = Math.min(6, HK.k * 1.25); }
+  if (e.key === '-'){ HK.k = Math.max(.7, HK.k / 1.25); }
+  e.stopImmediatePropagation();
+}, true);
 /* ---------- year heatmap ---------- */
 function dayScores(){
   const sc = {};
@@ -6443,6 +6747,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
     <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
     <button class="sheet-item" data-mi="cl"><b>Claudinho</b><span>Your morning briefing: prayer, weather, agenda, e-mail, news</span></button>
+    <button class="sheet-item" data-mi="hawk"><b>Olho de Gavião</b><span>Spin the globe and read the news of any country</span></button>
     <button class="sheet-item" data-mi="spot"><b>Search everything</b><span>Tasks, clients, documents, words and events</span></button>
     <button class="sheet-item" data-mi="today"><b>Customize Today</b><span>Choose the blocks and their order</span></button>
     <button class="sheet-item" data-mi="report"><b>Monthly report</b><span>Your month in numbers</span></button>
@@ -6462,7 +6767,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -7134,7 +7439,7 @@ $('#importFile').onchange = e => {
   }
   function frame(now){
     raf = requestAnimationFrame(frame);
-    if (CL.open || now - last < 33) return;
+    if (CL.open || HK.open || now - last < 33) return;
     const dt = Math.min(120, now - last || 16); last = now;
     t += dt*.00006;
     mx += (tmx - mx)*.05; my += (tmy - my)*.05;
