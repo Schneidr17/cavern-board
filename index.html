@@ -1479,6 +1479,24 @@ body.mac .app::-webkit-scrollbar{width:11px}
 .wg-ev p small{grid-column:2;color:rgba(235,235,245,.6);font-size:11.5px}.wg-ev .muted{color:rgba(235,235,245,.6);display:block}
 .wg-money b{font-family:var(--rounded);font-size:26px;display:block;margin-bottom:6px;text-shadow:0 0 20px rgba(48,209,88,.45)}.wg-money small{color:rgba(235,235,245,.7);font-size:12px}
 
+/* widget additions */
+.wg-wx{display:block;margin-top:4px;font-size:13px;color:rgba(235,235,245,.85)}
+.wg-now p{margin:0 0 2px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wg-now p.muted{font-weight:400;color:rgba(235,235,245,.6)}
+.wg-now small{font-family:var(--rounded);font-size:20px;color:#a8e6ff}.wg-now .wg-go{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(10,132,255,.35)}
+/* focus mode */
+#focusMode{position:fixed;inset:0;z-index:260;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#0c1830,#03060c 70%);color:#eaf4ff;animation:hkin .4s ease;text-align:center;padding:24px}
+#focusMode.out{opacity:0;transition:opacity .3s}
+.fm-in{max-width:760px;width:100%}.fm-k{letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#7fb6e8}
+.fm-title{font-size:clamp(24px,4vw,40px);margin:10px 0 4px;font-weight:700}.fm-sub{color:#9fbedb;margin:4px 0;font-size:15px}
+.fm-clock{font-family:var(--rounded);font-weight:200;font-size:clamp(72px,16vw,180px);line-height:1;margin:26px 0 8px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#8fd3ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fm-paused{font-size:clamp(34px,6vw,56px);font-weight:300}
+.fm-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.fm-btns button,.fm-break button{border:0;border-radius:99px;padding:11px 18px;font:600 14px system-ui,-apple-system,Segoe UI,sans-serif;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.fm-btns button:hover{background:rgba(255,255,255,.18)}.fm-btns button.on{background:rgba(10,132,255,.45)}
+.fm-break{margin:18px auto 0;max-width:520px;padding:12px 16px;border-radius:16px;background:rgba(255,190,90,.14);color:#ffe2b8;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.fm-break[hidden]{display:none}
+.fm-hint{margin-top:22px;color:#5f7f9c;font-size:12.5px}
+body.fm-on #macWin,body.fm-on #dock,body.fm-on #menubar,body.fm-on #macWidgets,body.fm-on #notifs,body.fm-on .app,body.fm-on header,body.fm-on nav.views,body.fm-on .fab,body.fm-on #clBuddy,body.fm-on #clAsk{visibility:hidden}
+
 /* spotlight */
 #spot{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.18);animation:fadein .15s}
 #spot.out{opacity:0;transition:opacity .18s}
@@ -3704,8 +3722,9 @@ function weekReview(){
     ${focusStreak().best ? `<p class="fin-help">Focus streak: <b style="color:var(--text)">${focusStreak().n} day${focusStreak().n===1?'':'s'}</b> · best ${focusStreak().best}</p>` : ''}
     <h3 class="wr-h">Coming up</h3>
     <p class="fin-help">${overdue?`<b style="color:var(--red)">${overdue} overdue</b> · `:''}${next} due in the next 7 days${P.bills.length?` · bills: ${P.toEarn>0?money(P.toEarn)+' still to earn this month':'all covered ✓'}`:''}</p>
-    <div class="actions"><button class="btn primary" id="wr-ok">Close</button></div>`, m => {
+    <div class="actions"><button class="btn" id="wr-say">🔊 Listen</button><button class="btn primary" id="wr-ok">Close</button></div>`, m => {
     m.querySelector('#wr-ok').onclick = closeModal;
+    m.querySelector('#wr-say').onclick = () => weekSpeak();
     state.lastReview = todayStr(); SY.applying = true; save(); SY.applying = false;
   });
 }
@@ -5454,7 +5473,7 @@ function dockMagnify(e){
 function menus(){
   const m = (label, act, kbd, check) => ({label, act, kbd, check});
   return {
-    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Settings…', openMenu), m('Wallpaper…', openWall), '-', m('Hide window', minimizeWin, 'M')],
+    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', openMenu), m('Wallpaper…', openWall), '-', m('Hide window', minimizeWin, 'M')],
     File:[m('New card', () => editCard(null), 'N'), m('New event', () => editEvent(null, todayStr())), m('New document', () => { ui.view = 'docs'; render(); editDoc(null); }), m('New goal', () => editGoal(null)), '-',
       m('Log income', () => editEntry('in')), m('Log expense', () => editEntry('out')), '-', m('Export data…', () => $('#exportBtn').click()), m('Import data…', () => $('#importBtn').click())],
     Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
@@ -5561,7 +5580,11 @@ function widgetsHTML(){
   const d = new Date(), rd = ringData(), t = todayStr();
   const next = (AG.events || []).filter(e => e.status !== 'cancelled' && !agHidden().includes(e._calId) && (!e.end || !e.end.dateTime || new Date(e.end.dateTime) > d)).slice(0, 3);
   const hs = habits(), mk = monthKey(), inM = F().entries.filter(e => e.type === 'in' && (e.date||'').slice(0,7) === mk).reduce((a,e)=>a+Number(e.amount||0),0), ig = Number(F().incomeGoal) || 0;
-  return `<div class="wg wg-clock" data-wg="today"><b data-wgtime>${d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</b><span>${d.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'})}</span></div>
+  const wx = (clLS('cavern.cl.wx') || {}).data, wc = wx && wx.current;
+  if (!wx || !WG.wxAt || Date.now() - WG.wxAt > 20*60000){ WG.wxAt = Date.now(); clWeather().then(x => { if (x && !wc) renderWidgets(); }).catch(() => {}); }
+  const run = fmRunning(), rc = run && cardOf(run);
+  return `<div class="wg wg-clock" data-wg="today"><b data-wgtime>${d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</b><span>${d.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'})}</span>${wc ? `<span class="wg-wx">${WMO_IC(wc.weather_code)} ${Math.round(wc.temperature_2m)}°${clCfg().city ? ' · ' + esc(clCfg().city) : ''}</span>` : ''}</div>
+    <div class="wg wg-now" data-wg="focus"><div class="wg-t">${rc ? 'Agora' : 'Foco'}</div>${rc ? `<p>${esc(rc.title)}</p><small data-wgrun>${fmClock(fmSessionMs())}</small>` : '<p class="muted">Nada rodando</p>'}<span class="wg-go">◉ Modo Foco</span></div>
     <div class="wg wg-rings" data-wg="rings">${ringsSVG(rd.p, null, 74)}<div><p><i style="background:${RING_COLORS[0]}"></i>Tasks <b>${rd.tasks.done}/${rd.tasks.total}</b></p><p><i style="background:${RING_COLORS[1]}"></i>Focus <b>${fmtDur(rd.focus.done)}</b></p><p><i style="background:${RING_COLORS[2]}"></i>Top 3 <b>${rd.top.done}/${rd.top.total}</b></p></div></div>
     <div class="wg wg-hab"><div class="wg-t">Habits</div><div class="wg-hrow">${hs.map(h => `<button class="${habitDone(h.id, t) ? 'on' : ''}" data-wghab="${h.id}" title="${esc(h.name)}">${esc(h.icon || '✓')}</button>`).join('')}</div></div>
     <div class="wg wg-ev" data-wg="agenda"><div class="wg-t">Up next</div>${next.length ? next.map(e => `<p><i style="background:${e._color || '#0a84ff'}"></i><span>${esc(e.summary || '(No title)')}</span><small>${diffDays(evDay(e)) <= 0 ? '' : esc(dayLabel(evDay(e))) + ' · '}${esc(evTime(e))}</small></p>`).join('') : '<p class="muted">Nothing on your calendar</p>'}</div>
@@ -5572,8 +5595,10 @@ function widgetClick(e){
   const w = e.target.closest('[data-wg]'); if (!w) return;
   const k = w.dataset.wg; closePanels();
   if (k === 'rings') return openRings();
+  if (k === 'focus') return openFocusMode();
   ui.view = k; if (MAC.win.min) restoreWin(); render();
 }
+const WG = {wxAt:0};
 function renderWidgets(){
   const el = document.getElementById('macWidgets'); if (!el) return;
   const W = MAC.win, space = innerWidth - (W.x + W.w) - 24;
@@ -5693,7 +5718,7 @@ function macInit(){
     document.querySelectorAll('[data-mbtime]').forEach(el => el.innerHTML = clockLabel());
     document.querySelectorAll('[data-wgtime]').forEach(el => el.textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
   }, 15000);
-  setInterval(() => { const c = document.querySelector('[data-mbclock]'); if (c && state.timer) c.textContent = mmss(elapsed()); }, 1000);
+  setInterval(() => { const c = document.querySelector('[data-mbclock]'); if (c && state.timer) c.textContent = mmss(elapsed()); const w = document.querySelector('[data-wgrun]'); if (w && state.timer) w.textContent = fmClock(fmSessionMs()); }, 1000);
   setTimeout(() => {
     const t = todayStr(), live = state.cards.filter(c => c.status !== 'done'), due = live.filter(c => c.due && c.due <= t).length, dl = live.filter(c => isClientWork(c) && c.due && c.due <= addDays(1)).length;
     macNotify({title:`${greeting()}!`, body:`${due} task${due===1?'':'s'} for today${dl ? ` · ${dl} client deliver${dl===1?'y':'ies'}` : ''} · ${habits().filter(h => !habitDone(h.id, t)).length} habits to do`});
@@ -6780,7 +6805,7 @@ function jvNudge(){
   || once('noon', 12.5, 15, () => { const left = jvTop().filter(c => c.due && c.due <= t); return left.length ? `Metade do dia: ${left.length === 1 ? 'falta 1 tarefa' : 'faltam ' + left.length + ' tarefas'} para hoje. A principal é ${left[0].title}.` : ''; })
   || once('late', 17, 19, () => F2().today.length ? `Fim de tarde: ${clPlural(F2().today.length, 'tarefa de hoje ainda aberta', 'tarefas de hoje ainda abertas')}. Quer mover alguma para amanhã?` : '')
   || once('habits', 20, 23, () => { const miss = F2().hs.filter(x => !habitDone(x.id, t)); return miss.length ? `Antes de dormir: ainda falta ${miss.map(x => jvHabitPT(x.name)).join(', ')} hoje.` : ''; })
-  || (now.getDay() === 0 && once('week', 18, 22, jvWeekText));
+  || (now.getDay() === 0 && once('week', 18, 22, weekSummaryPT));
 }
 // 5) memory: notice lasting facts and offer to keep them
 const JV_FACT = /^(eu )?(gosto|prefiro|odeio|amo|adoro|trabalho|moro|nasci|sou|tenho \d+ anos)\b|^(meu|minha|meus|minhas) .{3,}\b(e|sao|fica|gosta|prefere|chama|mora|faz)\b/;
@@ -6967,6 +6992,8 @@ function jvText2(v){
   const own = (clCfg().routines || []).find(r => r.p && (t === norm(r.p) || t.startsWith(norm(r.p))));
   if (own) return jvRoutine(own.s, jvUp(own.p));
   if (jvBuiltinRoutine(t)) return true;
+  if (/^(modo foco|entrar (no|em) foco|foco total|me (deixa|ajuda a) focar)/.test(t)){ clAskClose(); setTimeout(() => openFocusMode(), 250); return true; }
+  if (/(resumo|balanco|como foi) (da|a|minha) semana/.test(t)){ const w = weekSummaryPT(); return jvOut(`<p class="ca-msg">${esc(w)}</p>`, w); }
   if (jvClients(t)) return true;
   if (jvMailCmd(v)) return true;
   if (/ideias? (de |pra |para )?(conteudo|reels?|videos?|posts?|stories|shorts)|o que (eu )?(posto|gravo|posto hoje|gravo hoje)|sugere (um |uma )?(reels?|conteudo|video|ideia)/.test(t)){ jvIdeas(); return true; }
@@ -7102,6 +7129,108 @@ function clAuto(){
   try { if (sessionStorage.getItem('cavern.cl')) return; sessionStorage.setItem('cavern.cl', '1'); } catch(e){ return; }
   openClaudinho(false);
 }
+
+/* ===================== Focus mode and the spoken week summary ===================== */
+// Focus mode: one task, one big clock, optional rain/brown noise, and a nudge to rest every 50 minutes.
+const FM = {open:false, id:null, iv:0, noise:null, kind:'', breakAt:0, said:false};
+const fmClock = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(x).padStart(2, '0'); };
+function fmRunning(){ const t = state.timer || state.pomo; return t && t.cardId ? t.cardId : null; }
+function fmSessionMs(){ const t = state.timer; return t ? Date.now() - t.start : 0; }
+function openFocusMode(cardId){
+  if (FM.open) return;
+  let id = cardId || fmRunning();
+  if (!id){
+    const top = jvTop(), open = state.cards.filter(c => c.status !== 'done');
+    const list = top.concat(open.filter(c => !top.includes(c))).slice(0, 12);
+    if (!list.length){ toast('Crie uma tarefa primeiro'); return; }
+    if (list.length > 1){
+      openModal(`<h2>Modo Foco</h2><p class="muted" style="margin:0 0 10px">Em que você vai trabalhar?</p><div class="sheet-list">${list.map(c => `<button class="sheet-item" data-fmpick="${c.id}"><b>${esc(c.title)}</b><span>${c.due ? esc(fmtDate(c.due)) : 'Sem prazo'}</span></button>`).join('')}</div>`,
+        m => m.querySelectorAll('[data-fmpick]').forEach(b => b.onclick = () => { closeModal(); setTimeout(() => openFocusMode(b.dataset.fmpick), 200); }));
+      return;
+    }
+    id = list[0].id;
+  }
+  if (fmRunning() !== id) startTimer(id);
+  if (fmRunning() !== id) return; // the user was asked about a second timer
+  FM.open = true; FM.id = id; FM.breakAt = 50 * 60000; FM.said = false;
+  closeModal(); clAskClose(); if (MAC.on && typeof closePanels === 'function') closePanels();
+  const el = document.createElement('div'); el.id = 'focusMode'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Modo Foco');
+  document.body.appendChild(el); document.body.classList.add('fm-on');
+  el.addEventListener('click', fmClick);
+  fmPaint(); FM.iv = setInterval(fmTick, 1000);
+  sfx('add');
+}
+function fmPaint(){
+  const el = document.getElementById('focusMode'), c = cardOf(FM.id); if (!el) return;
+  const cl = c && c.clientId ? (clientOf(c.clientId) || {}).name : '';
+  el.innerHTML = `<div class="fm-in"><small class="fm-k">Modo Foco</small><h1 class="fm-title">${esc(c ? c.title : '')}</h1>${cl ? `<p class="fm-sub">${esc(cl)}</p>` : ''}
+    <div class="fm-clock" id="fmClock">${fmClock(fmSessionMs())}</div><p class="fm-sub" id="fmTotal"></p>
+    <div class="fm-break" id="fmBreak" hidden>☕ Hora de uma pausa de 5 minutos. Levante, beba água, olhe longe.<button data-fm="rested">Voltei</button></div>
+    <div class="fm-btns"><button data-fm="noise" class="${FM.kind ? 'on' : ''}">${FM.kind === 'rain' ? '🌧 Chuva' : FM.kind === 'brown' ? '🌊 Ruído' : '🎧 Som ambiente'}</button><button data-fm="pause">⏸ Pausar</button><button data-fm="done">✓ Concluir</button><button data-fm="exit">Sair</button></div>
+    <p class="fm-hint">Esc para sair · o tempo continua contando no quadro</p></div>`;
+  fmTick();
+}
+function fmTick(){
+  if (!FM.open) return;
+  const c = cardOf(FM.id), ck = document.getElementById('fmClock'), tt = document.getElementById('fmTotal');
+  if (!c || fmRunning() !== FM.id){ if (ck) ck.innerHTML = '<span class="fm-paused">⏸ pausado</span>'; return; }
+  const ms = fmSessionMs(); if (ck) ck.textContent = fmClock(ms);
+  if (tt) tt.textContent = `Total nesta tarefa: ${fmtDur(spent(FM.id))}`;
+  if (ms >= FM.breakAt && !FM.said){
+    FM.said = true; const b = document.getElementById('fmBreak'); if (b) b.hidden = false;
+    sfx('done'); try { clUnlock(' '); clSpeak1('Já são 50 minutos de foco. Hora de uma pausa de 5 minutos.'); } catch(e){}
+  }
+}
+function fmClick(e){
+  const b = e.target.closest('[data-fm]'); if (!b) return;
+  const k = b.dataset.fm;
+  if (k === 'exit') return closeFocusMode();
+  if (k === 'noise'){ fmNoise(FM.kind === '' ? 'rain' : FM.kind === 'rain' ? 'brown' : ''); return fmPaint(); }
+  if (k === 'rested'){ FM.breakAt = fmSessionMs() + 50 * 60000; FM.said = false; const x = document.getElementById('fmBreak'); if (x) x.hidden = true; return; }
+  if (k === 'pause'){ if (fmRunning() === FM.id){ stopTimer(true); b.textContent = '▶ Continuar'; } else { startTimer(FM.id); b.textContent = '⏸ Pausar'; } fmTick(); return; }
+  if (k === 'done'){ const id = FM.id; if (fmRunning() === id) stopTimer(true); closeFocusMode(); toggleDone(id); }
+}
+function closeFocusMode(){
+  if (!FM.open) return;
+  FM.open = false; clearInterval(FM.iv); fmNoise('');
+  const el = document.getElementById('focusMode'); document.body.classList.remove('fm-on');
+  if (el){ el.classList.add('out'); setTimeout(() => el.remove(), 300); }
+  render();
+}
+// ambient sound made in the browser: no files to download
+function fmNoise(kind){
+  FM.kind = kind;
+  if (FM.noise){ try { FM.noise.g.gain.setTargetAtTime(0, FM.noise.ctx.currentTime, .3); const n = FM.noise; setTimeout(() => { try { n.ctx.close(); } catch(e){} }, 900); } catch(e){} FM.noise = null; }
+  if (!kind) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); let last = 0; for (let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; if (kind === 'brown'){ last = (last + .02 * w) / 1.02; d[i] = last * 3.2; } else d[i] = w * .5; } }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = kind === 'rain' ? 'bandpass' : 'lowpass'; f.frequency.value = kind === 'rain' ? 1400 : 500; f.Q.value = kind === 'rain' ? .5 : .7;
+    const g = ctx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(kind === 'rain' ? .22 : .35, ctx.currentTime, .8);
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+    FM.noise = {ctx, g};
+  } catch(e){ FM.kind = ''; }
+}
+document.addEventListener('keydown', e => { if (FM.open && e.key === 'Escape' && !document.querySelector('#overlay.open')){ e.preventDefault(); e.stopImmediatePropagation(); closeFocusMode(); } }, true);
+
+// The week, said out loud: earnings vs last week, hours of focus, tasks, who still owes you, what is coming
+function weekHoursPT(ms){ const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60; return h ? `${clPlural(h, 'hora', 'horas')}${r ? ' e ' + clPlural(r, 'minuto', 'minutos') : ''}` : clPlural(r, 'minuto', 'minutos'); }
+function weekSummaryPT(){
+  const from = startOfDay(-6), prev = startOfDay(-13), fromD = ymd(new Date(from)), prevD = ymd(new Date(prev));
+  const inc = (a, b) => F().entries.filter(e => e.type === 'in' && (e.date || '') >= a && (!b || (e.date || '') < b)).reduce((s, e) => s + Number(e.amount || 0), 0);
+  const now = inc(fromD), last = inc(prevD, fromD);
+  const done = state.cards.filter(c => c.doneAt && c.doneAt >= from).length, fs = focusStats(from, Date.now()).total;
+  const owe = clients().map(cl => ({cl, o:jvOwed(cl)})).filter(x => x.o.n && x.o.total), oweT = owe.reduce((s, x) => s + x.o.total, 0);
+  const t = todayStr(), next = state.cards.filter(c => c.status !== 'done' && c.due && c.due >= t && c.due <= addDays(7)).length;
+  const p = ['Resumo da semana.'];
+  p.push(now ? `Você faturou ${money(now)}${last ? (now > last ? `, ${money(now - last)} a mais que na semana passada` : now < last ? `, ${money(last - now)} a menos que na semana passada` : ', igual à semana passada') : ''}.` : last ? `Nenhuma entrada registrada esta semana; na anterior foram ${money(last)}.` : 'Nenhuma entrada registrada esta semana.');
+  p.push(fs ? `Foram ${weekHoursPT(fs)} de foco e ${clPlural(done, 'tarefa concluída', 'tarefas concluídas')}.` : `${done ? clPlural(done, 'tarefa concluída', 'tarefas concluídas') : 'Nenhuma tarefa concluída'} e nenhum tempo de foco marcado.`);
+  if (owe.length) p.push(`Ainda te devem ${money(oweT)}: ${owe.sort((a, b) => b.o.total - a.o.total).slice(0, 3).map(x => `${x.cl.name}, ${money(x.o.total)}`).join('; ')}.`);
+  p.push(next ? `Nos próximos 7 dias você tem ${clPlural(next, 'entrega', 'entregas')}.` : 'Nada com prazo nos próximos 7 dias.');
+  return p.join(' ');
+}
+function weekSpeak(){ const t = weekSummaryPT(); try { clUnlock(' '); clSay(t); } catch(e){} return t; }
 
 /* ===================== Olho de Gavião: the world globe ===================== */
 // A 3D globe drawn on a canvas (orthographic projection, no libraries). Spin it, zoom it, tap a country to read its news.
@@ -7452,6 +7581,7 @@ function openMenu(){
   const n = notifyState();
   openModal(`<h2>Menu</h2><div class="sheet-list">
     <button class="sheet-item" data-mi="sync"><b>Sync across devices</b><span>${esc(syncLabel())}</span></button>
+    <button class="sheet-item" data-mi="focus"><b>Focus mode</b><span>One task, a big clock and calm sound, nothing else</span></button>
     <button class="sheet-item" data-mi="close"><b>Close the day</b><span>Review today and move what is left to tomorrow</span></button>
     <button class="sheet-item" data-mi="cl"><b>Claudinho</b><span>Your morning briefing: prayer, weather, agenda, e-mail, news</span></button>
     <button class="sheet-item" data-mi="hawk"><b>Olho de Gavião</b><span>Spin the globe and read the news of any country</span></button>
@@ -7475,7 +7605,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
