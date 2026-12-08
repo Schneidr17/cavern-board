@@ -1705,8 +1705,8 @@ body,body.mac{background:#000 url('wall/mac.webp') center/cover no-repeat fixed!
 @media (max-aspect-ratio:4/5){body,body.mac{background-image:url('wall/mac-phone.webp')!important;background-attachment:scroll!important}}
 /* shake the mouse to find it (like a Mac): a big pointer grows where it is, then shrinks back */
 html.shaking,html.shaking *{cursor:none!important}
-#shakeCur{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:24px;height:36px;transform-origin:0 0;will-change:transform;transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
-#shakeCur svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#shakeCur{position:fixed;left:0;top:0;margin:-2px 0 0 -3px;z-index:2147483647;pointer-events:none;width:24px;height:36px;transform-origin:3px 2px;will-change:transform;transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+#shakeCur svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.45))}
 /* lighter: glass blur only on the small menu bar and dock; everything else is solid, so windows open instantly */
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #menubar,#dock{-webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important}
@@ -5454,7 +5454,7 @@ function dockMagnify(e){
 function menus(){
   const m = (label, act, kbd, check) => ({label, act, kbd, check});
   return {
-    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Settings…', openMenu), '-', m('Hide window', minimizeWin, 'M')],
+    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Settings…', openMenu), m('Wallpaper…', openWall), '-', m('Hide window', minimizeWin, 'M')],
     File:[m('New card', () => editCard(null), 'N'), m('New event', () => editEvent(null, todayStr())), m('New document', () => { ui.view = 'docs'; render(); editDoc(null); }), m('New goal', () => editGoal(null)), '-',
       m('Log income', () => editEntry('in')), m('Log expense', () => editEntry('out')), '-', m('Export data…', () => $('#exportBtn').click()), m('Import data…', () => $('#importBtn').click())],
     Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
@@ -7179,7 +7179,7 @@ function hkDraw(now){
   // motion: a tween to a country, else inertia, else a slow spin when idle
   if (HK.tween){ const t = HK.tween, u = Math.min(1, (now - t.t0) / t.ms), e = 1 - Math.pow(1 - u, 3); HK.lon = t.lon0 + (t.lon1 - t.lon0) * e; HK.lat = t.lat0 + (t.lat1 - t.lat0) * e; HK.k = t.k0 + (t.k1 - t.k0) * e; if (u >= 1) HK.tween = null; }
   else if (!HK.drag){
-    if (Math.abs(HK.vx) + Math.abs(HK.vy) > .002){ HK.lon -= HK.vx * dt; HK.lat = Math.max(-80, Math.min(80, HK.lat + HK.vy * dt)); HK.vx *= .94; HK.vy *= .94; }
+    if (Math.abs(HK.vx) + Math.abs(HK.vy) > .002){ HK.lon -= HK.vx * dt; HK.lat = Math.max(-80, Math.min(80, HK.lat + HK.vy * dt)); const dk = Math.pow(.92, dt / 16); HK.vx *= dk; HK.vy *= dk; }
     else if (!HK.sel && now - HK.idleAt > 2500 && !reduceMotion()) HK.lon += dt * .004;
   }
   HK.lon = ((HK.lon + 540) % 360) - 180;
@@ -7313,7 +7313,9 @@ function hkWire(el){
       if (ptr.size >= 2){ const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (HK.drag.pinch) HK.k = Math.max(.7, Math.min(6, HK.k * d / HK.drag.pinch)); HK.drag.pinch = d; HK.drag.moved = 99; return; }
       const dx = e.clientX - HK.drag.x, dy = e.clientY - HK.drag.y, now = performance.now(), dt = Math.max(8, now - HK.drag.t);
       const f = 57.3 / G.R; HK.lon -= dx * f; HK.lat = Math.max(-80, Math.min(80, HK.lat + dy * f));
-      HK.vx = dx * f / dt; HK.vy = dy * f / dt;
+      // smoothed, capped fling speed (deg/ms) so one fast flick doesn't send the globe spinning around many times
+      const cap = .35, nvx = Math.max(-cap, Math.min(cap, dx * f / Math.max(16, dt))), nvy = Math.max(-cap, Math.min(cap, dy * f / Math.max(16, dt)));
+      HK.vx = HK.vx * .5 + nvx * .5; HK.vy = HK.vy * .5 + nvy * .5;
       HK.drag.x = e.clientX; HK.drag.y = e.clientY; HK.drag.t = now; HK.drag.moved += Math.abs(dx) + Math.abs(dy);
       return;
     }
@@ -7398,6 +7400,30 @@ function fabAction(){
   if (ui.view==='board' && ui.boardMode==='content'){ const st = ui.mobileCol; return editCard(null, st==='posted'?'done':st==='idea'?'todo':'doing', {tagId:'t-own', stage:st}); }
   return editCard(null, ui.view==='board' ? ui.mobileCol : undefined);
 }
+/* ---------- own wallpaper: kept in this device's IndexedDB, never synced or uploaded ---------- */
+const WALL = {url: null};
+function wallDB(){ return new Promise((ok, no) => { const r = indexedDB.open('cavern-wall', 1); r.onupgradeneeded = () => r.result.createObjectStore('w'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function wallGet(){ try { const db = await wallDB(); return await new Promise(ok => { const q = db.transaction('w').objectStore('w').get('img'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch(e){ return null; } }
+async function wallPut(b){ const db = await wallDB(); await new Promise((ok, no) => { const t = db.transaction('w', 'readwrite'); b ? t.objectStore('w').put(b, 'img') : t.objectStore('w').delete('img'); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+function wallApply(blob){
+  if (WALL.url){ URL.revokeObjectURL(WALL.url); WALL.url = null; }
+  let st = document.getElementById('wallUser');
+  if (!blob){ if (st) st.remove(); return; }
+  WALL.url = URL.createObjectURL(blob);
+  if (!st){ st = document.createElement('style'); st.id = 'wallUser'; document.head.appendChild(st); }
+  st.textContent = `body,body.mac{background-image:url("${WALL.url}")!important;background-size:cover!important;background-position:center!important}`;
+}
+function openWall(){
+  openModal(`<h2>Wallpaper</h2><p class="muted" style="margin:0 0 12px">Pick any picture from this device. It stays saved only here (not synced, not uploaded), so set it on each device you use.</p>
+    <input type="file" id="wallFile" accept="image/*" style="display:none">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="wallPick">Choose picture</button><button class="btn" id="wallReset">Use the default</button></div>`, m => {
+    m.querySelector('#wallPick').onclick = () => m.querySelector('#wallFile').click();
+    m.querySelector('#wallFile').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await wallPut(f); wallApply(f); closeModal(); toast('Wallpaper set'); } catch(err){ toast('Could not save the picture'); } };
+    m.querySelector('#wallReset').onclick = async () => { try { await wallPut(null); } catch(e){} wallApply(null); closeModal(); toast('Default wallpaper'); };
+  });
+}
+wallGet().then(b => { if (b) wallApply(b); });
+
 function openMenu(){
   const n = notifyState();
   openModal(`<h2>Menu</h2><div class="sheet-list">
@@ -7415,6 +7441,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="level"><b>Level, rewards and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
     <button class="sheet-item" data-mi="history"><b>Version history</b><span>Bring back your data from an earlier time</span></button>
     <button class="sheet-item" data-mi="gcal"><b>Google Calendar editing</b><span>${bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern'}</span></button>
+    <button class="sheet-item" data-mi="wall"><b>Wallpaper</b><span>Use your own picture (stays only on this device)</span></button>
     <button class="sheet-item" data-mi="sound"><b>Sounds</b><span>${soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'}</span></button>
     <button class="sheet-item" data-mi="notify"><b>Notifications</b><span>${esc(n.label)}</span></button>
     <button class="sheet-item" data-mi="help"><b>How it works</b><span>A quick guide to every tab</span></button>
@@ -7424,7 +7451,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="tags"><b>Edit tags</b><span>Names, colors and descriptions</span></button></div>`, m => {
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
       const k = b.dataset.mi; closeModal();
-      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -8122,9 +8149,9 @@ $('#importFile').onchange = e => {
   if (!matchMedia('(pointer:fine)').matches || window.claude) return;
   let last = null, dir = 0, flips = [], el = null, off = null, big = false;
   const show = (x, y) => {
-    if (!el){ el = document.createElement('div'); el.id = 'shakeCur'; el.innerHTML = '<svg viewBox="0 0 24 36"><path d="M1.5 1.5v28.4l7-6.8 4.6 10.6 4.4-1.9-4.5-10.4h9.6z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>'; document.body.appendChild(el); }
+    if (!el){ el = document.createElement('div'); el.id = 'shakeCur'; el.innerHTML = '<svg viewBox="0 0 24 36"><path d="M3 2.5v24.8l5.9-5.6 3.9 9.2 4.3-1.8-3.8-9h8.2z" fill="#000" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/></svg>'; document.body.appendChild(el); }
     el.style.left = x + 'px'; el.style.top = y + 'px';
-    if (!big){ big = true; document.documentElement.classList.add('shaking'); requestAnimationFrame(() => { if (el) el.style.transform = 'scale(3.4)'; }); }
+    if (!big){ big = true; document.documentElement.classList.add('shaking'); requestAnimationFrame(() => { if (el) el.style.transform = 'scale(2.3)'; }); }
     clearTimeout(off); off = setTimeout(hide, 420);
   };
   const hide = () => { big = false; if (!el) return; el.style.transform = 'scale(1)'; setTimeout(() => { if (big || !el) return; el.remove(); el = null; document.documentElement.classList.remove('shaking'); }, 300); };
