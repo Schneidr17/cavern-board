@@ -7111,7 +7111,11 @@ const HK = {open:false, polys:null, lon:-40, lat:-10, k:1, vx:0, vy:0, sel:null,
 const D2R = Math.PI / 180;
 async function hkGeo(){
   if (HK.polys) return HK.polys;
-  const g = await (await fetch('geo/world.json')).json();
+  // the page may run outside the site (Claude app, file, preview): fall back to the published copy
+  const SITE = 'https://schneidr17.github.io/cavern-board/';
+  let g = null;
+  for (const u of ['geo/world.json', SITE + 'geo/world.json']){ try { const r = await clTimeout(fetch(u, {cache:'no-cache'}), 12000); if (r && r.ok){ g = await r.json(); if (g && g.topo) break; } } catch(e){} g = null; }
+  if (!g) throw new Error('map');
   const T = g.topo, tr = T.transform;
   const arcs = T.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => tr ? (x += dx, y += dy, [x * tr.scale[0] + tr.translate[0], y * tr.scale[1] + tr.translate[1]]) : [dx, dy]); });
   const arc = i => i >= 0 ? arcs[i] : arcs[~i].slice().reverse();
@@ -7278,8 +7282,14 @@ async function openHawk(query){
     <p class="hk-hint">Arraste para girar · role para aproximar · toque num país</p>
     <aside class="hk-panel" id="hkPanel"></aside>`;
   document.body.appendChild(el); document.body.classList.add('hk-on');
+  // closing works even before (or without) the map
+  el.querySelector('[data-hk-close]').addEventListener('click', e => { e.stopPropagation(); closeHawk(); });
   hkPanel();
-  try { await hkGeo(); } catch(e){ const pn = document.getElementById('hkPanel'); if (pn) pn.innerHTML = '<p class="hk-msg" style="padding:16px">Não consegui abrir o mapa. Confira sua internet e tente de novo.</p>'; return; }
+  try { await hkGeo(); } catch(e){
+    const pn = document.getElementById('hkPanel');
+    if (pn){ pn.innerHTML = '<p class="hk-msg" style="padding:16px">Não consegui abrir o mapa. Confira sua internet e tente de novo.</p><div class="hk-acts" style="padding:0 16px"><button data-hk-retry>Tentar de novo</button></div>'; pn.querySelector('[data-hk-retry]').onclick = () => { closeHawk(); setTimeout(() => openHawk(query), 380); }; }
+    return;
+  }
   if (!HK.open) return;
   const dl = document.getElementById('hkNames'); if (dl) dl.innerHTML = HK.polys.map(c => `<option value="${esc(c.name)}">`).join('');
   hkWire(el);
@@ -7401,28 +7411,42 @@ function fabAction(){
   return editCard(null, ui.view==='board' ? ui.mobileCol : undefined);
 }
 /* ---------- own wallpaper: kept in this device's IndexedDB, never synced or uploaded ---------- */
-const WALL = {url: null};
+const WALL = {url: null, ar: 0};
+const wallZoom = () => { const z = +localStorage.getItem('cavern.wall.zoom'); return z >= 30 && z <= 100 ? z : 70; };
+// zoom: 100 = fill the screen (like "cover"); less shows the picture smaller, centred on black
+function wallSize(){
+  let st = document.getElementById('wallZoom'); if (!st){ st = document.createElement('style'); st.id = 'wallZoom'; document.head.appendChild(st); }
+  const z = wallZoom(), here = /github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const site = 'https://schneidr17.github.io/cavern-board/';
+  const sz = a => `max(${z}vw,${(z * a).toFixed(2)}vh) auto`;
+  if (WALL.url){ st.textContent = `body,body.mac{background-size:${sz(WALL.ar || 1.6)}!important}`; return; }
+  st.textContent = `body,body.mac{background-size:${sz(1.6)}!important${here ? '' : `;background-image:url("${site}wall/mac.webp")!important`}}`
+    + `@media (max-aspect-ratio:4/5){body,body.mac{background-size:${sz(.462)}!important${here ? '' : `;background-image:url("${site}wall/mac-phone.webp")!important`}}}`;
+}
 function wallDB(){ return new Promise((ok, no) => { const r = indexedDB.open('cavern-wall', 1); r.onupgradeneeded = () => r.result.createObjectStore('w'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 async function wallGet(){ try { const db = await wallDB(); return await new Promise(ok => { const q = db.transaction('w').objectStore('w').get('img'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch(e){ return null; } }
 async function wallPut(b){ const db = await wallDB(); await new Promise((ok, no) => { const t = db.transaction('w', 'readwrite'); b ? t.objectStore('w').put(b, 'img') : t.objectStore('w').delete('img'); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 function wallApply(blob){
   if (WALL.url){ URL.revokeObjectURL(WALL.url); WALL.url = null; }
   let st = document.getElementById('wallUser');
-  if (!blob){ if (st) st.remove(); return; }
+  if (!blob){ if (st) st.remove(); WALL.ar = 0; wallSize(); return; }
   WALL.url = URL.createObjectURL(blob);
   if (!st){ st = document.createElement('style'); st.id = 'wallUser'; document.head.appendChild(st); }
-  st.textContent = `body,body.mac{background-image:url("${WALL.url}")!important;background-size:cover!important;background-position:center!important}`;
+  st.textContent = `body,body.mac{background-image:url("${WALL.url}")!important;background-position:center!important}`;
+  const im = new Image(); im.onload = () => { WALL.ar = im.naturalWidth / im.naturalHeight || 1.6; wallSize(); }; im.src = WALL.url;
 }
 function openWall(){
   openModal(`<h2>Wallpaper</h2><p class="muted" style="margin:0 0 12px">Pick any picture from this device. It stays saved only here (not synced, not uploaded), so set it on each device you use.</p>
     <input type="file" id="wallFile" accept="image/*" style="display:none">
+    <div class="field"><label>Zoom: <b id="wallZv">${wallZoom()}%</b></label><input type="range" id="wallZ" min="30" max="100" step="5" value="${wallZoom()}" style="width:100%"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="wallPick">Choose picture</button><button class="btn" id="wallReset">Use the default</button></div>`, m => {
+    m.querySelector('#wallZ').oninput = e => { localStorage.setItem('cavern.wall.zoom', e.target.value); m.querySelector('#wallZv').textContent = e.target.value + '%'; wallSize(); };
     m.querySelector('#wallPick').onclick = () => m.querySelector('#wallFile').click();
     m.querySelector('#wallFile').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { await wallPut(f); wallApply(f); closeModal(); toast('Wallpaper set'); } catch(err){ toast('Could not save the picture'); } };
     m.querySelector('#wallReset').onclick = async () => { try { await wallPut(null); } catch(e){} wallApply(null); closeModal(); toast('Default wallpaper'); };
   });
 }
-wallGet().then(b => { if (b) wallApply(b); });
+wallSize(); wallGet().then(b => { if (b) wallApply(b); });
 
 function openMenu(){
   const n = notifyState();
@@ -7441,7 +7465,7 @@ function openMenu(){
     <button class="sheet-item" data-mi="level"><b>Level, rewards and achievements</b><span>Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements</span></button>
     <button class="sheet-item" data-mi="history"><b>Version history</b><span>Bring back your data from an earlier time</span></button>
     <button class="sheet-item" data-mi="gcal"><b>Google Calendar editing</b><span>${bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern'}</span></button>
-    <button class="sheet-item" data-mi="wall"><b>Wallpaper</b><span>Use your own picture (stays only on this device)</span></button>
+    <button class="sheet-item" data-mi="wall"><b>Wallpaper</b><span>Zoom, or use your own picture (stays only on this device)</span></button>
     <button class="sheet-item" data-mi="sound"><b>Sounds</b><span>${soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'}</span></button>
     <button class="sheet-item" data-mi="notify"><b>Notifications</b><span>${esc(n.label)}</span></button>
     <button class="sheet-item" data-mi="help"><b>How it works</b><span>A quick guide to every tab</span></button>
