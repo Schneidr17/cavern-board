@@ -8683,7 +8683,7 @@ function editCard(id, presetStatus, preset){
     <div class="field"><label>Follow up on (optional)</label><div class="fu-pick"><input type="date" id="f-follow" value="${esc(c.followUp||'')}"><button class="btn sm" type="button" data-fuq="2">2 days</button><button class="btn sm" type="button" data-fuq="3">3 days</button><button class="btn sm" type="button" data-fuq="7">1 week</button></div></div>
     <label class="pin-field"><input type="checkbox" id="f-pin" ${c.pinned?'checked':''}> &#9733; One of today's Top 3</label>
     <div class="field"><label>Checklist <span id="cl-prog"></span></label>
-      <div id="cl"></div>
+      <div id="ckList"></div>
       <div style="display:flex;gap:8px;margin-top:6px"><input id="cl-new" placeholder="Add a subtask and press Enter" style="flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;outline:none"><button class="btn" id="cl-add">Add</button></div>
       <div class="cl-tools"><select id="cl-tpl" aria-label="Add a ready-made checklist"><option value="">+ Add a ready-made checklist…</option>${allTemplates().map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${t.items.length} items</option>`).join('')}</select><button class="btn ghost sm" id="cl-savetpl" type="button">Save as template</button></div>
     </div>
@@ -8695,7 +8695,7 @@ function editCard(id, presetStatus, preset){
       <button class="btn primary" id="f-save">Save</button>
     </div>`, m => {
     const drawCL = () => {
-      m.querySelector('#cl').innerHTML = c.checklist.map(i=>`<div class="cl-item ${i.done?'done':''}" data-i="${i.id}">
+      m.querySelector('#ckList').innerHTML = c.checklist.map(i=>`<div class="cl-item ${i.done?'done':''}" data-i="${i.id}">
         <input type="checkbox" ${i.done?'checked':''}><input type="text" value="${esc(i.text)}"><button class="btn ghost sm" data-rm>✕</button></div>`).join('');
       const d = c.checklist.filter(i=>i.done).length;
       m.querySelector('#cl-prog').textContent = c.checklist.length ? `· ${d}/${c.checklist.length} (${Math.round(d/c.checklist.length*100)}%)` : '';
@@ -8705,11 +8705,11 @@ function editCard(id, presetStatus, preset){
     const addItem = () => { const inp = m.querySelector('#cl-new'); const v = inp.value.trim(); if (!v) return; c.checklist.push({id:uid(),text:v,done:false}); inp.value=''; drawCL(); inp.focus(); };
     m.querySelector('#cl-add').onclick = addItem;
     m.querySelector('#cl-new').onkeydown = e => { if (e.key==='Enter'){ e.preventDefault(); addItem(); } };
-    m.querySelector('#cl').addEventListener('input', e => {
+    m.querySelector('#ckList').addEventListener('input', e => {
       const row = e.target.closest('.cl-item'); const it = c.checklist.find(i=>i.id===row.dataset.i);
       if (e.target.type==='checkbox'){ it.done = e.target.checked; drawCL(); } else it.text = e.target.value;
     });
-    m.querySelector('#cl').addEventListener('click', e => {
+    m.querySelector('#ckList').addEventListener('click', e => {
       if (!e.target.hasAttribute('data-rm')) return;
       const row = e.target.closest('.cl-item'); c.checklist = c.checklist.filter(i=>i.id!==row.dataset.i); drawCL();
     });
