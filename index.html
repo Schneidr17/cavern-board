@@ -490,6 +490,14 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .night-banner span{flex:1;min-width:180px;opacity:.85;font-size:13.5px}.night-banner.off{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 
 
+
+.voice-mic{position:fixed;z-index:9999;width:30px;height:30px;border-radius:50%;border:1px solid rgba(var(--acc),.6);background:rgba(20,20,22,.92);color:#fff;font-size:14px;line-height:1;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.voice-mic:hover{background:rgba(var(--acc),.35)}
+.voice-mic.on{background:#e5484d;border-color:#ff8b8e;animation:voicePulse 1.1s ease-in-out infinite}
+@keyframes voicePulse{50%{box-shadow:0 0 0 8px rgba(229,72,77,.25)}}
+.chat-mic{font-size:16px}
+.chat-mic.on{background:#e5484d!important;color:#fff!important;animation:voicePulse 1.1s ease-in-out infinite}
+.chat-read{margin-top:8px;color:var(--muted)!important}
 .chat-eng{margin:0}
 .chat-setup{background:linear-gradient(135deg,rgba(var(--acc),.14),rgba(var(--acc),.04));border:1px solid rgba(var(--acc),.35);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .chat-setup ol{margin:8px 0;padding-left:20px;line-height:1.6}
@@ -9065,12 +9073,72 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => { if (e.target.closest('[data-view="channel"],[data-id="v:channel"],[data-chgo]') && ytKey() && Date.now() - (chan().fetchedAt || 0) > 6 * 36e5) setTimeout(() => chFetch(true).then(() => { if (viewShown('channel')) renderChannel(); }), 300); });
 
 
+
+/* ===================== Voice: speak instead of typing, in every text field ===================== */
+const VOICE = {ok:!!(window.SpeechRecognition || window.webkitSpeechRecognition), rec:null, field:null, btn:null, chat:false, spoke:false, hideT:0};
+const chatReadOn = () => { try { return localStorage.getItem('cavern.chat.read') === '1'; } catch(e){ return false; } };
+function chatSay(text){ const was = JV.voice; JV.voice = false; try { clUnlock(' '); clSpeak1(String(text).replace(/Fontes:.*$/s, '').replace(/https?:\/\/\S+/g, '')); } catch(e){} JV.voice = was; }
+const voiceField = el => el && !el.disabled && !el.readOnly && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.getAttribute('type') || ''))) && !el.closest('#clAsk,#cl') && el.id !== 'chatKey' && !/key|token|senha|password/i.test(el.id + ' ' + (el.placeholder || ''));
+function voiceBtn(){
+  if (VOICE.btn) return VOICE.btn;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'voice-mic'; b.textContent = '🎤'; b.title = 'Falar em vez de digitar'; b.setAttribute('aria-label', 'Falar em vez de digitar');
+  b.addEventListener('mousedown', e => e.preventDefault());           // keep the focus in the field
+  b.addEventListener('click', () => VOICE.rec ? voiceStop() : voiceStart(VOICE.field));
+  document.body.appendChild(b); return VOICE.btn = b;
+}
+function voicePlace(){
+  const b = VOICE.btn, f = VOICE.field; if (!b || !f || !document.body.contains(f)){ if (b) b.hidden = true; return; }
+  const r = f.getBoundingClientRect(); if (!r.width){ b.hidden = true; return; }
+  b.hidden = false; b.style.top = (r.top + Math.min(r.height, 44) / 2 - 15) + 'px'; b.style.left = (r.right - 36) + 'px';
+}
+function voiceStart(f, onEnd){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || !f) return;
+  voiceStop(); try { clHush(); } catch(e){}
+  const r = new R(); r.lang = 'pt-BR'; r.interimResults = true; r.continuous = true;
+  const start = f.selectionStart != null ? f.selectionStart : f.value.length, before = f.value.slice(0, start), after = f.value.slice(f.selectionEnd != null ? f.selectionEnd : start);
+  const pad = before && !/\s$/.test(before) ? ' ' : '';
+  let finalTxt = '';
+  r.onresult = ev => {
+    let interim = ''; for (let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) finalTxt += t; else interim += t; }
+    const said = (finalTxt + interim).replace(/^\s+/, '');
+    f.value = before + pad + said + after; const pos = (before + pad + said).length; try { f.setSelectionRange(pos, pos); } catch(e){}
+    f.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  r.onerror = ev => { if (ev && /not-allowed|service-not-allowed/.test(ev.error || '')) toast('Libere o microfone para este site nas configurações do navegador'); };
+  r.onend = () => { if (VOICE.rec === r){ VOICE.rec = null; voiceUI(); const t = finalTxt.trim(); if (onEnd) onEnd(t); } };
+  try { r.start(); VOICE.rec = r; VOICE.field = f; voiceUI(); sfx('add'); } catch(e){ toast('Não consegui ligar o microfone'); }
+}
+function voiceStop(){ const r = VOICE.rec; if (r){ try { r.stop(); } catch(e){} } }
+function voiceUI(){
+  const on = !!VOICE.rec; if (VOICE.btn){ VOICE.btn.classList.toggle('on', on); VOICE.btn.textContent = on ? '⏹' : '🎤'; }
+  const m = document.getElementById('chatMic'); if (m){ m.classList.toggle('on', on && VOICE.chat); m.textContent = on && VOICE.chat ? '⏹ Ouvindo…' : '🎤'; }
+  if (!on) VOICE.chat = false;
+}
+// Chat: tap the mic, talk, and it sends when you stop talking; the answer is read aloud
+function chatMic(){
+  if (VOICE.rec){ voiceStop(); return; }
+  const f = $('#chatIn'); if (!f) return;
+  VOICE.chat = true;
+  voiceStart(f, t => { if (t && ui.brTab === 'chat'){ VOICE.spoke = true; chatSend(f.value); } });
+  try { VOICE.rec.continuous = false; } catch(e){}
+  voiceUI();
+}
+if (VOICE.ok){
+  document.addEventListener('focusin', e => { const f = e.target; if (!voiceField(f) || f.id === 'chatIn') return; clearTimeout(VOICE.hideT); VOICE.field = f; voiceBtn(); voicePlace(); });
+  document.addEventListener('focusout', e => { if (e.target !== VOICE.field) return; VOICE.hideT = setTimeout(() => { if (VOICE.rec) voiceStop(); if (VOICE.btn) VOICE.btn.hidden = true; }, 150); });
+  addEventListener('scroll', () => { if (VOICE.btn && !VOICE.btn.hidden) voicePlace(); }, true);
+  addEventListener('resize', () => { if (VOICE.btn && !VOICE.btn.hidden) voicePlace(); });
+}
+
 /* ===================== Chat: talk with Claudinho (Gemini, free) or Muse (Meta) ===================== */
 const CHAT_CHIPS = [['🗓️ Planeje meu dia', 'Planeje meu dia de hoje com base nas minhas tarefas, agenda e prioridades. Seja prático.'],
   ['▶️ 5 ideias de Shorts', 'Me dê 5 ideias de Shorts para o Decide Aí, Caio! no estilo que mais deu certo no canal (situações do dia a dia, "Quando...", com escolha A ou B no final). Para cada uma: título, gancho do primeiro segundo e as opções A e B.'],
   ['📈 Analise meu canal', 'Analise meu canal Decide Aí, Caio! com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'],
   ['🎬 Clientes de edição', 'Como eu consigo mais clientes de edição de vídeo esta semana? Me dê um plano curto de prospecção com mensagens prontas.'],
-  ['📚 O que estudar', 'Com base na minha biblioteca e nos meus objetivos, o que eu devo estudar de edição hoje e por quê?']];
+  ['📚 O que estudar', 'Com base na minha biblioteca e nos meus objetivos, o que eu devo estudar de edição hoje e por quê?'],
+  ['🎓 Aula de YouTube', 'Me dê uma aula curta e prática de hoje sobre crescer no YouTube Shorts (algoritmo, retenção, gancho, títulos, frequência ou monetização: escolha o que mais falta para o meu canal), aplicada ao Decide Aí, Caio!, e termine com um exercício para eu fazer hoje.'],
+  ['🆕 Novidades do YouTube', 'Pesquise as novidades mais recentes do YouTube e do YouTube Shorts (algoritmo, monetização, ferramentas, regras) e me explique o que muda para o meu canal Decide Aí, Caio!, com as fontes.'],
+  ['💰 Monetizar o canal', 'Me explique passo a passo como terminar a monetização do meu canal (AdSense e revisão do Programa de Parceiros), o que pode fazer a revisão recusar (como conteúdo reutilizado) e como evitar.']];
 const chatList = () => { const B = brain(); return Array.isArray(B.chat) ? B.chat : (B.chat = []); };
 const chatEngine = () => { const e = ui.chatEng || (function(){ try { return localStorage.getItem('cavern.chat.eng'); } catch(x){ return ''; } })() || 'cl'; return e === 'muse' ? 'muse' : 'cl'; };
 function chCtx(){
@@ -9087,11 +9155,12 @@ function chatHTML(){
     <div class="chat-box" id="chatBox">${L.length ? L.map(chatMsgHTML).join('') : `<div class="chat-empty"><b>Converse com o seu segundo cérebro.</b><span>Ele conhece suas tarefas, agenda, clientes, dinheiro, revisões do dia, biblioteca e o canal. Comece por um destes:</span></div>`}</div>
     <div class="chat-chips">${CHAT_CHIPS.map(([n], i) => `<span class="chip" data-chatchip="${i}">${n}</span>`).join('')}</div>
     <form class="chat-in" id="chatForm"><textarea id="chatIn" rows="2" placeholder="${ok ? 'Pergunte qualquer coisa… (Enter envia, Shift+Enter quebra linha)' : 'Conecte a chave acima para conversar'}">${esc(ui.chatDraft || '')}</textarea>
-      <div class="chat-btns"><button type="button" class="btn ghost sm" id="chatClear" title="Clear the conversation">🗑</button><button class="btn primary" id="chatGo">Send</button></div></form>`;
+      <div class="chat-btns"><button type="button" class="btn ghost sm" id="chatClear" title="Clear the conversation">🗑</button>${VOICE.ok ? `<button type="button" class="btn chat-mic ${VOICE.chat ? 'on' : ''}" id="chatMic" title="Falar">🎤</button>` : ''}<button class="btn primary" id="chatGo">Send</button></div></form>
+    <label class="br-chk chat-read"><input type="checkbox" id="chatRead" ${chatReadOn() ? 'checked' : ''}> 🔊 Ler as respostas em voz alta</label>`;
 }
 function chatMsgHTML(m, i){
   if (m.role === 'user') return `<div class="chat-m me"><p>${esc(m.text).replace(/\n/g, '<br>')}</p></div>`;
-  return `<div class="chat-m ai ${m.err ? 'err' : ''}"><small>${m.by === 'muse' ? '✨ Muse' : '🧠 Claudinho'}</small><p>${esc(m.text).replace(/\n/g, '<br>')}</p>${m.err ? '' : `<div class="chat-a"><button class="btn ghost sm" data-chatcopy="${i}">Copy</button><button class="btn ghost sm" data-chatnote="${i}">Save to library</button><button class="btn ghost sm" data-chattask="${i}">Make a task</button></div>`}</div>`;
+  return `<div class="chat-m ai ${m.err ? 'err' : ''}"><small>${m.by === 'muse' ? '✨ Muse' : '🧠 Claudinho'}</small><p>${esc(m.text).replace(/\n/g, '<br>')}</p>${m.err ? '' : `<div class="chat-a"><button class="btn ghost sm" data-chatsay="${i}">🔊 Ouvir</button><button class="btn ghost sm" data-chatcopy="${i}">Copy</button><button class="btn ghost sm" data-chatnote="${i}">Save to library</button><button class="btn ghost sm" data-chattask="${i}">Make a task</button></div>`}</div>`;
 }
 function chatSetupHTML(eng){
   if (eng === 'muse') return `<div class="chat-setup"><b>✨ Ligar a Muse (Meta) · passo a passo</b>
@@ -9114,12 +9183,19 @@ async function chatGemini(L){
   const model = await jvModel();
   const contents = L.filter(m => !m.err).slice(-16).map(m => ({role:m.role === 'user' ? 'user' : 'model', parts:[{text:m.text}]}));
   const body = {systemInstruction:{parts:[{text:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + jvContext()}]}, contents, generationConfig:{temperature:.7, maxOutputTokens:1800}};
-  const r = await clTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':jvKey()}, body:JSON.stringify(body)}), 45000);
+  const lastQ = norm((L.filter(m => m.role === 'user').pop() || {}).text || '');
+  const web = /\b(novidade|novidades|noticia|noticias|tendencia|tendencias|pesquis|atualiza|recente|hoje em dia|2026|2027|o que mudou|lancou|lancamento)/.test(lastQ);
+  const call = b => clTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':jvKey()}, body:JSON.stringify(b)}), 45000);
+  let r = await call(web ? {...body, tools:[{google_search:{}}]} : body);
+  if (web && !r.ok && r.status !== 429) r = await call(body);          // search not allowed on this key or model: answer without it
   if (r.status === 400 || r.status === 401 || r.status === 403) throw {code:'key'};
   if (r.status === 404){ clLS('cavern.cl.aimodel', null); throw {code:'http'}; }
   if (r.status === 429) throw {code:'limit'};
   if (!r.ok) throw {code:'http'};
-  const d = await r.json(); return ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim();
+  const d = await r.json(), cand = (d.candidates || [])[0] || {};
+  const txt = ((cand.content || {}).parts || []).map(p => p.text || '').join('').trim();
+  const src = ((cand.groundingMetadata || {}).groundingChunks || []).map(g => g.web).filter(w => w && w.uri).slice(0, 4);
+  return txt + (src.length ? '\n\nFontes: ' + src.map(w => (w.title || 'link')).join(' · ') : '');
 }
 async function chatMuse(L){
   const model = await museModel();
@@ -9145,6 +9221,8 @@ async function chatSend(text){
   L.push({role:'ai', by:eng, text:ans.replace(/\*\*/g, ''), err, at:Date.now()});
   brain().chat = L.slice(-60); CHAT_BUSY = false; save();
   if (ui.view === 'brain' && ui.brTab === 'chat') renderBrain();
+  if (!err && (chatReadOn() || VOICE.spoke)) chatSay(ans);
+  VOICE.spoke = false;
 }
 function chatMetaWeb(extra){
   const L = chatList().slice(-6).map(m => (m.role === 'user' ? 'Eu: ' : 'IA: ') + m.text).join('\n\n');
@@ -9177,6 +9255,9 @@ document.addEventListener('click', e => {
   if (c('#chatMetaWeb')) return chatMetaWeb(($('#chatIn') || {}).value);
   if (c('#chatMuseKey')) return museConnect();
   const msg = k => chatList()[Number(k)];
+  if ((b = c('[data-chatsay]'))){ const m = msg(b.dataset.chatsay); if (m) chatSay(m.text); return; }
+  if (c('#chatMic')) return chatMic();
+  if (c('#chatRead')){ try { localStorage.setItem('cavern.chat.read', c('#chatRead').checked ? '1' : '0'); } catch(x){} if (!c('#chatRead').checked) clHush(); return; }
   if ((b = c('[data-chatcopy]'))){ const m = msg(b.dataset.chatcopy); if (m) navigator.clipboard.writeText(m.text).then(() => toast('Copied')).catch(() => toast('Select the text to copy')); return; }
   if ((b = c('[data-chatnote]'))){ const m = msg(b.dataset.chatnote); if (!m) return; const q = chatList()[Number(b.dataset.chatnote) - 1]; (Array.isArray(state.lib) ? state.lib : (state.lib = [])).push({id:uid(), type:'note', title:(q && q.role === 'user' ? q.text : m.text).split('\n')[0].slice(0, 80), url:'', author:m.by === 'muse' ? 'Muse' : 'Claudinho', tags:['chat'], notes:'', text:m.text, fav:false, createdAt:Date.now()}); save(); toast('Saved to your library 📚'); return; }
   if ((b = c('[data-chattask]'))){ const m = msg(b.dataset.chattask); if (!m) return; const first = m.text.split('\n').map(l => l.replace(/^\s*(\d+[.)-]|[-•])\s*/, '').trim()).find(l => l.length > 3) || m.text.slice(0, 80); state.cards.push({id:uid(), title:first.slice(0, 120), desc:m.text.slice(0, 2000), tagId:(state.tags[0] || {}).id, priority:'medium', due:todayStr(), status:'todo', checklist:[], createdAt:Date.now(), doneAt:null}); save(); toast('Task added for today'); return; }
