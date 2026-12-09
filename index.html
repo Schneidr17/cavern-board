@@ -6106,7 +6106,7 @@ function dockMagnify(e){
 function menus(){
   const m = (label, act, kbd, check) => ({label, act, kbd, check});
   return {
-    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Back up now', backupNow), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', openMenu), m('Wallpaper and colors…', openWall), '-', m('Hide window', minimizeWin, 'M')],
+    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Back up now', backupNow), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', () => openMenu('set')), m('Wallpaper and colors…', openWall), '-', m('Install as app…', installApp), m('Phone notifications…', openPush), '-', m('Hide window', minimizeWin, 'M')],
     File:[m('New card', () => editCard(null), 'N'), m('New event', () => editEvent(null, todayStr())), m('New document', () => { ui.view = 'docs'; render(); editDoc(null); }), m('New goal', () => editGoal(null)), '-',
       m('Log income', () => editEntry('in')), m('Log expense', () => editEntry('out')), '-', m('Back up now', backupNow), m('Export data…', () => $('#exportBtn').click()), m('Import data…', () => $('#importBtn').click())],
     Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
@@ -8418,6 +8418,8 @@ function openMenu(group){
       it('spot', 'Search everything', 'Tasks, clients, documents, words and events'),
       it('g:tools', 'Tools ›', 'Messages, quick quote, level, report, portfolio, templates, tags'),
       it('g:set', 'Settings ›', 'Sync, Today blocks, wallpaper, sounds, notifications, calendar'),
+      ...(isApp() ? [] : [it('app', '⬇️ Install as app', esc(installLabel()))]),
+      it('push', '📲 Phone notifications', esc(pushLabel())),
       it('g:backup', 'Backup ›', `Back up now, import, history · last backup: ${backupLabel()}`),
       it('help', 'How it works', 'A quick guide to every tab')]],
     'tools': ['Tools', [back,
