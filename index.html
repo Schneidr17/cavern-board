@@ -600,6 +600,7 @@ body[data-view="brain"][data-brtab="chat"] #fab,body[data-view="brain"][data-brt
 
 .ch-goals.cl-goals{grid-template-columns:repeat(4,1fr)}
 .ch-goal.warn b{color:var(--p-medium)}
+.cl-empty svg{display:block;width:120px;height:60px;margin:0 auto 10px;fill:rgba(var(--acc),.15);stroke:rgb(var(--acc));stroke-width:2.2;stroke-linecap:round}
 .act-card,.ah-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .act-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .act{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;text-align:left;font:inherit}
@@ -2130,7 +2131,7 @@ body,body.mac{background:
       <button data-view="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span class="lbl-l">Agenda</span><span class="lbl-s">Agenda</span></button>
       <button data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span class="lbl-l">Goals</span><span class="lbl-s">Goals</span></button>
       <button data-view="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><span class="lbl-l">Documents</span><span class="lbl-s">Docs</span></button>
-      <button data-view="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5zM16.5 11a3 3 0 1 0 0-6M18 14.6c2.4.6 4 2.6 4 6.4h-3"/></svg><span class="lbl-l">Clients</span><span class="lbl-s">Clients</span></button>
+      <button data-view="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.6c3 0 5.3 2 5.3 5"/></svg><span class="lbl-l">Clients</span><span class="lbl-s">Clients</span></button>
       <button data-view="channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5C3 6 4 5 5.5 5h13C20 5 21 6 21 7.5v9c0 1.5-1 2.5-2.5 2.5h-13C4 19 3 18 3 16.5zM10 9v6l5-3z"/></svg><span class="lbl-l">Channel</span><span class="lbl-s">Channel</span></button>
       <button data-view="brain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 3 3 0 0 0 3-2V6a3 3 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 3 3 0 0 1-3-2M12 6v14"/></svg><span class="lbl-l">Second brain</span><span class="lbl-s">Brain</span></button>
       <button data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg><span class="lbl-l">Finances</span><span class="lbl-s">Money</span></button>
@@ -4202,7 +4203,7 @@ function clientsListHTML(){
         <div class="meta"><span>${S.jobs} job${S.jobs===1?'':'s'}${S.open?` · ${S.open} open`:''}</span><span>· ${money(S.paid)} paid</span>${S.rate?`<span class="rate">· ${money(S.rate)}/h</span>`:''}${S.last?`<span>· last ${new Date(S.last).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</div>
         ${cl.contact?`<div class="cl-contact">${esc(cl.contact)}</div>`:''}
       </div>`; }).join('')}</div>`
-      : '<div class="empty">Add the people you edit for. Link cards to a client to see jobs, payments, unpaid work and your rate per client.</div>'}`;
+      : '<div class="empty cl-empty"><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="35" cy="20" r="9"/><path d="M18 54c0-11 7.5-18 17-18s17 7 17 18"/><circle cx="62" cy="16" r="11"/><path d="M41 56c0-13 9.4-21 21-21s21 8 21 21"/><circle cx="89" cy="20" r="9"/><path d="M72 54c0-11 7.5-18 17-18s17 7 17 18"/></svg>Add the people you edit for. Link cards to a client to see jobs, payments, unpaid work and your rate per client.</div>'}`;
 }
 function editClient(id){
   const existing = id ? clientOf(id) : null;
@@ -5874,7 +5875,7 @@ function openVocab(){
     });
   });
 }
-function learningHTML(){ return `<div class="section-head" style="margin-top:6px"><h2 style="font-size:19px">Learning</h2></div><div class="learn">${englishHTML()}${readingHTML()}</div>`; }
+function learningHTML(){ return `<div class="section-head" style="margin-top:6px"><h2 style="font-size:19px">Learning</h2></div><div class="learn">${englishHTML()}${readingHTML()}</div>${actTimersHTML('goals')}${heatHTML('goals')}`; }
 
 /* ---------- adjust a running timer: you decide the minutes ---------- */
 function adjustTimer(which, mins){
@@ -8503,6 +8504,7 @@ function render(){
   if (viewShown('docs')) renderDocs();
   if (viewShown('finance')) renderFinance();
   if (viewShown('clients')) renderClients();
+  setTimeout(() => actScrollHeat(), 0);
   if (viewShown('channel')) renderChannel();
   if (viewShown('brain')) renderBrain();
   afterRender();
@@ -9021,6 +9023,7 @@ function renderChannel(){
       <div class="ch-goal"><small>Subscribers</small><b>${last && last.subs ? chFmt(last.subs) : '55.3k'}<em> / ${chFmt(c.goalSubs)}</em></b><div class="ch-bar"><i style="width:${subsPct || 55}%"></i></div><span>${last ? 'updated ' + last.date : 'from the channel page'}</span></div>
       <div class="ch-goal"><small>Shorts this week</small><b>${week.reduce((a, x) => a + x.n, 0)}<em> / ${c.perDay * 7}</em></b><div class="ch-days">${week.map(x => `<i class="${x.n >= c.perDay ? 'ok' : x.n ? 'half' : ''}" title="${x.d}: ${x.n}">${parseDate(x.d).toLocaleDateString('en-US', {weekday:'narrow'})}</i>`).join('')}</div><span>${c.perDay} per day, every day</span></div>
     </div>
+    ${actTimersHTML('channel')}${heatHTML('channel')}
     <div class="seg br-tabs">${[['pipe','🎬 Episodes'],['stats','📊 Latest Shorts'],['notes','💡 What works']].map(([k, n]) => `<button data-chtab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${tab === 'pipe' ? `<div class="ch-pipe">${CH_STAGES.map(([k, n]) => { const L = byStage(k), show = k === 'posted' ? L.sort((a, b) => (b.pubAt || 0) - (a.pubAt || 0)).slice(0, 8) : L;
       return `<div class="ch-col"><h4>${n} <span>${L.length}</span></h4>${show.map(e => `<div class="ch-ep" data-chep="${e.id}"><b>${esc(e.title)}</b>${e.a || e.b ? `<small>A: ${esc((e.a || '').slice(0, 40))} · B: ${esc((e.b || '').slice(0, 40))}</small>` : ''}${e.due ? `<small>📅 ${e.due === t ? 'today' : e.due}</small>` : ''}
@@ -9395,14 +9398,18 @@ document.addEventListener('click', e => {
 // state.acts: the activities you time; state.actLog: [{id, act, min, date, clientId, note}]; state.actT: the running stopwatch
 const ACT_DEF = [{id:'edit', name:'Client editing', icon:'✂️'}, {id:'prosp', name:'Prospecting', icon:'📣'}, {id:'study', name:'Editing study', icon:'🎓'},
   {id:'chan', name:'Channel', icon:'▶️'}, {id:'eng', name:'English', icon:'🗣️', habit:'h-eng'}, {id:'read', name:'Reading', icon:'📖', habit:'h-read'}, {id:'pray', name:'Prayer', icon:'🙏', habit:'h-pray'}];
-const acts = () => Array.isArray(state.acts) && state.acts.length ? state.acts : (state.acts = ACT_DEF.map(a => ({...a})));
+const acts = () => ACT_DEF;
+// where each timer lives: Clients = work, Channel = channel, Goals = reading and prayer (English keeps its own stopwatch in Goals)
+const ACT_PLACES = {clients:{ids:['edit', 'prosp', 'study'], view:'clients', title:'Work', all:'🌐 All work', clients:true},
+  channel:{ids:['chan'], view:'channel', title:'Channel'}, goals:{ids:['read', 'pray'], view:'goals', title:'Reading and prayer', all:'🌐 Both'}};
+const actPlace = id => Object.keys(ACT_PLACES).find(k => ACT_PLACES[k].ids.includes(id)) || 'clients';
 const actOf = id => acts().find(a => a.id === id);
 const actLog = () => Array.isArray(state.actLog) ? state.actLog : (state.actLog = []);
 const actT = () => state.actT || null;
 const actElapsed = () => { const t = actT(); return t ? (t.acc || 0) + (t.running ? Date.now() - t.run : 0) : 0; };
 function actStart(id){
   const t = actT();
-  if (t && t.act !== id && actElapsed() >= 60000){ toast(`Save or reset the ${(actOf(t.act) || {}).name || 'other'} timer first`); return; }
+  if (t && t.act !== id && actElapsed() >= 60000){ toast(`Save or reset the ${(actOf(t.act) || {}).name || 'other'} timer first (it is in ${VIEW_NAMES[ACT_PLACES[actPlace(t.act)].view]})`); return; }
   state.actT = t && t.act === id ? {...t, running:true, run:Date.now()} : {act:id, acc:0, running:true, run:Date.now(), clientId:(t && t.clientId) || ''};
   save(); render(); sfx('start');
 }
@@ -9422,11 +9429,12 @@ function actSaveTimer(){
   save(); render(); sfx('done'); toast(`+${min} min · ${(actOf(t.act) || {}).name || ''}`);
 }
 function actManual(id){
+  const P = ACT_PLACES[actPlace(id)];
   openModal(`<h2>Add time</h2>
-    <div class="field"><label>Activity</label><select id="am-a">${acts().map(a => `<option value="${a.id}" ${a.id === id ? 'selected' : ''}>${esc(a.icon)} ${esc(a.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Activity</label><select id="am-a">${acts().filter(a => P.ids.includes(a.id)).map(a => `<option value="${a.id}" ${a.id === id ? 'selected' : ''}>${esc(a.icon)} ${esc(a.name)}</option>`).join('')}</select></div>
     <div class="row"><div class="field"><label>Minutes</label><input id="am-m" type="number" min="1" value="30" autofocus></div><div class="field"><label>Date</label><input id="am-d" type="date" value="${todayStr()}"></div></div>
-    <div class="field"><label>Client (optional)</label><select id="am-c"><option value="">No client</option>${clients().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>Note</label><input id="am-n" placeholder="e.g. 3 Reels for Lucas"></div>
+    ${P.clients ? '' : '<div hidden>'}<div class="field"><label>Client (optional)</label><select id="am-c"><option value="">No client</option>${clients().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>${P.clients ? '' : '</div>'}
+    <div class="field"><label>Note</label><input id="am-n" placeholder="What did you do?"></div>
     <div class="actions"><button class="btn" id="am-x">Cancel</button><button class="btn primary" id="am-ok">Save</button></div>`, m => {
     m.querySelector('#am-x').onclick = closeModal;
     m.querySelector('#am-ok').onclick = () => { const min = Number(m.querySelector('#am-m').value) || 0; if (!min){ toast('Type the minutes'); return; }
@@ -9447,20 +9455,22 @@ function editActs(){
     m.querySelector('#ac-ok').onclick = () => { state.acts = list.filter(a => a.name.trim()).map(a => ({...a, name:a.name.trim(), icon:a.icon || '⏱️'})); save(); closeModal(); render(); toast('Activities saved'); };
   });
 }
-// minutes per day for one activity ('all' = everything; 'edit' also counts card timers on client cards)
-function actMinutes(filter){
+// minutes per day for some activities (client work also counts card timers on client cards), optionally for one client
+function actMinutes(ids, clientId){
+  if (typeof ids === 'string') ids = [ids];
   const M = {}, add = (d, m) => { if (d && m > 0) M[d] = (M[d] || 0) + m; };
-  if (filter === 'all' || filter === 'eng') engLog().forEach(x => add(x.date, Number(x.min) || 0));
-  actLog().forEach(x => { if (filter === 'all' || x.act === filter || (filter.startsWith('cl:') && x.clientId === filter.slice(3))) add(x.date, Number(x.min) || 0); });
-  sessions().forEach(x => {
+  if (ids.includes('eng') && !clientId) engLog().forEach(x => add(x.date, Number(x.min) || 0));
+  actLog().forEach(x => { if (clientId ? x.clientId === clientId : ids.includes(x.act)) add(x.date, Number(x.min) || 0); });
+  if (ids.includes('edit') || clientId) sessions().forEach(x => {
     const c = state.cards.find(k => k.id === x.cardId), cl = c && c.clientId;
-    if (filter === 'all' || (filter === 'edit' && cl) || (filter.startsWith('cl:') && cl === filter.slice(3))) add(ymd(new Date(x.start)), (x.end - x.start) / 60000);
+    if (cl && (!clientId || cl === clientId)) add(ymd(new Date(x.start)), (x.end - x.start) / 60000);
   });
-  const t = actT(); if (t && (filter === 'all' || filter === t.act)) add(todayStr(), actElapsed() / 60000);
+  const t = actT(); if (t && (clientId ? t.clientId === clientId : ids.includes(t.act))) add(todayStr(), actElapsed() / 60000);
   return M;
 }
-function heatHTML(){
-  const f = ui.heatF || 'all', M = actMinutes(f);
+function heatHTML(place){
+  const P = ACT_PLACES[place], hf = ui.heatF || {}, f = hf[place] || 'all';
+  const M = f === 'all' ? actMinutes(P.ids) : f.startsWith('cl:') ? actMinutes(P.ids, f.slice(3)) : actMinutes([f]);
   const end = new Date(); end.setHours(12, 0, 0, 0);
   const start = new Date(end); start.setDate(start.getDate() - 7 * 52 - start.getDay());     // 53 columns, weeks start on Sunday
   const days = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) days.push(ymd(d));
@@ -9473,27 +9483,27 @@ function heatHTML(){
   const cols = []; for (let i = 0; i < days.length; i += 7) cols.push(days.slice(i, i + 7));
   let lastM = '';
   const months = cols.map(c => { const m = parseDate(c[0]).toLocaleDateString('en-US', {month:'short'}); if (m === lastM) return '<span></span>'; lastM = m; return `<span>${m}</span>`; }).join('');
-  const name = f === 'all' ? 'everything' : f.startsWith('cl:') ? (clientOf(f.slice(3)) || {}).name || 'client' : (actOf(f) || {}).name || f;
-  const chips = [['all', '🌐 All']].concat(acts().map(a => [a.id, `${a.icon} ${a.name}`])).concat(clients().slice(0, 8).map(c => ['cl:' + c.id, '👤 ' + c.name]));
-  return `<div class="ah-card"><div class="bud-row"><b>Activity · ${esc(name)}</b><span class="spacer"></span><small class="muted">${fmtDur(total * 60000)} in the last year</small></div>
-    <div class="ah-chips">${chips.map(([id, n]) => `<button class="chip ${f === id ? 'on' : ''}" data-heatf="${esc(id)}">${esc(n)}</button>`).join('')}</div>
+  const name = f === 'all' ? P.title : f.startsWith('cl:') ? (clientOf(f.slice(3)) || {}).name || 'client' : (actOf(f) || {}).name || f;
+  const chips = P.ids.length < 2 && !P.clients ? [] : [['all', P.all]].concat(P.ids.map(id => actOf(id)).map(a => [a.id, `${a.icon} ${a.name}`])).concat(P.clients ? clients().slice(0, 8).map(c => ['cl:' + c.id, '👤 ' + c.name]) : []);
+  return `<div class="ah-card" data-place="${place}"><div class="bud-row"><b>Activity · ${esc(name)}</b><span class="spacer"></span><small class="muted">${fmtDur(total * 60000)} in the last year</small></div>
+    ${chips.length ? '' : '<div hidden>'}<div class="ah-chips">${chips.map(([id, n]) => `<button class="chip ${f === id ? 'on' : ''}" data-heatf="${esc(id)}">${esc(n)}</button>`).join('')}</div>${chips.length ? '' : '</div>'}
     <div class="ah-scroll"><div class="ah"><div class="ah-m">${months}</div><div class="ah-w"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
       <div class="ah-g">${cols.map(c => `<div>${c.map(d => `<i class="al${lvl(M[d])} ${d === todayStr() ? 'td' : ''}" title="${esc(fmtDate(d))}: ${M[d] ? fmtDur(M[d] * 60000) : 'nothing'}"></i>`).join('')}</div>`).join('')}</div></div></div>
     <div class="ah-foot"><span>Less</span><i class="al0"></i><i class="al1"></i><i class="al2"></i><i class="al3"></i><i class="al4"></i><span>More</span></div>
     <div class="ah-nums"><div><span>Last 7 days</span><b>${fmtDur(wk * 60000)}</b></div><div><span>Days active</span><b>${active}</b></div><div><span>Streak now</span><b>${cur}d</b></div><div><span>Best streak</span><b>${best}d</b></div><div><span>Best day</span><b>${M[top] ? fmtDur(M[top] * 60000) : '—'}</b><small>${M[top] ? esc(fmtDate(top)) : ''}</small></div></div></div>`;
 }
-function actTimersHTML(){
-  const t = actT(), ms = actElapsed(), wk = ymd(new Date(weekStartTs()));
+function actTimersHTML(place){
+  const P = ACT_PLACES[place], t0 = actT(), t = t0 && P.ids.includes(t0.act) ? t0 : null, ms = t ? actElapsed() : 0, wk = ymd(new Date(weekStartTs()));
   const weekMin = id => Object.entries(actMinutes(id)).filter(([d]) => d >= wk).reduce((a, [, m]) => a + m, 0);
   const cur = t ? actOf(t.act) : null;
-  return `<div class="act-card"><div class="bud-row"><b>⏱️ Timers</b><span class="spacer"></span><button class="btn ghost sm" id="actAdd">+ Add time</button><button class="btn ghost sm" id="actEdit">Edit</button></div>
+  return `<div class="act-card" data-place="${place}"><div class="bud-row"><b>⏱️ ${P.ids.length > 1 ? 'Timers' : 'Timer'}</b><span class="spacer"></span>${t0 && !t ? `<small class="muted">${esc((actOf(t0.act) || {}).name || '')} timer running in ${esc(VIEW_NAMES[ACT_PLACES[actPlace(t0.act)].view])}</small>` : ''}<button class="btn ghost sm" data-actadd="${P.ids[0]}">+ Add time</button></div>
     ${t ? `<div class="act-run ${t.running ? 'on' : ''}"><span class="act-now">${esc(cur ? cur.icon + ' ' + cur.name : '')}</span><span class="eng-clock" data-actclock>${mmss(ms)}</span>
       ${t.running ? '<button class="btn sm" id="actPause">Pause</button>' : '<button class="btn primary sm" id="actResume">Resume</button>'}
       <button class="btn sm" data-actadj="-5">−5</button><button class="btn sm" data-actadj="5">+5</button>
-      ${t.act !== 'eng' ? `<select id="actClient" aria-label="Client"><option value="">No client</option>${clients().map(c => `<option value="${c.id}" ${t.clientId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
+      ${P.clients ? `<select id="actClient" aria-label="Client"><option value="">No client</option>${clients().map(c => `<option value="${c.id}" ${t.clientId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
       <input id="actNote" placeholder="What are you doing?" value="${esc(t.note || '')}">
       <button class="btn primary sm" id="actSave">Save ${Math.max(1, Math.round(ms / 60000))} min</button><button class="btn ghost sm" id="actReset">Reset</button></div>` : ''}
-    <div class="act-grid">${acts().map(a => { const on = t && t.act === a.id, w = weekMin(a.id);
+    <div class="act-grid">${P.ids.map(actOf).map(a => { const on = t && t.act === a.id, w = weekMin(a.id);
       return `<button class="act ${on ? 'on' : ''} ${on && t.running ? 'run' : ''}" data-act="${a.id}"><span class="act-ic">${esc(a.icon)}</span><b>${esc(a.name)}</b><small>${w ? fmtDur(w * 60000) + ' this week' : 'Tap to start'}</small><span class="act-go">${on && t.running ? '⏸' : '▶'}</span></button>`; }).join('')}</div></div>`;
 }
 function clientsTopHTML(){
@@ -9513,22 +9523,25 @@ function clientsTopHTML(){
 function renderClients(){
   const el = $('#view-clients'); if (!el) return;
   el.innerHTML = `<div class="section-head"><h2>Clients</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="quoteBtn">Quick quote</button><button class="btn sm" id="msgBtn">Messages</button></div></div>
-    ${clientsTopHTML()}${actTimersHTML()}${heatHTML()}${clientsHTML()}`;
-  const g = el.querySelector('.ah-scroll'); if (g) g.scrollLeft = g.scrollWidth;
+    ${clientsTopHTML()}${actTimersHTML('clients')}${heatHTML('clients')}${clientsHTML()}`;
+  actScrollHeat(el);
 }
+function actScrollHeat(el){ (el || document).querySelectorAll('.ah-scroll').forEach(g => { g.scrollLeft = g.scrollWidth; }); }
 document.addEventListener('click', e => {
   const c = s => e.target.closest(s); let b;
   if ((b = c('[data-goview]'))){ ui.view = b.dataset.goview; render(); return; }
+  if (c('.act-card,.ah-card')){
+    if ((b = c('[data-heatf]'))){ const pl = c('[data-place]').dataset.place; ui.heatF = {...(ui.heatF || {}), [pl]:b.dataset.heatf}; render(); return; }
+    if ((b = c('[data-act]'))){ const t = actT(); if (t && t.act === b.dataset.act && t.running) return actPause(); return actStart(b.dataset.act); }
+    if (c('#actPause')) return actPause();
+    if (c('#actResume')) return actStart(actT().act);
+    if ((b = c('[data-actadj]'))) return actAdjust(Number(b.dataset.actadj));
+    if (c('#actSave')) return actSaveTimer();
+    if (c('#actReset')) return askConfirm('Reset this timer?', () => { state.actT = null; save(); render(); }, 'Reset');
+    if ((b = c('[data-actadd]'))) return actManual(actT() && ACT_PLACES[c('[data-place]').dataset.place].ids.includes(actT().act) ? actT().act : b.dataset.actadd);
+    return;
+  }
   if (!c('#view-clients')) return;
-  if ((b = c('[data-heatf]'))){ ui.heatF = b.dataset.heatf; return renderClients(); }
-  if ((b = c('[data-act]'))){ const t = actT(); if (t && t.act === b.dataset.act && t.running) return actPause(); return actStart(b.dataset.act); }
-  if (c('#actPause')) return actPause();
-  if (c('#actResume')) return actStart(actT().act);
-  if ((b = c('[data-actadj]'))) return actAdjust(Number(b.dataset.actadj));
-  if (c('#actSave')) return actSaveTimer();
-  if (c('#actReset')) return askConfirm('Reset this timer?', () => { state.actT = null; save(); render(); }, 'Reset');
-  if (c('#actAdd')) return actManual(actT() ? actT().act : 'edit');
-  if (c('#actEdit')) return editActs();
   if (c('#addClient')) return editClient(null);
   if ((b = c('[data-client]'))) return editClient(b.dataset.client);
   if (c('#quoteBtn')) return openQuote();
