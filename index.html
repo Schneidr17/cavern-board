@@ -392,7 +392,7 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
   body[data-view="goals"] #searchToggle,body[data-view="finance"] #searchToggle{display:none}
 
   /* bottom tab bar, like a native app */
-  nav.views{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;overflow:visible;display:grid;grid-template-columns:repeat(6,1fr);
+  nav.views{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;overflow:visible;display:grid;grid-template-columns:repeat(7,1fr);
     padding:6px max(6px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(6px,env(safe-area-inset-left,0px));
     background:rgba(12,8,10,.88);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
     border:0;border-top:1px solid var(--line);border-radius:0}
@@ -488,6 +488,71 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .card .live{color:color-mix(in srgb,rgb(var(--acc)) 55%,#fff)}
 .night-banner{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(191,90,242,.35);background:linear-gradient(135deg,rgba(60,40,120,.35),rgba(32,32,33,.35))}
 .night-banner span{flex:1;min-width:180px;opacity:.85;font-size:13.5px}.night-banner.off{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+
+.br-tabs{flex-wrap:wrap}
+.br-acts{display:flex;gap:8px;flex-wrap:wrap}
+.br-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+.br-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.br-card.wide{grid-column:1/-1}
+.br-card h4{margin:0 0 10px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.br-li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid rgba(255,255,255,.04)}
+.br-li:first-of-type{border-top:0}
+.br-ic{width:22px;flex:none;text-align:center}
+.br-tx{display:flex;flex-direction:column;min-width:0}
+.br-tx small{color:var(--muted);font-size:12px}
+.br-check{width:18px;height:18px;border-radius:50%;border:2px solid rgba(var(--acc),.8);background:transparent;padding:0;cursor:pointer}
+.br-check:hover{background:rgba(var(--acc),.3)}
+.br-empty{color:var(--muted);margin:0;font-size:14px}
+.br-note{padding:10px 14px;border-radius:12px;background:rgba(var(--acc),.1);border:1px solid rgba(var(--acc),.3);margin-bottom:12px;font-size:14px}
+.br-ai:not(:empty){padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--acc),.16),rgba(var(--acc),.04));border:1px solid rgba(var(--acc),.35);margin-bottom:14px}
+.br-ai p{margin:6px 0 0;line-height:1.55}
+.br-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.br-stats span{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:700}
+.br-stats small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.br-form{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.br-form label{font-size:13px;color:var(--muted);margin-top:6px}
+.br-form textarea,.br-form input:not([type=checkbox]),.br-form select{width:100%;box-sizing:border-box}
+.br-chk{display:flex;gap:8px;align-items:center;font-size:14px;color:inherit!important}
+.br-moods{display:flex;gap:8px}
+.br-moods button{font-size:24px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:6px 10px;cursor:pointer;filter:grayscale(.7);opacity:.7}
+.br-moods button.on{filter:none;opacity:1;border-color:rgba(var(--acc),.8);background:rgba(var(--acc),.18)}
+.br-saved{color:rgb(var(--acc));font-weight:600}
+.br-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.br-wd{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;min-height:110px}
+.br-wd.empty{opacity:.55}
+.br-wh{display:flex;justify-content:space-between;margin-bottom:6px}
+.br-wd p{margin:4px 0}
+.br-wd small{display:block;color:var(--muted);font-size:11px}
+.br-wn{color:var(--muted);font-size:12px}
+.review-banner.night{border-color:rgba(150,140,255,.5)!important;background:linear-gradient(135deg,rgba(120,100,255,.2),rgba(120,100,255,.05))!important}
+.lib-q{width:100%;box-sizing:border-box;margin-bottom:10px;display:block!important}
+.lib-types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.lib-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.lib-item{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer}
+.lib-item:hover{border-color:rgba(var(--acc),.5)}
+.lib-th{width:120px;height:68px;border-radius:10px;object-fit:cover;flex:none;background:rgba(255,255,255,.05)}
+.lib-th.ic{display:flex;align-items:center;justify-content:center;font-size:28px}
+.lib-b{min-width:0;flex:1}
+.lib-b small{color:var(--muted);font-size:12px;display:block;margin:2px 0 4px}
+.lib-b p{margin:0;font-size:13px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lib-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:rgb(var(--acc))}
+.lib-read mark,.lib-list mark{background:rgba(var(--acc),.45);color:#fff;border-radius:3px;padding:0 2px}
+.lib-hero{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.lib-txt{line-height:1.55}
+.lib-full{max-height:320px;overflow:auto;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);line-height:1.6;font-size:14px}
+.muse-list{display:flex;flex-direction:column;gap:12px}
+.muse-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.muse-h{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.muse-h small{color:var(--muted);white-space:nowrap}
+.muse-t{line-height:1.55;font-size:14px;max-height:340px;overflow:auto}
+.muse-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:760px){
+  .br-stats{grid-template-columns:repeat(2,1fr)}
+  .br-week{grid-template-columns:1fr}
+  .br-wd{min-height:0}
+  .lib-th{width:84px;height:48px}
+  nav.views .lbl-s{font-size:10px}
+}
 .review-banner.backup{border-color:rgba(var(--acc),.5)!important}
 .review-banner{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(var(--acc),.4);background:linear-gradient(135deg,rgba(var(--acc),.18),rgba(var(--acc),.06));color:inherit}
 .review-banner b{font-family:var(--display)} .review-banner span{font-size:12.5px;color:var(--muted)}
@@ -1407,6 +1472,7 @@ body.mac .app::-webkit-scrollbar{width:11px}
 .g-board{background:linear-gradient(160deg,rgb(var(--acc)),rgb(var(--acc)) 55%,rgb(var(--acc)))}
 .g-goals{background:linear-gradient(160deg,#7ef0b0,#30d158 55%,#0b8f4b)}
 .g-docs{background:linear-gradient(160deg,#ffffff,#dfe6ef)}.g-docs svg{stroke:rgb(var(--acc))!important}
+.g-brain{background:linear-gradient(160deg,#c9a7ff,#7b4dff 60%,#3d1d9e)}
 .g-fin{background:linear-gradient(160deg,#34e0a1,#0f9d58 60%,#055d3b)}
 .g-timer{background:linear-gradient(160deg,#3a3f4a,#15181e)}.g-timer svg{stroke:#ff9f0a!important}
 .g-spot{background:linear-gradient(160deg,#8e8e93,#3a3a3c)}
@@ -1949,6 +2015,7 @@ body,body.mac{background:
       <button data-view="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span class="lbl-l">Agenda</span><span class="lbl-s">Agenda</span></button>
       <button data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span class="lbl-l">Goals</span><span class="lbl-s">Goals</span></button>
       <button data-view="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><span class="lbl-l">Documents</span><span class="lbl-s">Docs</span></button>
+      <button data-view="brain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 3 3 0 0 0 3-2V6a3 3 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 3 3 0 0 1-3-2M12 6v14"/></svg><span class="lbl-l">Second brain</span><span class="lbl-s">Brain</span></button>
       <button data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg><span class="lbl-l">Finances</span><span class="lbl-s">Money</span></button>
     </nav>
     <div class="spacer"></div>
@@ -1978,6 +2045,7 @@ body,body.mac{background:
   <section class="view" id="view-goals"></section>
   <section class="view" id="view-docs"></section>
   <section class="view" id="view-finance"></section>
+  <section class="view" id="view-brain"></section>
 </div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
@@ -2200,6 +2268,8 @@ function renderToday(){
       <button class="rings-btn ${rd.p.every(x => x >= 1) ? 'full' : ''}" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
     ${reportDue() ? '<button class="review-banner" id="openReport"><b>Your monthly report is ready</b><span>Hours, money, best client and more from last month →</span></button>' : ''}
     ${closeDue() ? '<button class="review-banner close" id="openClose"><b>Close your day</b><span>See what you did and move what is left to tomorrow →</span></button>' : ''}
+    ${brBriefDue() ? `<button class="review-banner" data-brgo="brief"><b>📋 Your briefing for today</b><span>${esc(brBriefLine())} →</span></button>` : ''}
+    ${brReviewDue() ? `<button class="review-banner night" data-brgo="review"><b>🌙 Review your day</b><span>How was today, what you did and what to improve. 2 minutes →</span></button>` : ''}
     ${backupDue() ? `<button class="review-banner backup" id="bkNow"><b>💾 Time for your weekly backup</b><span>Last backup: ${backupLabel()}. One tap saves a file with everything in your Downloads →</span></button>` : ''}
     ${reviewDue() ? '<button class="review-banner" id="openReview2"><b>It’s Sunday: your week review is ready</b><span>See what you did, earned and where your time went →</span></button>' : ''}
     ${isTouch() && !(state.tips && state.tips.swipe) ? '<div class="hold-tip">Tip: swipe a task right to finish it, left to start the timer. Press and hold for more options.</div>' : ''}
@@ -4525,8 +4595,8 @@ document.addEventListener('keydown', e => {
   const tg = e.target, tag = (tg.tagName || '').toLowerCase();
   if (['input','textarea','select'].includes(tag) || tg.isContentEditable) return;
   if ($('#overlay').classList.contains('open') || document.querySelector('.confirm, #spot, #cl') || document.getElementById('focusMode')) return;
-  const VIEWS = ['today','board','agenda','goals','docs','finance'], k = e.key;
-  if (k >= '1' && k <= '6'){ ui.view = VIEWS[Number(k) - 1]; if (MAC.on && MAC.win.min) restoreWin(); render(); return; }
+  const VIEWS = ['today','board','agenda','goals','docs','finance','brain'], k = e.key;
+  if (k >= '1' && k <= '7'){ ui.view = VIEWS[Number(k) - 1]; if (MAC.on && MAC.win.min) restoreWin(); render(); return; }
   if (k === 'n' || k === 'N'){ e.preventDefault(); fabAction(); return; }
   if (k === '/'){ e.preventDefault(); if (ui.view !== 'today'){ ui.view = 'today'; render(); } const q = $('#quickIn'); if (q) q.focus(); return; }
   if (k === 's' || k === 'S'){ const s = $('#search'); e.preventDefault(); if (s && s.offsetParent) s.focus(); else openSpot(); return; }
@@ -5747,7 +5817,7 @@ function nightCheck(){
   document.body.classList.toggle('night', nightOn());
   const t = nightTime(), turned = NIGHT_WAS === false && t;
   NIGHT_WAS = t;                         // set first: renderToday() below calls back in here
-  if (turned && nightOn()){ try { macNotify({title:'🌙 Boa noite', body:'Work ended. Only habits and tomorrow until morning.'}); } catch(e){} if (ui.view === 'today') renderToday(); }
+  if (turned && nightOn()){ try { macNotify({title:'🌙 Boa noite', body:'Work ended. Time to review your day: Second brain → Day review.'}); } catch(e){} if (ui.view === 'today') renderToday(); }
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#nightOff')){ try { localStorage.setItem('cavern.night.off', nightKey()); } catch(err){} renderToday(); }
@@ -5834,7 +5904,7 @@ if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matche
 
 /* ===================== macOS desktop shell (PC) ===================== */
 const MAC = { on:false, menu:null, notes:[], win:null };
-const VIEW_NAMES = {today:'Today', board:'Board', agenda:'Agenda', goals:'Goals', docs:'Documents', finance:'Finances'};
+const VIEW_NAMES = {today:'Today', board:'Board', agenda:'Agenda', goals:'Goals', docs:'Documents', finance:'Finances', brain:'Second brain'};
 const WIN_LS = 'cavernboard.win2';   // v43: new key so everyone gets the centred window once
 const LOGO_SVG = `<svg viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#071426"/><path fill="#30d158" d="M15 155 L80 35 L110 80 L130 55 L165 155 Z"/><path fill="#0a84ff" d="M15 155 L80 35 L145 155 Z"/><path fill="#071426" d="M62 155 v-24 a18 18 0 0 1 36 0 v24 Z"/><circle fill="#fff" cx="80" cy="138" r="5"/></svg>`;
 const MB_ICON = {
@@ -5859,6 +5929,7 @@ function dockItems(){
     {id:'v:goals', name:'Goals', html:dkIcon('g-goals', navSvg('goals'))},
     {id:'v:docs', name:'Documents', html:dkIcon('g-docs', navSvg('docs'))},
     {id:'v:finance', name:'Finances', html:dkIcon('g-fin', navSvg('finance'))},
+    {id:'v:brain', name:'Second brain', html:dkIcon('g-brain', navSvg('brain'))},
     {sep:true},
     {id:'t:timer', name:'Focus timer', html:dkIcon('g-timer', '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5v3"/></svg>')},
     {id:'t:spot', name:'Search everything · Ctrl K', html:dkIcon('g-spot', MB_ICON.search)}
@@ -6348,6 +6419,7 @@ function spotItems(){
     .forEach(([t, run]) => out.push({g:'Actions', t, s:'Command', run, ic:'⌘'}));
   state.cards.filter(c => !c.quick).forEach(c => out.push({g:'Tasks', t:c.title, s:`${tagOf(c.tagId).name}${c.due ? ' · ' + fmtDate(c.due) : ''}${c.status === 'done' ? ' · done' : ''}`, run:() => editCard(c.id), ic:'☑', c:tagOf(c.tagId).color, k:c.desc}));
   clients().forEach(c => out.push({g:'Clients', t:c.name, s:c.contact || 'Client', run:() => editClient(c.id), ic:'👤', k:c.notes}));
+  libList().forEach(x => out.push({g:'Library', t:x.title, s:LIB_TYPES[x.type] ? LIB_TYPES[x.type].name : 'Note', run:() => { ui.view = 'brain'; ui.brTab = 'lib'; render(); libOpen(x.id); }, ic:(LIB_TYPES[x.type] || LIB_TYPES.note).ic, k:[x.author, (x.tags || []).join(' '), x.notes, (x.text || '').slice(0, 4000)].join(' ')}));
   state.docs.forEach(d => out.push({g:'Documents', t:d.title, s:tagOf(d.tagId).name, run:() => { ui.view = 'docs'; ui.docTab = 'docs'; render(); editDoc(d.id); }, ic:'📄', k:d.content}));
   refs().forEach(r => out.push({g:'References', t:r.title, s:(r.tags||[]).map(x => '#' + x).join(' '), run:() => editRef(r.id), ic:'🎬', k:r.note}));
   hooks().forEach(h => out.push({g:'Hooks & ideas', t:h.text, s:`Score ${h.score}/10`, run:() => editHook(h.id), ic:'💡', k:h.notes}));
@@ -7233,6 +7305,8 @@ function jvContext(){
     `Finanças do mês: entrou ${money(f.inM)}, saiu ${money(f.outM)}. Contas a pagar: ${f.bills.length} (${money(f.billsLeft)}).`,
     `Lembretes marcados:\n${jvRem().filter(r => !r.done).map(r => `- ${jvWhen(r.at)}: ${r.text}`).join('\n') || '- nenhum'}`,
     `Memória (fatos que a pessoa pediu para guardar):\n${jvMem().map(x => '- ' + x.t).join('\n') || '- nada ainda'}`,
+    libList().length ? `Biblioteca (${libList().length} itens salvos): ${libList().slice(0, 15).map(x => x.title).join('; ')}` : '',
+    (() => { const d = brDays().slice(0, 3).filter(x => x.improve); return d.length ? 'O que a pessoa disse que precisa melhorar (revisões recentes): ' + d.map(x => `${x.date}: ${x.improve}`).join('; ') : ''; })(),
     JV.insta && JV.insta.account ? jvInstaSpeak(JV.insta) : '',
     (() => { const o = clients().map(cl => [cl, jvOwed(cl)]).filter(([, x]) => x.n); return o.length ? 'Clientes com pagamento pendente: ' + o.map(([cl, x]) => jvOwedTxt(cl, x)).join('; ') : ''; })()].filter(Boolean).join('\n\n');
 }
@@ -7339,7 +7413,7 @@ function jvFocus(){
   if (!top.length) return 'Não achei tarefa para hoje. Escolha uma no quadro e aperte ▶.';
   startTimer(top[0].id); return `Comecei o foco em ${top[0].title}.`;
 }
-const JV_VIEWS = {quadro:'board', board:'board', tarefas:'board', agenda:'agenda', metas:'goals', objetivos:'goals', documentos:'docs', docs:'docs', financas:'finance', dinheiro:'finance', hoje:'today', inicio:'today'};
+const JV_VIEWS = {quadro:'board', board:'board', tarefas:'board', agenda:'agenda', metas:'goals', objetivos:'goals', documentos:'docs', docs:'docs', financas:'finance', dinheiro:'finance', cerebro:'brain', biblioteca:'brain', briefing2:'brain', hoje:'today', inicio:'today'};
 function jvRoutine(steps, title){
   const said = [], done = [];
   let after = null;
@@ -7587,6 +7661,9 @@ function jvText2(v){
   if (jvBuiltinRoutine(t)) return true;
   if (/^(modo foco|entrar (no|em) foco|foco total|me (deixa|ajuda a) focar)/.test(t)){ clAskClose(); setTimeout(() => openFocusMode(), 250); return true; }
   if (/\b(faz(er|e)?|faca|quero|salva(r)?) (um |o )?backup\b|^backup$/.test(t)){ backupNow(); const w = 'Pronto, fiz o backup. O arquivo está na sua pasta Downloads.'; return jvOut(`<p class="ca-msg">${esc(w)}</p>`, w); }
+  if (/\b(biblioteca|segundo cerebro)\b|\babr\w* (o )?cerebro\b/.test(t)){ const q = t.replace(/.*\b(biblioteca|segundo cerebro|cerebro)\b\s*(sobre|de|do|da)?\s*/, '').trim(); clAskClose(); ui.view = 'brain'; ui.brTab = /biblioteca/.test(t) ? 'lib' : 'brief'; ui.libQ = /biblioteca/.test(t) ? q : ''; render(); return true; }
+  if (/\b(revisao do dia|revisar (o|meu) dia)\b/.test(t)){ clAskClose(); ui.view = 'brain'; ui.brTab = 'review'; render(); return true; }
+  if (/\bmuse\b/.test(t)){ clAskClose(); ui.view = 'brain'; ui.brTab = 'muse'; render(); return true; }
   if (/(resumo|balanco|como foi) (da|a|minha) semana/.test(t)){ const w = weekSummaryPT(); return jvOut(`<p class="ca-msg">${esc(w)}</p>`, w); }
   if (jvClients(t)) return true;
   if (jvMailCmd(v)) return true;
@@ -7831,6 +7908,7 @@ function weekSummaryPT(){
   p.push(fs ? `Foram ${weekHoursPT(fs)} de foco e ${clPlural(done, 'tarefa concluída', 'tarefas concluídas')}.` : `${done ? clPlural(done, 'tarefa concluída', 'tarefas concluídas') : 'Nenhuma tarefa concluída'} e nenhum tempo de foco marcado.`);
   if (owe.length) p.push(`Ainda te devem ${money(oweT)}: ${owe.sort((a, b) => b.o.total - a.o.total).slice(0, 3).map(x => `${x.cl.name}, ${money(x.o.total)}`).join('; ')}.`);
   p.push(next ? `Nos próximos 7 dias você tem ${clPlural(next, 'entrega', 'entregas')}.` : 'Nada com prazo nos próximos 7 dias.');
+  p.push(brWeekPT());
   p.push(backupPT());
   return p.join(' ');
 }
@@ -8299,6 +8377,7 @@ function render(){
   if (viewShown('goals')) renderGoals();
   if (viewShown('docs')) renderDocs();
   if (viewShown('finance')) renderFinance();
+  if (viewShown('brain')) renderBrain();
   afterRender();
   if (_flip) flipPlay(_flip);
 }
@@ -8758,6 +8837,368 @@ $('#board').addEventListener('drop', e => {
 });
 
 /* ---------- export / import ---------- */
+
+/* ===================== Second brain: briefing, day review, week, library, Muse ===================== */
+const brain = () => (state.brain && typeof state.brain === 'object') ? state.brain : (state.brain = {days:{}, brief:{}, muse:[]});
+const brDay = k => { const B = brain(); B.days = B.days || {}; return B.days[k] || (B.days[k] = {}); };
+const brDays = () => Object.entries(brain().days || {}).filter(([, d]) => d && d.at).map(([date, d]) => ({date, ...d})).sort((a, b) => b.date.localeCompare(a.date));
+const brSeen = () => ((brain().brief || {})[todayStr()] || {}).seen;
+const brBriefDue = () => !nightTime() && !brSeen();
+const brReviewDue = () => nightTime() && !(brain().days || {})[nightKey()]?.at;
+const BR_TABS = [['brief','📋 Briefing'],['review','🌙 Day review'],['week','📅 Week'],['lib','📚 Library'],['muse','✨ Muse']];
+function brBriefLine(){ const f = clFacts(); const n = f.today.length + f.overdue.length; return `${f.events.length ? clPlural(f.events.length, 'event', 'events') + ' · ' : ''}${n ? `${n} to do today` : 'nothing due today'}${f.deliveries.length ? ' · ' + clPlural(f.deliveries.length, 'delivery', 'deliveries') : ''}`; }
+function renderBrain(){
+  const t = ui.brTab || 'brief', el = $('#view-brain');
+  const tabs = `<div class="seg br-tabs">${BR_TABS.map(([k, n]) => `<button data-brtab="${k}" class="${t === k ? 'on' : ''}">${n}${k === 'lib' && libList().length ? ' · ' + libList().length : ''}</button>`).join('')}</div>`;
+  el.innerHTML = tabs + ({brief:brBriefHTML, review:brReviewHTML, week:brWeekHTML, lib:libHTML, muse:museHTML}[t] || brBriefHTML)();
+  if (t === 'brief' && !brSeen()){ const B = brain(); B.brief = B.brief || {}; Object.keys(B.brief).filter(k => k < addDays(-14)).forEach(k => delete B.brief[k]); B.brief[todayStr()] = {...(B.brief[todayStr()] || {}), seen:true}; save(); }
+  if (t === 'lib'){ const q = el.querySelector('#libQ'); if (q && ui.libFocus){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); ui.libFocus = false; } }
+}
+const brCard = (title, body, cls) => `<div class="br-card ${cls || ''}"><h4>${title}</h4>${body}</div>`;
+const brLi = (ic, txt, sub, attrs) => `<div class="br-li" ${attrs || ''}><span class="br-ic">${ic}</span><span class="br-tx">${txt}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+// what to do first, in order: overdue urgent, deliveries, Top 3, due today, overdue
+function brFirst(f){
+  const seen = new Set(), out = [];
+  const add = (list, why) => list.forEach(c => { if (!seen.has(c.id) && out.length < 6){ seen.add(c.id); out.push({c, why}); } });
+  add(f.overdue.filter(c => c.priority === 'urgent'), 'Overdue and urgent');
+  add(f.deliveries, 'Client delivery');
+  add(f.pinned, 'Top 3');
+  add(f.today.filter(c => c.priority === 'urgent'), 'Urgent today');
+  add(f.today, 'Due today');
+  add(f.overdue, 'Overdue');
+  return out;
+}
+function brBriefHTML(){
+  const f = clFacts(), now = new Date(), t = f.t, yk = addDays(-1), y = (brain().days || {})[yk];
+  const first = brFirst(f), plan = ((brain().brief || {})[t] || {}).plan;
+  const hsDone = f.hs.filter(h => habitDone(h.id, t)).length;
+  const owed = clients().map(cl => [cl, jvOwed(cl)]).filter(([, x]) => x.n);
+  const goalTxt = f.goal ? `${money(f.inM)} of ${money(f.goal)} (${Math.round(f.inM / f.goal * 100)}%)` : `${money(f.inM)} in this month`;
+  return `<div class="section-head"><h2>Briefing · ${now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}</h2>
+    <div class="br-acts"><button class="btn" id="brSay">🔊 Listen</button><button class="btn primary" id="brThink">🧠 Think for me</button></div></div>
+    ${y && y.improve ? `<div class="br-note">💡 Yesterday you wrote you need to improve: <b>${esc(y.improve)}</b>${y.prio ? ` · Today's priority: <b>${esc(y.prio)}</b>` : ''}</div>` : ''}
+    <div class="br-ai" id="brAi">${plan ? `<b>🧠 Claudinho's plan for today</b><p>${esc(plan).replace(/\n/g, '<br>')}</p>` : ''}</div>
+    <div class="br-grid">
+    ${brCard('⚡ Do first', first.length ? first.map(({c, why}) => brLi(`<button class="br-check" data-brdone="${c.id}" aria-label="Mark done"></button>`, esc(c.title), why + (c.due && c.due < t ? ` · due ${c.due}` : ''))).join('') : '<p class="br-empty">Nothing pressing. Pick something from the Board or rest.</p>', 'wide')}
+    ${brCard('📅 Agenda today', f.events.length ? f.events.map(e => brLi(`<i class="clc-dot" style="background:${e._color || '#5ac8fa'}"></i>`, esc(e.summary || '(No title)'), evTime(e))).join('') : '<p class="br-empty">No events today.</p>')}
+    ${brCard('🎬 Clients', (f.deliveries.length ? f.deliveries.map(c => brLi('🎬', esc(c.title), c.due === t ? 'Deliver today' : c.due < t ? 'Late' : 'Tomorrow')).join('') : '<p class="br-empty">No deliveries today or tomorrow.</p>')
+      + f.follow.slice(0, 3).map(c => brLi('💬', esc(c.title), 'Follow up')).join('')
+      + owed.slice(0, 3).map(([cl, x]) => brLi('💸', esc(cl.name), `owes ${money(x.total)}`)).join(''))}
+    ${brCard('💰 Money', brLi('🎯', goalTxt, `out this month: ${money(f.outM)}`) + (f.billsSoon.length ? f.billsSoon.map(x => brLi('🧾', esc(x.b.name), `${money(x.b.amount)} · due ${x.due}`)).join('') : brLi('✓', 'No bills in the next 3 days', '')))}
+    ${brCard('✅ Habits', brLi(hsDone === f.hs.length ? '🔥' : '○', `${hsDone} of ${f.hs.length} done today`, f.hs.filter(h => !habitDone(h.id, t)).map(h => h.name).join(', ') || 'All done'))}
+    ${brCard('🧠 Brain', brLi('📚', `${libList().length} saved in your library`, libList()[0] ? 'Latest: ' + esc(libList()[0].title) : 'Save videos, books and articles') + brLi('💾', `Last backup: ${backupLabel()}`, backupDue() ? 'Back up this week' : 'Up to date'))}
+    </div>`;
+}
+function brBriefPT(){
+  const f = clFacts(), first = brFirst(f), y = (brain().days || {})[addDays(-1)];
+  const p = [`${clGreet()}${clCfg().name ? ', ' + clCfg().name : ''}. Seu briefing de hoje.`];
+  if (y && y.improve) p.push(`Ontem você disse que precisa melhorar: ${y.improve}.`);
+  p.push(f.events.length ? `Você tem ${clPlural(f.events.length, 'compromisso', 'compromissos')}: ${f.events.slice(0, 3).map(e => (e.start && e.start.dateTime ? 'às ' + clSayTime(e.start.dateTime.slice(11, 16)) + ', ' : '') + (e.summary || 'compromisso')).join('; ')}.` : 'Nenhum compromisso na agenda hoje.');
+  p.push(first.length ? `Comece por: ${first.slice(0, 3).map(x => x.c.title).join('; ')}.` : 'Nada urgente para hoje.');
+  if (f.deliveries.length) p.push(`${clPlural(f.deliveries.length, 'entrega de cliente', 'entregas de clientes')} até amanhã.`);
+  if (f.goal) p.push(`Meta do mês: ${clReais(f.inM)} de ${clReais(f.goal)}.`);
+  return p.join(' ');
+}
+async function brThink(){
+  const box = $('#brAi'); if (!box) return;
+  const f = clFacts(), y = (brain().days || {})[addDays(-1)];
+  const facts = jvContext() + `\n\nOrdem sugerida pelo app: ${brFirst(f).map(x => x.c.title + ' (' + x.why + ')').join('; ') || 'nada'}` + (y ? `\nRevisão de ontem: foi ${y.mood || '?'}/5. Bom: ${y.good || '-'}. Melhorar: ${y.improve || '-'}. Prioridade para hoje: ${y.prio || '-'}.` : '');
+  const prompt = `Você é o Poderoso Claudinho, o segundo cérebro de um editor de vídeo freelancer. Com os dados abaixo, monte o plano do dia dele em português do Brasil: 1) as 3 coisas mais importantes, em ordem, com o porquê em poucas palavras; 2) blocos de horário sugeridos (manhã, tarde, até 20:30, quando o trabalho acaba); 3) um alerta (prazo, dinheiro ou hábito) se houver; 4) uma frase curta de ânimo. Sem markdown, sem asteriscos, use linhas curtas com números.\n\n${facts}`;
+  if (!jvAiOn()){ box.innerHTML = `<b>🧠 Think for me</b><p>To have Claudinho think with AI, connect his free brain once: Claudinho → ⚙️ → “Cérebro de IA” (free Google Gemini key, stays on this device). Until then, the “Do first” list below is already sorted for you.</p>`; return; }
+  box.innerHTML = '<b>🧠 Thinking…</b>';
+  try { const txt = await jvAIText(prompt); const B = brain(); B.brief = B.brief || {}; B.brief[todayStr()] = {...(B.brief[todayStr()] || {}), seen:true, plan:txt}; save(); box.innerHTML = `<b>🧠 Claudinho's plan for today</b><p>${esc(txt).replace(/\n/g, '<br>')}</p>`; }
+  catch(e){ box.innerHTML = `<b>🧠 Think for me</b><p>${e && e.code === 'limit' ? 'The free AI limit was reached for now. Try again in a minute.' : 'Could not reach the AI right now. Check the internet and try again.'}</p>`; }
+}
+/* ---- evening review: what you did, how it went, what to improve */
+function brDayStats(k){
+  const done = state.cards.filter(c => c.status === 'done' && c.doneAt && ymd(new Date(c.doneAt)) === k);
+  const st = parseDate(k); st.setHours(0, 0, 0, 0); const fs = focusStats(st.getTime(), st.getTime() + 864e5);
+  const inT = F().entries.filter(e => e.date === k && e.type === 'in').reduce((a, e) => a + Number(e.amount || 0), 0);
+  const hs = habits(), hd = hs.filter(h => habitDone(h.id, k)).length;
+  const open = state.cards.filter(c => c.status !== 'done' && c.due && c.due <= k);
+  return {done, focus:fs.total, inT, hs, hd, open};
+}
+function brReviewHTML(){
+  const k = nightKey(), d = (brain().days || {})[k] || {}, S = brDayStats(k);
+  const moods = ['😞','😕','😐','🙂','🤩'];
+  return `<div class="section-head"><h2>Day review · ${parseDate(k).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'})}</h2>${d.at ? '<span class="br-saved">✓ Saved</span>' : ''}</div>
+    <div class="br-stats"><span><small>Done</small>${S.done.length}</span><span><small>Focus</small>${S.focus >= 60000 ? fmtDur(S.focus) : '0m'}</span><span><small>Earned</small>${money(S.inT)}</span><span><small>Habits</small>${S.hd}/${S.hs.length}</span></div>
+    <div class="br-grid">
+      ${brCard('✅ What you did', S.done.length ? S.done.slice(0, 12).map(c => brLi('✓', esc(c.title), '')).join('') : '<p class="br-empty">No task marked done today.</p>')}
+      ${brCard('⏳ Still open', S.open.length ? S.open.slice(0, 8).map(c => brLi('○', esc(c.title), c.due < k ? 'late since ' + c.due : 'due today')).join('') + `<button class="btn sm" id="brMove">Move all to tomorrow</button>` : '<p class="br-empty">Nothing left open. 🎉</p>')}
+    </div>
+    <div class="br-form">
+      <label>How was your day?</label>
+      <div class="br-moods">${moods.map((e, i) => `<button data-brmood="${i + 1}" class="${d.mood === i + 1 ? 'on' : ''}">${e}</button>`).join('')}</div>
+      <label for="brGood">What went well</label><textarea id="brGood" rows="2" placeholder="Delivered the Lucas reel on time…">${esc(d.good || '')}</textarea>
+      <label for="brImp">What I need to improve</label><textarea id="brImp" rows="2" placeholder="Started late, too much phone…">${esc(d.improve || '')}</textarea>
+      <label for="brPrio">Tomorrow's top priority</label><input id="brPrio" value="${esc(d.prio || '')}" placeholder="Finish the client edit before lunch">
+      <label class="br-chk"><input type="checkbox" id="brPrioTask" ${d.prioTask ? 'checked disabled' : 'checked'}> Add it as a Top 3 task for tomorrow</label>
+      <div class="actions"><button class="btn" id="brRevAi">🧠 Claudinho, analyse my day</button><button class="btn primary" id="brRevSave">${d.at ? 'Update review' : 'Save review'}</button></div>
+    </div>
+    <div class="br-ai" id="brRevOut">${d.ai ? `<b>🧠 Claudinho's analysis</b><p>${esc(d.ai).replace(/\n/g, '<br>')}</p>` : ''}</div>`;
+}
+function brReviewSave(quiet){
+  const k = nightKey(), d = brDay(k), v = id => ($('#' + id) || {}).value || '';
+  d.good = v('brGood').trim(); d.improve = v('brImp').trim(); d.prio = v('brPrio').trim();
+  const S = brDayStats(k); d.done = S.done.length; d.focus = S.focus; d.earned = S.inT; d.habits = `${S.hd}/${S.hs.length}`;
+  const first = !d.at; d.at = Date.now();
+  if (d.prio && !d.prioTask && ($('#brPrioTask') || {}).checked){
+    const due = ymd(new Date(parseDate(k).getTime() + 864e5));
+    state.cards.push({id:uid(), title:d.prio, desc:'Priority from the day review', tagId:(state.tags[0] || {}).id, priority:'urgent', due, status:'todo', checklist:[], createdAt:Date.now(), doneAt:null, pinned:true});
+    d.prioTask = true;
+  }
+  save(); if (!quiet){ sfx('done'); toast(first ? 'Day review saved ✓ Rest well' : 'Review updated'); render(); }
+}
+async function brReviewAI(){
+  brReviewSave(true);
+  const out = $('#brRevOut'); if (!out) return;
+  const k = nightKey(), d = brDay(k), S = brDayStats(k), past = brDays().filter(x => x.date !== k).slice(0, 6);
+  if (!jvAiOn()){ out.innerHTML = '<b>🧠 Analysis</b><p>Connect Claudinho\'s free AI brain once (Claudinho → ⚙️ → “Cérebro de IA”) and he will read your day and tell you what to improve. Your review is already saved.</p>'; render(); return; }
+  out.innerHTML = '<b>🧠 Reading your day…</b>';
+  const prompt = `Você é o Poderoso Claudinho, mentor de um editor de vídeo freelancer. Analise o dia dele em português do Brasil, curto e direto, sem markdown: 1) o que foi bom (1 linha); 2) o principal ponto a melhorar e uma ação concreta para amanhã; 3) um padrão que você nota comparando com os dias anteriores, se houver; 4) uma frase de encerramento do dia.\n\nHoje (${k}): humor ${d.mood || '?'}/5, ${S.done.length} tarefas concluídas (${S.done.slice(0, 10).map(c => c.title).join('; ') || 'nenhuma'}), foco ${Math.round(S.focus / 60000)} min, ganhou ${money(S.inT)}, hábitos ${S.hd}/${S.hs.length}, ficaram abertas: ${S.open.slice(0, 8).map(c => c.title).join('; ') || 'nada'}.\nO que foi bem: ${d.good || '-'}\nO que melhorar: ${d.improve || '-'}\nPrioridade de amanhã: ${d.prio || '-'}\n\nDias anteriores:\n${past.map(x => `${x.date}: humor ${x.mood || '?'}/5, ${x.done || 0} tarefas, melhorar: ${x.improve || '-'}`).join('\n') || 'nenhum ainda'}`;
+  try { d.ai = await jvAIText(prompt); save(); out.innerHTML = `<b>🧠 Claudinho's analysis</b><p>${esc(d.ai).replace(/\n/g, '<br>')}</p>`; }
+  catch(e){ out.innerHTML = '<b>🧠 Analysis</b><p>Could not reach the AI right now. Your review is saved; try again later.</p>'; }
+}
+/* ---- week: the last 7 day reviews side by side */
+function brWeekHTML(){
+  const moods = ['','😞','😕','😐','🙂','🤩'], days = [];
+  for (let i = 6; i >= 0; i--){ const k = addDays(-i); days.push({k, d:(brain().days || {})[k] || {}}); }
+  const rev = days.filter(x => x.d.at), avg = rev.filter(x => x.d.mood).reduce((a, x) => a + x.d.mood, 0) / (rev.filter(x => x.d.mood).length || 1);
+  return `<div class="section-head"><h2>This week</h2><div class="br-acts"><button class="btn" id="brWkSay">🔊 Listen</button><button class="btn primary" id="brWkOpen">Full week review</button></div></div>
+    <div class="br-stats"><span><small>Reviews</small>${rev.length}/7</span><span><small>Mood</small>${rev.length ? moods[Math.round(avg)] || '—' : '—'}</span><span><small>Tasks done</small>${rev.reduce((a, x) => a + (x.d.done || 0), 0)}</span><span><small>Focus</small>${fmtDur(rev.reduce((a, x) => a + (x.d.focus || 0), 0)) || '0m'}</span></div>
+    <div class="br-week">${days.map(({k, d}) => `<div class="br-wd ${d.at ? '' : 'empty'}"><div class="br-wh"><b>${parseDate(k).toLocaleDateString('en-US', {weekday:'short'})}</b><span>${moods[d.mood || 0] || ''}</span></div>
+      ${d.at ? `${d.good ? `<p><small>Went well</small>${esc(d.good)}</p>` : ''}${d.improve ? `<p><small>Improve</small>${esc(d.improve)}</p>` : ''}<p class="br-wn">${d.done || 0} done · ${d.focus >= 60000 ? fmtDur(d.focus) : '0m'} focus</p>` : '<p class="br-wn">No review</p>'}</div>`).join('')}</div>`;
+}
+function brWeekPT(){
+  const rev = []; for (let i = 0; i < 7; i++){ const d = (brain().days || {})[addDays(-i)]; if (d && d.at) rev.push(d); }
+  if (!rev.length) return 'Você não fez nenhuma revisão do dia esta semana. Toda noite, às oito e meia, eu lembro você.';
+  const imp = rev.find(d => d.improve);
+  return `Você revisou ${clPlural(rev.length, 'dia', 'dias')} esta semana.${imp ? ` O último ponto a melhorar que você anotou foi: ${imp.improve}.` : ''}`;
+}
+/* ---- library: videos, books, articles and notes, with the full text, searchable */
+const LIB_TYPES = {video:{ic:'▶️', name:'Video'}, book:{ic:'📕', name:'Book'}, article:{ic:'📰', name:'Article'}, podcast:{ic:'🎧', name:'Podcast'}, course:{ic:'🎓', name:'Course'}, note:{ic:'📝', name:'Note'}};
+const libList = () => (Array.isArray(state.lib) ? state.lib : (state.lib = [])).slice().sort((a, b) => (b.fav - a.fav) || (b.createdAt - a.createdAt));
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
+const libNorm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function libMatch(x, q){ if (!q) return {ok:true}; const words = libNorm(q).split(/\s+/).filter(Boolean), hay = libNorm([x.title, x.author, (x.tags || []).join(' '), x.notes, x.ai, x.text].join(' \n ')); return {ok:words.every(w => hay.includes(w)), words}; }
+function libSnippet(x, words){
+  const src = [x.notes, x.ai, x.text].filter(Boolean).join(' \n '); if (!src) return '';
+  const n = libNorm(src); let i = words && words.length ? n.indexOf(words[0]) : -1;
+  if (i < 0) return esc(src.slice(0, 180)) + (src.length > 180 ? '…' : '');
+  const a = Math.max(0, i - 80), part = src.slice(a, a + 220);
+  return (a ? '…' : '') + libMark(part, words) + '…';
+}
+function libMark(txt, words){
+  let h = esc(txt); if (!words || !words.length) return h;
+  const nh = libNorm(h); let out = '', i = 0; const re = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); let m;
+  while ((m = re.exec(nh))){ if (!m[0]) break; out += h.slice(i, m.index) + '<mark>' + h.slice(m.index, m.index + m[0].length) + '</mark>'; i = m.index + m[0].length; }
+  return out + h.slice(i);
+}
+function libSize(){ try { return Math.round(JSON.stringify(state.lib || []).length / 1024); } catch(e){ return 0; } }
+function libHTML(){
+  const q = ui.libQ || '', ty = ui.libType || 'all';
+  const list = libList().map(x => ({x, m:libMatch(x, q)})).filter(({x, m}) => m.ok && (ty === 'all' || x.type === ty));
+  const kb = libSize();
+  return `<div class="section-head"><h2>Library</h2><button class="btn primary" id="libNew">+ Save to library</button></div>
+    <input class="search lib-q" id="libQ" type="search" placeholder="Search everything you saved, even inside transcripts…" value="${esc(q)}">
+    <div class="lib-types">${[['all','All']].concat(Object.entries(LIB_TYPES).map(([k, v]) => [k, v.ic + ' ' + v.name])).map(([k, n]) => `<span class="chip ${ty === k ? 'on' : ''}" data-libtype="${k}">${n}</span>`).join('')}</div>
+    <div class="lib-list">${list.map(({x, m}) => { const id = ytId(x.url), T = LIB_TYPES[x.type] || LIB_TYPES.note;
+      return `<div class="lib-item" data-lib="${x.id}">${id ? `<img class="lib-th" loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg">` : `<span class="lib-th ic">${T.ic}</span>`}
+        <div class="lib-b"><b>${x.fav ? '★ ' : ''}${libMark(x.title, m.words)}</b><small>${T.name}${x.author ? ' · ' + esc(x.author) : ''} · ${new Date(x.createdAt).toLocaleDateString('en-US', {month:'short', day:'numeric'})}${x.text ? ' · ' + Math.round(x.text.length / 1000) + 'k chars' : ''}</small>
+        <p>${libSnippet(x, m.words)}</p>${(x.tags || []).length ? `<div class="lib-tags">${x.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('')
+      || `<div class="empty">${libList().length ? 'Nothing matches that search.' : 'Your library is empty. Save the best videos, books and articles here, with the transcript or your notes, and find any idea again in seconds.'}</div>`}</div>
+    <p class="fin-help">${libList().length} saved · ${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'} on this device${kb > 2500 ? ' · getting big: keep only the best parts of long transcripts' : ''}. Included in your backup.</p>`;
+}
+function libEdit(id){
+  const ex = id ? (state.lib || []).find(x => x.id === id) : null;
+  const x = ex ? {...ex} : {id:uid(), type:'video', title:'', url:'', author:'', tags:[], notes:'', text:'', fav:false, createdAt:Date.now()};
+  openModal(`<h2>${ex ? 'Edit' : 'Save to library'}</h2>
+    <div class="field"><label>Link (YouTube, article…)</label><input id="lb-u" value="${esc(x.url)}" placeholder="https://youtube.com/watch?v=…"></div>
+    <div class="field-row"><div class="field"><label>Type</label><select id="lb-ty">${Object.entries(LIB_TYPES).map(([k, v]) => `<option value="${k}" ${x.type === k ? 'selected' : ''}>${v.ic} ${v.name}</option>`).join('')}</select></div>
+    <div class="field"><label>Author / channel</label><input id="lb-a" value="${esc(x.author)}"></div></div>
+    <div class="field"><label>Title</label><input id="lb-t" value="${esc(x.title)}" placeholder="The title, or paste the link and I fill it in"></div>
+    <div class="field"><label>Tags (separate with commas)</label><input id="lb-g" value="${esc((x.tags || []).join(', '))}" placeholder="editing, hooks, sales"></div>
+    <div class="field"><label>Key points: the best ideas, in your words</label><textarea id="lb-n" rows="4">${esc(x.notes)}</textarea></div>
+    <div class="field"><label>Transcript or full text</label><textarea id="lb-x" rows="7" placeholder="Paste the transcript or the text here">${esc(x.text)}</textarea>
+      <small class="fin-help" id="lb-hint">YouTube transcript: on the video page, open the description, tap “Show transcript”, select all the text and paste it here. Times like 0:12 are removed for you.</small></div>
+    <label class="br-chk"><input type="checkbox" id="lb-f" ${x.fav ? 'checked' : ''}> ★ One of the most important</label>
+    <div class="actions">${ex ? '<button class="btn danger left" id="lb-del">Delete</button>' : ''}<button class="btn" id="lb-c">Cancel</button><button class="btn primary" id="lb-s">Save</button></div>`, m => {
+    const u = m.querySelector('#lb-u'), tt = m.querySelector('#lb-t');
+    const fill = async () => {
+      const yt = ytId(u.value); if (yt) m.querySelector('#lb-ty').value = 'video';
+      if (!yt || tt.value.trim()) return;
+      try { const r = await clTimeout(fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + yt)), 8000); if (r.ok){ const j = await r.json(); if (!tt.value.trim()) tt.value = j.title || ''; const a = m.querySelector('#lb-a'); if (!a.value.trim()) a.value = j.author_name || ''; } } catch(e){}
+    };
+    u.onchange = fill; u.onpaste = () => setTimeout(fill, 50);
+    m.querySelector('#lb-c').onclick = closeModal;
+    if (ex) m.querySelector('#lb-del').onclick = () => askConfirm('Delete this from your library?', () => { state.lib = (state.lib || []).filter(y => y.id !== x.id); save(); closeModal(); render(); toast('Deleted'); }, 'Delete');
+    m.querySelector('#lb-s').onclick = () => {
+      x.url = u.value.trim(); x.type = m.querySelector('#lb-ty').value; x.author = m.querySelector('#lb-a').value.trim();
+      x.title = tt.value.trim() || (x.url ? x.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60) : '');
+      if (!x.title){ toast('Give it a title'); return; }
+      x.tags = m.querySelector('#lb-g').value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean);
+      x.notes = m.querySelector('#lb-n').value.trim(); x.fav = m.querySelector('#lb-f').checked;
+      // transcripts pasted from YouTube come with a time on every other line: keep only the words
+      x.text = m.querySelector('#lb-x').value.replace(/^\s*\d{1,2}:\d{2}(?::\d{2})?\s*$/gm, '').replace(/\n{2,}/g, '\n').replace(/(\S)\n(?=[a-zà-ú])/g, '$1 ').trim().slice(0, 200000);
+      const list = Array.isArray(state.lib) ? state.lib : (state.lib = []);
+      if (ex) Object.assign(ex, x); else list.push(x);
+      save();
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast('Device storage is full: shorten the transcript'); return; }
+      closeModal(); render(); sfx('add'); toast(ex ? 'Saved' : 'Saved to your library 📚');
+    };
+  });
+}
+function libOpen(id){
+  const x = (state.lib || []).find(y => y.id === id); if (!x) return;
+  const yt = ytId(x.url), url = safeUrl(x.url), words = ui.libQ ? libMatch(x, ui.libQ).words : null, T = LIB_TYPES[x.type] || LIB_TYPES.note;
+  openModal(`<div class="lib-read">${yt ? `<img class="lib-hero" alt="" src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg">` : ''}
+    <h2>${x.fav ? '★ ' : ''}${esc(x.title)}</h2><p class="fin-help">${T.ic} ${T.name}${x.author ? ' · ' + esc(x.author) : ''}${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">Open ${yt ? 'on YouTube' : 'link'} ↗</a>` : ''}</p>
+    ${x.notes ? `<h3 class="wr-h">Key points</h3><p class="lib-txt">${libMark(x.notes, words).replace(/\n/g, '<br>')}</p>` : ''}
+    <div id="lb-ai">${x.ai ? `<h3 class="wr-h">🧠 Claudinho's summary</h3><p class="lib-txt">${libMark(x.ai, words).replace(/\n/g, '<br>')}</p>` : ''}</div>
+    ${x.text ? `<h3 class="wr-h">Transcript / text</h3><div class="lib-full">${libMark(x.text, words).replace(/\n/g, '<br>')}</div>` : ''}</div>
+    <div class="actions"><button class="btn left" id="lb-e">Edit</button>${x.text ? `<button class="btn" id="lb-sum">🧠 ${x.ai ? 'Summarize again' : 'Summarize'}</button>` : ''}<button class="btn" id="lb-muse">✨ Make content</button><button class="btn primary" id="lb-ok">Close</button></div>`, m => {
+    m.querySelector('#lb-ok').onclick = closeModal;
+    m.querySelector('#lb-e').onclick = () => libEdit(x.id);
+    m.querySelector('#lb-muse').onclick = () => { closeModal(); ui.view = 'brain'; ui.brTab = 'muse'; ui.museSrc = x.id; render(); };
+    const mk = m.querySelector('#lb-full mark, .lib-full mark'); if (mk) setTimeout(() => mk.scrollIntoView({block:'center'}), 60);
+    const sb = m.querySelector('#lb-sum'); if (sb) sb.onclick = async () => {
+      const box = m.querySelector('#lb-ai');
+      if (!jvAiOn()){ box.innerHTML = '<p class="fin-help">To summarize with AI, connect Claudinho\'s free AI brain once: Claudinho → ⚙️ → “Cérebro de IA”.</p>'; return; }
+      sb.disabled = true; box.innerHTML = '<p class="fin-help">🧠 Reading…</p>';
+      try {
+        x.ai = await jvAIText(`Resuma este conteúdo para o segundo cérebro de um editor de vídeo, em português do Brasil, sem markdown nem asteriscos: primeiro uma frase com a ideia central; depois as 5 a 8 ideias mais importantes, uma por linha começando com um traço; depois "Como aplicar:" com 2 ou 3 ações práticas para o trabalho dele de edição e conteúdo.\n\nTítulo: ${x.title}\n${x.author ? 'Autor: ' + x.author + '\n' : ''}\n${x.text.slice(0, 120000)}`);
+        save(); box.innerHTML = `<h3 class="wr-h">🧠 Claudinho's summary</h3><p class="lib-txt">${esc(x.ai).replace(/\n/g, '<br>')}</p>`;
+      } catch(e){ box.innerHTML = '<p class="fin-help">Could not reach the AI right now. Try again in a minute.</p>'; }
+      sb.disabled = false;
+    };
+  });
+}
+/* ---- Muse: content creation with Meta's Muse Spark (your own key) or the free Meta AI site */
+const MUSE_FORMATS = [
+  ['reel', 'Reel script', 'um roteiro de Reels de 30 a 45 segundos: gancho forte nos 2 primeiros segundos, 3 pontos, chamada para ação, legenda e 5 hashtags'],
+  ['hooks', '10 hooks', '10 ganchos diferentes para Reels, cada um em uma linha, curtos e impossíveis de ignorar, com nota de 0 a 10 para cada'],
+  ['carousel', 'Carousel', 'um carrossel de Instagram de 7 slides: título de cada slide e o texto curto dele, com o último slide de chamada para ação'],
+  ['caption', 'Caption', 'uma legenda de Instagram envolvente com gancho na primeira linha, quebras de linha, chamada para ação e 8 hashtags'],
+  ['yt', 'YouTube ideas', '10 ideias de título de vídeo para YouTube com a promessa de cada um e uma ideia de thumbnail'],
+  ['week', 'Week of posts', 'um calendário de conteúdo para 7 dias (um post por dia): formato, gancho e ideia central de cada um']
+];
+const museKey = () => { try { return localStorage.getItem('cavern.muse.key') || ''; } catch(e){ return ''; } };
+const museHist = () => { const B = brain(); return Array.isArray(B.muse) ? B.muse : (B.muse = []); };
+function museHTML(){
+  const src = ui.museSrc ? (state.lib || []).find(x => x.id === ui.museSrc) : null, fmt = ui.museFmt || 'reel';
+  return `<div class="section-head"><h2>✨ Muse · Content studio</h2><button class="btn" id="museKeyBtn">${museKey() ? '✓ Muse connected' : 'Connect Muse'}</button></div>
+    <p class="fin-help">Muse Spark is Meta's AI. With your own Meta Model API key it writes here; without a key, “Open in Meta AI” copies the request and opens meta.ai for free.</p>
+    <div class="br-form">
+      <label>What do you want to create?</label>
+      <div class="lib-types">${MUSE_FORMATS.map(([k, n]) => `<span class="chip ${fmt === k ? 'on' : ''}" data-musefmt="${k}">${n}</span>`).join('')}</div>
+      <label for="museTopic">Topic or idea</label><textarea id="museTopic" rows="3" placeholder="Ex.: 3 erros que deixam um Reels amador">${esc(ui.museTopic || '')}</textarea>
+      <label for="museSrc">Based on something from your library (optional)</label>
+      <select id="museSrc"><option value="">Nothing, just the topic</option>${libList().map(x => `<option value="${x.id}" ${src && src.id === x.id ? 'selected' : ''}>${esc((LIB_TYPES[x.type] || LIB_TYPES.note).ic + ' ' + x.title.slice(0, 70))}</option>`).join('')}</select>
+      <label for="museLang">Language</label><select id="museLang"><option value="pt">Português</option><option value="en" ${ui.museLang === 'en' ? 'selected' : ''}>English</option></select>
+      <div class="actions"><button class="btn" id="museOpen">Open in Meta AI ↗</button><button class="btn primary" id="museGo">✨ Create${museKey() ? ' with Muse' : jvAiOn() ? ' with Claudinho' : ''}</button></div>
+    </div>
+    <div class="muse-list">${museHist().slice(0, 30).map(r => `<div class="muse-item" data-museid="${r.id}"><div class="muse-h"><b>${esc(r.fmtName)} · ${esc(r.topic.slice(0, 70))}</b><small>${r.by} · ${new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric'})}</small></div>
+      <div class="muse-t">${esc(r.text).replace(/\n/g, '<br>')}</div>
+      <div class="muse-a"><button class="btn sm" data-musecopy="${r.id}">Copy</button><button class="btn sm" data-musedoc="${r.id}">Save as document</button>${r.fmt === 'hooks' ? `<button class="btn sm" data-musehooks="${r.id}">Send to Hooks & ideas</button>` : ''}<button class="btn sm ghost" data-musedel="${r.id}">Delete</button></div></div>`).join('')}</div>`;
+}
+function musePrompt(){
+  const fmt = MUSE_FORMATS.find(f => f[0] === (ui.museFmt || 'reel')) || MUSE_FORMATS[0];
+  const topic = ($('#museTopic') || {}).value || '', srcId = ($('#museSrc') || {}).value, src = srcId ? (state.lib || []).find(x => x.id === srcId) : null;
+  const lang = ($('#museLang') || {}).value === 'en' ? 'inglês' : 'português do Brasil', cf = clCfg();
+  const mem = jvMem().slice(0, 8).map(x => '- ' + x.t).join('\n');
+  return {fmt, topic:topic.trim(), src, text:`Você é a Muse, diretora criativa de conteúdo de ${cf.name || 'um criador'}, editor de vídeo de formato curto (Reels, Shorts, TikTok) que cria conteúdo sobre edição de vídeo para atrair clientes.${mem ? '\nO que você sabe sobre ele:\n' + mem : ''}\n\nCrie ${fmt[2]}, em ${lang}.\nTema: ${topic.trim() || (src ? src.title : 'edição de vídeo para criadores')}${src ? `\n\nUse como base este conteúdo salvo na biblioteca dele ("${src.title}"${src.author ? ' de ' + src.author : ''}):\n${(src.notes ? 'Pontos-chave: ' + src.notes + '\n' : '') + (src.ai ? 'Resumo: ' + src.ai + '\n' : '') + (src.text || '').slice(0, 12000)}` : ''}\n\nSem markdown, sem asteriscos. Texto pronto para usar.`};
+}
+async function museModel(){
+  const c = clLS('cavern.muse.model'); if (c && c.m && Date.now() - c.at < 3*864e5) return c.m;
+  let pick = 'muse-spark-1.1';
+  try { const r = await clTimeout(fetch('https://api.meta.ai/v1/models', {headers:{Authorization:'Bearer ' + museKey()}}), 10000);
+    if (r.status === 401 || r.status === 403) throw {code:'key'};
+    if (r.ok){ const ids = ((await r.json()).data || []).map(x => x.id).filter(id => /muse/i.test(id) && !/image|glimmer|embed/i.test(id)); const v = id => Number((id.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]); if (ids.length) pick = ids.sort((a, b) => v(b) - v(a))[0]; } }
+  catch(e){ if (e && e.code === 'key') throw e; }
+  clLS('cavern.muse.model', {m:pick, at:Date.now()}); return pick;
+}
+async function museCreate(){
+  const P = musePrompt(); ui.museTopic = P.topic;
+  if (!P.topic && !P.src){ toast('Write a topic or pick something from your library'); return; }
+  const btn = $('#museGo'); if (btn){ btn.disabled = true; btn.textContent = '✨ Creating…'; }
+  let text = '', by = '';
+  try {
+    if (museKey()){
+      const model = await museModel();
+      const r = await clTimeout(fetch('https://api.meta.ai/v1/chat/completions', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + museKey()},
+        body:JSON.stringify({model, messages:[{role:'user', content:P.text}], temperature:.85, max_tokens:1600})}), 60000);
+      if (r.status === 401 || r.status === 403) throw {code:'key'};
+      if (r.status === 429) throw {code:'limit'};
+      if (r.status === 404){ clLS('cavern.muse.model', null); throw {code:'http'}; }
+      if (!r.ok) throw {code:'http', status:r.status};
+      const d = await r.json(); text = (((d.choices || [])[0] || {}).message || {}).content || ''; by = 'Muse';
+    } else if (jvAiOn()){ text = await jvAIText(P.text); by = 'Claudinho'; }
+    else { museOpen(); if (btn){ btn.disabled = false; btn.textContent = '✨ Create'; } return; }
+  } catch(e){
+    if (btn){ btn.disabled = false; btn.textContent = '✨ Create'; }
+    const why = e && e.code === 'key' ? 'Your Muse key was refused. Check it in Connect Muse.' : e && e.code === 'limit' ? 'Limit reached for now. Try again in a minute.' : e instanceof TypeError ? 'Meta blocked the call from the browser. Use “Open in Meta AI”.' : 'Could not reach the AI right now.';
+    toast(why); return;
+  }
+  if (!text.trim()){ toast('The AI sent back nothing. Try again.'); if (btn){ btn.disabled = false; } return; }
+  museHist().unshift({id:uid(), fmt:P.fmt[0], fmtName:P.fmt[1], topic:P.topic || (P.src ? P.src.title : ''), text:text.trim().replace(/\*\*/g, ''), by, at:Date.now()});
+  brain().muse = museHist().slice(0, 60); save(); sfx('done'); render();
+}
+function museOpen(){
+  const P = musePrompt(); ui.museTopic = P.topic;
+  const go = () => window.open('https://www.meta.ai/', '_blank', 'noopener');
+  try { navigator.clipboard.writeText(P.text).then(() => { toast('Request copied ✓ Paste it in Meta AI (Ctrl+V)'); go(); }).catch(() => { go(); toast('Copy blocked here: type your topic in Meta AI'); }); } catch(e){ go(); }
+}
+function museConnect(){
+  openModal(`<h2>Connect Muse</h2>
+    <p class="fin-help">Muse Spark runs on Meta's developer platform (Meta Model API). It is paid by use and, in this preview, open first in the United States; new accounts get free credits.</p>
+    <ol class="fin-help"><li>Open <b>dev.meta.ai</b> and sign in with your Meta account.</li><li>Create an API key.</li><li>Paste it below. It stays only on this device, never in your synced data or backup.</li></ol>
+    <div class="field"><label>Meta Model API key</label><input id="mk-k" type="password" autocomplete="off" placeholder="Paste your key here" value=""></div>
+    <p class="fin-help">No key? “Open in Meta AI” works for free: it copies the request and opens meta.ai.</p>
+    <div class="actions">${museKey() ? '<button class="btn danger left" id="mk-off">Disconnect</button>' : ''}<button class="btn" id="mk-c">Cancel</button><button class="btn" id="mk-site">Open dev.meta.ai ↗</button><button class="btn primary" id="mk-s">Save</button></div>`, m => {
+    m.querySelector('#mk-c').onclick = closeModal;
+    m.querySelector('#mk-site').onclick = () => window.open('https://dev.meta.ai/', '_blank', 'noopener');
+    const off = m.querySelector('#mk-off'); if (off) off.onclick = () => { try { localStorage.removeItem('cavern.muse.key'); localStorage.removeItem('cavern.muse.model'); } catch(e){} closeModal(); render(); toast('Muse disconnected'); };
+    m.querySelector('#mk-s').onclick = () => { const k = m.querySelector('#mk-k').value.trim(); if (!k){ toast('Paste the key'); return; } try { localStorage.setItem('cavern.muse.key', k); localStorage.removeItem('cavern.muse.model'); } catch(e){} closeModal(); render(); toast('Muse connected ✨'); };
+  });
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'libQ'){ ui.libQ = e.target.value; ui.libFocus = true; clearTimeout(ui._libT); ui._libT = setTimeout(renderBrain, 140); }
+  else if (e.target.id === 'museTopic') ui.museTopic = e.target.value;
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'museSrc') ui.museSrc = e.target.value;
+  else if (e.target.id === 'museLang') ui.museLang = e.target.value;
+});
+document.addEventListener('click', e => {
+  const T = e.target, c = s => T.closest(s);
+  let b;
+  if ((b = c('[data-brgo]'))){ ui.view = 'brain'; ui.brTab = b.dataset.brgo; if (MAC.on && MAC.win && MAC.win.min) restoreWin(); return render(); }
+  if (!c('#view-brain') && !c('.lib-read')) return;
+  if ((b = c('[data-brtab]'))){ ui.brTab = b.dataset.brtab; return renderBrain(); }
+  if (c('#brSay')){ try { clUnlock(' '); clSay(brBriefPT()); } catch(err){} return; }
+  if (c('#brThink')) return brThink();
+  if ((b = c('[data-brdone]'))){ toggleDone(b.dataset.brdone); return; }
+  if ((b = c('[data-brmood]'))){ brDay(nightKey()).mood = Number(b.dataset.brmood); const keep = {good:($('#brGood') || {}).value, imp:($('#brImp') || {}).value, prio:($('#brPrio') || {}).value}; save(); renderBrain(); if ($('#brGood')){ $('#brGood').value = keep.good || ''; $('#brImp').value = keep.imp || ''; $('#brPrio').value = keep.prio || ''; } return; }
+  if (c('#brRevSave')) return brReviewSave();
+  if (c('#brRevAi')) return brReviewAI();
+  if (c('#brMove')){ const k = nightKey(), to = ymd(new Date(parseDate(k).getTime() + 864e5)); let n = 0; state.cards.forEach(x => { if (x.status !== 'done' && x.due && x.due <= k){ x.due = to; n++; } }); save(); render(); toast(`${clPlural(n, 'task', 'tasks')} moved to tomorrow`); return; }
+  if (c('#brWkSay')){ try { clUnlock(' '); clSay(brWeekPT()); } catch(err){} return; }
+  if (c('#brWkOpen')) return weekReview();
+  if (c('#libNew')) return libEdit(null);
+  if ((b = c('[data-libtype]'))){ ui.libType = b.dataset.libtype; return renderBrain(); }
+  if ((b = c('[data-lib]'))) return libOpen(b.dataset.lib);
+  if ((b = c('[data-musefmt]'))){ ui.museFmt = b.dataset.musefmt; ui.museTopic = ($('#museTopic') || {}).value || ui.museTopic; return renderBrain(); }
+  if (c('#museGo')) return museCreate();
+  if (c('#museOpen')) return museOpen();
+  if (c('#museKeyBtn')) return museConnect();
+  const r = id => museHist().find(x => x.id === id);
+  if ((b = c('[data-musecopy]'))){ const x = r(b.dataset.musecopy); if (x) navigator.clipboard.writeText(x.text).then(() => toast('Copied')).catch(() => toast('Select the text to copy')); return; }
+  if ((b = c('[data-musedoc]'))){ const x = r(b.dataset.musedoc); if (!x) return; const tag = state.tags.find(t => t.id === 't-own') || state.tags[0]; state.docs.push({id:uid(), title:`${x.fmtName}: ${x.topic.slice(0, 60)}`, content:x.text, link:'', tagId:tag && tag.id, createdAt:Date.now(), updatedAt:Date.now()}); save(); toast('Saved in Documents'); return; }
+  if ((b = c('[data-musehooks]'))){ const x = r(b.dataset.musehooks); if (!x) return; const lines = x.text.split('\n').map(l => l.replace(/^\s*(\d+[.)-]|[-•])\s*/, '').trim()).filter(l => l.length > 8).slice(0, 10); lines.forEach(l => { const sc = l.match(/\(?(?:nota)?\s*:?\s*(\d{1,2})\s*\/\s*10\)?/i); hooks().push({id:uid(), text:l.replace(/\(?(?:nota)?\s*:?\s*\d{1,2}\s*\/\s*10\)?/i, '').replace(/[\s–—-]+$/, '').trim(), notes:'From Muse', score:sc ? Math.min(10, Number(sc[1])) : 7, used:false, createdAt:Date.now()}); }); save(); toast(`${lines.length} ideas sent to Hooks & ideas`); return; }
+  if ((b = c('[data-musedel]'))){ brain().muse = museHist().filter(x => x.id !== b.dataset.musedel); save(); renderBrain(); return; }
+});
+
 /* ---------- backup: one click saves a file with everything; reminder every 7 days ---------- */
 const BK_LS = 'cavern.backup.at';
 const backupAt = () => Number(localStorage.getItem(BK_LS)) || 0;
