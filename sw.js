@@ -1,5 +1,5 @@
 // Cavern Board offline cache: the app opens even without internet.
-const CACHE = 'cavern-v50';
+const CACHE = 'cavern-v51';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon-v3.png', './icons/icon-192-v3.png', './icons/icon-512-v3.png', './geo/world.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
