@@ -9184,7 +9184,7 @@ function chatBoxHTML(){
   if (CHAT.busy) h += `<div class="chat-m ai typing"><small>${chatEngine() === 'muse' ? '✨ Muse' : '🧠 Claudinho'}</small><p><i></i><i></i><i></i></p></div>`;
   const n = CHAT.note;
   if (n === 'nokey' || (!L.length && !chatReady() && !CHAT.busy)) h += chatSetupHTML(chatEngine());
-  else if (n && n.err) h += `<div class="chat-note err"><p>⚠️ ${esc(n.err)}</p><div class="chat-a"><button class="btn sm primary" id="chatRetry">↻ Tentar de novo</button>${n.key ? '<button class="btn sm" id="chatKeyBtn2">⚙️ Ver a chave</button>' : ''}</div></div>`;
+  else if (n && n.err) h += `<div class="chat-note err"><p>⚠️ ${esc(n.err)}</p>${n.detail ? `<p class="fin-help">Detalhe: ${esc(n.detail)}</p>` : ''}<div class="chat-a"><button class="btn sm primary" id="chatRetry">↻ Tentar de novo</button>${n.key ? '<button class="btn sm" id="chatKeyBtn2">⚙️ Ver a chave</button>' : ''}</div></div>`;
   return h;
 }
 function chatMsgHTML(m, i){
@@ -9209,27 +9209,45 @@ function chatAfter(){
 function chatGrow(i){ i.style.height = 'auto'; i.style.height = Math.min(160, i.scrollHeight) + 'px'; }
 // refresh only the messages: the text you are typing is never touched
 function chatRefresh(){ const b = $('#chatBox'); if (!b){ if (ui.view === 'brain' && ui.brTab === 'chat') renderBrain(); return; } b.innerHTML = chatBoxHTML(); b.scrollTop = b.scrollHeight; const f = document.querySelector('.chat-foot'); if (f) f.textContent = chatReady() ? (chatEngine() === 'muse' ? '✨ Muse · Meta' : '🧠 Claudinho · Google Gemini (grátis)') + ' · conhece suas tarefas, agenda, dinheiro, revisões, biblioteca e o canal' : 'IA desligada: conecte a chave grátis para ele pensar com você'; }
+// models to try, in order: the one picked for this key, then other free Flash models (one busy or missing model no longer breaks the chat)
+const GEM_FALLBACK = ['models/gemini-flash-latest', 'models/gemini-2.5-flash', 'models/gemini-2.0-flash', 'models/gemini-flash-lite-latest', 'models/gemini-2.5-flash-lite'];
+function chatContext(){ try { return jvContext(); } catch(e){ return `Hoje: ${todayStr()}.`; } }
 async function chatGemini(L){
-  const model = await jvModel();
+  let first = ''; try { first = await jvModel(); } catch(e){ if (e && e.code === 'key') throw e; }
+  const models = [...new Set([first, ...GEM_FALLBACK].filter(Boolean))];
   const contents = L.filter(m => !m.err).slice(-16).map(m => ({role:m.role === 'user' ? 'user' : 'model', parts:[{text:m.text}]}));
-  const body = {systemInstruction:{parts:[{text:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + jvContext()}]}, contents, generationConfig:{temperature:.7, maxOutputTokens:1800}};
+  const body = {systemInstruction:{parts:[{text:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + chatContext()}]}, contents, generationConfig:{temperature:.7, maxOutputTokens:4096}};
   const lastQ = norm((L.filter(m => m.role === 'user').pop() || {}).text || '');
   const web = /\b(novidade|novidades|noticia|noticias|tendencia|tendencias|pesquis|atualiza|recente|hoje em dia|2026|2027|o que mudou|lancou|lancamento)/.test(lastQ);
-  const call = b => clTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':jvKey()}, body:JSON.stringify(b)}), 45000);
-  let r = await call(web ? {...body, tools:[{google_search:{}}]} : body);
-  if (web && !r.ok && r.status !== 429) r = await call(body);          // search not allowed on this key or model: answer without it
-  if (r.status === 400 || r.status === 401 || r.status === 403) throw {code:'key'};
-  if (r.status === 404){ clLS('cavern.cl.aimodel', null); throw {code:'http'}; }
-  if (r.status === 429) throw {code:'limit'};
-  if (!r.ok) throw {code:'http'};
-  const d = await r.json(), cand = (d.candidates || [])[0] || {};
-  const txt = ((cand.content || {}).parts || []).map(p => p.text || '').join('').trim();
-  const src = ((cand.groundingMetadata || {}).groundingChunks || []).map(g => g.web).filter(w => w && w.uri).slice(0, 4);
-  return txt + (src.length ? '\n\nFontes: ' + src.map(w => (w.title || 'link')).join(' · ') : '');
+  let last = {code:'http', detail:''};
+  for (let i = 0; i < models.length; i++){
+    const model = models[i];
+    const call = b => clTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':jvKey()}, body:JSON.stringify(b)}), 90000);
+    let r;
+    try {
+      r = await call(web ? {...body, tools:[{google_search:{}}]} : body);
+      if (web && !r.ok && r.status !== 429 && r.status !== 401 && r.status !== 403) r = await call(body);   // search not allowed here: answer without it
+    } catch(e){
+      last = {code:'net', detail:e && e.message === 'timeout' ? 'o Google demorou mais de 90 segundos' : 'sem conexão com o Google (' + ((e && e.message) || 'rede') + ')'};
+      await new Promise(res => setTimeout(res, 800)); continue;
+    }
+    let d = null; try { d = await r.json(); } catch(e){}
+    const gErr = d && d.error ? `${r.status} ${d.error.status || ''}: ${String(d.error.message || '').slice(0, 160)}` : `${r.status}`;
+    if (r.status === 401 || r.status === 403 || (r.status === 400 && /api key|API_KEY|permission/i.test(gErr))) throw {code:'key', detail:gErr};
+    if (r.status === 429){ last = {code:'limit', detail:gErr}; continue; }           // this model's free quota is used: try the next one
+    if (!r.ok){ if (i === 0 && r.status === 404) clLS('cavern.cl.aimodel', null); last = {code:'http', detail:gErr}; await new Promise(res => setTimeout(res, 600)); continue; }
+    const cand = ((d && d.candidates) || [])[0] || {};
+    const txt = ((cand.content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (!txt){ last = {code:'empty', detail:(d && d.promptFeedback && d.promptFeedback.blockReason) || cand.finishReason || 'sem texto'}; continue; }
+    if (i > 0) clLS('cavern.cl.aimodel', {m:model, at:Date.now()});                 // remember the model that worked
+    const src = ((cand.groundingMetadata || {}).groundingChunks || []).map(g => g.web).filter(w => w && w.uri).slice(0, 4);
+    return txt + (src.length ? '\n\nFontes: ' + src.map(w => (w.title || 'link')).join(' · ') : '');
+  }
+  throw last;
 }
 async function chatMuse(L){
   const model = await museModel();
-  const messages = [{role:'system', content:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + jvContext()}].concat(L.filter(m => !m.err).slice(-16).map(m => ({role:m.role === 'user' ? 'user' : 'assistant', content:m.text})));
+  const messages = [{role:'system', content:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + chatContext()}].concat(L.filter(m => !m.err).slice(-16).map(m => ({role:m.role === 'user' ? 'user' : 'assistant', content:m.text})));
   const r = await clTimeout(fetch('https://api.meta.ai/v1/chat/completions', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + museKey()}, body:JSON.stringify({model, messages, temperature:.8, max_tokens:1800})}), 60000);
   if (r.status === 401 || r.status === 403) throw {code:'key'};
   if (r.status === 429) throw {code:'limit'};
@@ -9262,11 +9280,12 @@ async function chatAnswer(){
     if (chatReadOn() || VOICE.spoke) chatSay(ans);
   } catch(e){
     const key = e && e.code === 'key';
-    CHAT.note = {key, err: key ? (eng === 'muse' ? 'A Meta recusou a chave da Muse.' : 'O Google recusou a chave. Confira se copiou ela inteira (começa com AIza).')
-      : e && e.code === 'limit' ? 'Bati no limite grátis por agora. Espere 1 minuto e toque em Tentar de novo.'
-      : e && e.code === 'empty' ? 'A IA não mandou resposta. Tente de novo.'
+    CHAT.note = {key, detail:(e && e.detail) || (e && e.message) || '', err: key ? (eng === 'muse' ? 'A Meta recusou a chave da Muse.' : 'O Google recusou a chave. Toque em ⚙️ e cole a chave de novo, inteira (começa com AIza).')
+      : e && e.code === 'limit' ? 'O limite grátis do Gemini acabou por agora (por minuto ou por dia). Espere um pouco e toque em Tentar de novo.'
+      : e && e.code === 'empty' ? 'A IA não mandou texto desta vez. Toque em Tentar de novo ou escreva a pergunta de outro jeito.'
+      : e && e.code === 'net' ? 'Não consegui chegar no Google. Confira a internet e toque em Tentar de novo.'
       : e instanceof TypeError && eng === 'muse' ? 'A Meta bloqueou a chamada pelo navegador. Use o Claudinho ou “Abrir no Meta AI”.'
-      : 'Não consegui falar com a IA (internet?). Toque em Tentar de novo.'};
+      : 'Os servidores do Gemini estão ocupados agora (tentei vários modelos). Espere alguns segundos e toque em Tentar de novo.'};
   } finally { CHAT.busy = false; VOICE.spoke = false; chatRefresh(); }
 }
 function chatMetaWeb(extra){
