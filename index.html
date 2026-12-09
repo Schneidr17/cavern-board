@@ -147,7 +147,7 @@ input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}
 .confirm{flex-direction:column}
 .confirm>p{background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:20px 20px 4px;max-width:420px;width:100%}
 .confirm>.actions{background:var(--bg2);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:12px 20px 18px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transition:.25s;z-index:60}
+.toast{max-width:min(560px,calc(100% - 32px));line-height:1.4;text-align:center;cursor:pointer;position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transition:.25s;z-index:60}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
 @media (max-width:760px){
@@ -636,6 +636,11 @@ body[data-view="brain"][data-brtab="chat"] #fab,body[data-view="brain"][data-brt
 .ah-nums span,.ah-nums small{font-size:11px;color:var(--muted)}
 .ah-nums b{font-size:17px}
 @media (max-width:760px){ .ch-goals.cl-goals{grid-template-columns:1fr 1fr;gap:8px} .cl-goals .ch-goal b{font-size:20px} .ah-nums{grid-template-columns:repeat(3,1fr)} .act-grid{grid-template-columns:1fr 1fr} }
+.ch-status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:-4px 0 14px;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:13px}
+.ch-status small{flex-basis:100%;color:var(--muted);font-size:12px;line-height:1.45}
+.ch-status.ok{border-color:rgba(48,209,88,.35)}
+.ch-status.err{border-color:rgba(229,72,77,.5);background:rgba(229,72,77,.08)}
+.ch-status.err b{flex:1;min-width:200px;font-weight:600}
 .ch-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .ch-goal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .ch-goal small{color:var(--muted);font-size:12px}
@@ -1624,8 +1629,11 @@ body.mac .app::-webkit-scrollbar{width:11px}
 .ni-win{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#ffe066,#ff9f0a);font-size:20px}
 .nt .nb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .nt .nh{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(235,235,245,.65)}.nt .nh b{font-weight:600}
-.nt strong{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nt .nb>span{font-size:12.5px;color:rgba(235,235,245,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt strong{font-size:13.5px;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.nt .nb>span{font-size:12.5px;color:rgba(235,235,245,.8);white-space:pre-line;overflow-wrap:anywhere;line-height:1.4}
+.nt{align-items:flex-start}
+#notifs{max-height:calc(100vh - 140px);overflow-y:auto;scrollbar-width:none}
+#notifs::-webkit-scrollbar{display:none}
 .nt em{font-style:normal;font-family:var(--rounded);font-weight:800;font-size:17px;color:#30d158;text-shadow:0 0 16px rgba(48,209,88,.6);white-space:nowrap}
 .nt.money{box-shadow:inset 0 0 0 .5px rgba(48,209,88,.5),0 16px 44px rgba(0,0,0,.45),0 0 40px rgba(48,209,88,.18)}
 
@@ -2198,7 +2206,8 @@ const fmtDate = s => {
   const str = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
   return n < 0 ? `${str} (${-n}d late)` : str;
 };
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), Math.min(12000, Math.max(2600, String(msg).length * 65))); }
+document.addEventListener('click', e => { if (e.target.id === 'toast') e.target.classList.remove('show'); });
 
 /* ---------- seed ---------- */
 const emptyFinance = () => ({currency:'R$', entries:[], rewards:[]});
@@ -6195,9 +6204,11 @@ function macNotify(n){
   const w = document.createElement('div'); w.innerHTML = noteHTML(n); const el = w.firstElementChild;
   box.prepend(el);
   while (box.children.length > 3) box.lastElementChild.remove();
-  let t = setTimeout(() => dismiss(), n.kind === 'money' ? 6500 : 4200);
+  const len = String(n.title || '').length + String(n.body || '').length;
+  const life = Math.min(20000, Math.max(n.kind === 'money' ? 6500 : 5000, len * 70));   // longer text stays longer
+  let t = setTimeout(() => dismiss(), life);
   const dismiss = () => { el.classList.add('out'); setTimeout(() => el.remove(), 380); };
-  el.addEventListener('mouseenter', () => clearTimeout(t)); el.addEventListener('mouseleave', () => { t = setTimeout(dismiss, 2500); });
+  el.addEventListener('mouseenter', () => clearTimeout(t)); el.addEventListener('mouseleave', () => { t = setTimeout(dismiss, 4000); });
   el.addEventListener('click', dismiss);
 }
 function macToast(msg){
@@ -6205,6 +6216,9 @@ function macToast(msg){
   const money = s.match(/^[+−-]\s?(R\$|\$)\s?[\d.,]+/);
   if (money && /^\+/.test(s)) return macNotify({kind:'money', icon:'<span class="ni-money">$</span>', title:'Payment received', body:s.replace(money[0], '').replace(/^\s*·\s*/, '') || 'Added to Finances', amount:money[0].replace(/\s/g,' ')});
   if (/^(Done|All|Top 3|Level|New rank|Achievement|Weekly challenge|Focus goal|You finished|English level)/.test(s)) return macNotify({kind:'win', icon:'<span class="ni-win">🏆</span>', title:s.split(/[·!]/)[0].trim(), body:s.includes('·') ? s.split('·').slice(1).join('·').trim() : ''});
+  // a long message: the first sentence is the title, the rest stays readable below it
+  const cut = s.length > 70 ? s.search(/[.!?:]\s/) : -1;
+  if (cut > 0 && cut < 90) return macNotify({title:s.slice(0, cut + 1), body:s.slice(cut + 2).trim()});
   macNotify({title:s});
 }
 
@@ -8989,6 +9003,8 @@ function chViews7(){
   if (S[last].views7 != null && S[last].manual) return {n:S[last].views7, how:'typed'};
   const from = ymd(new Date(parseDate(last).getTime() - 7 * 864e5)), base = ks.filter(k => k <= from).pop();
   if (base && S[base].views != null && S[last].views != null) return {n:Math.max(0, S[last].views - S[base].views), how:'exact'};
+  const old = ks.find(k => S[k].views != null);
+  if (old && old < last && S[last].views != null){ const d = (parseDate(last) - parseDate(old)) / 864e5; return {n:Math.round(Math.max(0, S[last].views - S[old].views) / d * 7), how:`estimate from ${Math.round(d)} day${d >= 1.5 ? 's' : ''}`}; }
   const rec = (chan().recent || []).filter(v => v.at && Date.now() - v.at < 7 * 864e5);
   if (rec.length) return {n:rec.reduce((a, v) => a + (v.views || 0), 0), how:'posted this week'};
   return S[last].views7 != null ? {n:S[last].views7, how:'typed'} : null;
@@ -9024,6 +9040,7 @@ function renderChannel(){
       <div class="ch-goal"><small>Shorts this week</small><b>${week.reduce((a, x) => a + x.n, 0)}<em> / ${c.perDay * 7}</em></b><div class="ch-days">${week.map(x => `<i class="${x.n >= c.perDay ? 'ok' : x.n ? 'half' : ''}" title="${x.d}: ${x.n}">${parseDate(x.d).toLocaleDateString('en-US', {weekday:'narrow'})}</i>`).join('')}</div><span>${c.perDay} per day, every day</span></div>
     </div>
     ${actTimersHTML('channel')}${heatHTML('channel')}
+    ${chStatusHTML()}
     <div class="seg br-tabs">${[['pipe','🎬 Episodes'],['stats','📊 Latest Shorts'],['notes','💡 What works']].map(([k, n]) => `<button data-chtab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${tab === 'pipe' ? `<div class="ch-pipe">${CH_STAGES.map(([k, n]) => { const L = byStage(k), show = k === 'posted' ? L.sort((a, b) => (b.pubAt || 0) - (a.pubAt || 0)).slice(0, 8) : L;
       return `<div class="ch-col"><h4>${n} <span>${L.length}</span></h4>${show.map(e => `<div class="ch-ep" data-chep="${e.id}"><b>${esc(e.title)}</b>${e.a || e.b ? `<small>A: ${esc((e.a || '').slice(0, 40))} · B: ${esc((e.b || '').slice(0, 40))}</small>` : ''}${e.due ? `<small>📅 ${e.due === t ? 'today' : e.due}</small>` : ''}
@@ -9076,6 +9093,8 @@ function chTypeNumbers(){
 // with a free YouTube Data API key the app reads the channel by itself: subscribers, total views, and the latest Shorts
 async function chFetch(quiet){
   const k = ytKey(), c = chan(); if (!k) return quiet ? null : chTypeNumbers();
+  if (CH_BUSY) return; CH_BUSY = true;
+  if (!quiet){ const b = $('#chNums'); if (b){ b.disabled = true; b.textContent = 'Reading YouTube…'; } }
   const api = (path, q) => clTimeout(fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({...q, key:k})}`), 12000).then(async r => { if (!r.ok){ const j = await r.json().catch(() => ({})); throw {code:r.status, msg:((j.error || {}).message || '')}; } return r.json(); });
   try {
     const ch = ((await api('channels', {part:'statistics,contentDetails,snippet', forHandle:c.handle.replace(/^@/, '')})).items || [])[0];
@@ -9092,8 +9111,32 @@ async function chFetch(quiet){
         c.recent = (vs.items || []).map(x => ({id:x.id, title:(x.snippet.title || '').replace(/#\S+/g, '').trim(), at:Date.parse(x.snippet.publishedAt) || 0, views:Number(x.statistics.viewCount) || 0, likes:Number(x.statistics.likeCount) || 0, comments:Number(x.statistics.commentCount) || 0}));
         c.eps.forEach(e => { const r = e.vid && c.recent.find(x => x.id === e.vid); if (r) e.views = r.views; }); }
     }
-    c.fetchedAt = Date.now(); save(); if (!quiet){ toast('Channel numbers updated ✓'); render(); }
-  } catch(e){ if (!quiet) toast(e && (e.code === 400 || e.code === 403) ? 'YouTube refused the key: check that YouTube Data API v3 is turned on for it' : 'Could not read YouTube right now'); }
+    c.fetchedAt = Date.now(); c.fetchErr = null; save();
+    if (!quiet){ toast(`YouTube read ✓ ${chFmt(c.snaps[today].subs || 0)} subscribers · ${(c.recent || []).length} latest videos`); if ((c.recent || []).length) ui.chTab = 'stats'; }
+  } catch(e){
+    const m = String((e && e.msg) || (e && e.message) || '');
+    c.fetchErr = {at:Date.now(), code:(e && e.code) || 0, msg:
+      /API_KEY_INVALID|API key not valid/i.test(m) ? 'The key is not valid. Copy it again from Google Cloud → Credentials, whole (it starts with AIza).'
+      : /has not been used|is disabled|SERVICE_DISABLED|accessNotConfigured/i.test(m) ? 'YouTube Data API v3 is not turned on for this key. In Google Cloud open APIs & Services → Library → YouTube Data API v3 → Enable, wait 2 minutes, then try again.'
+      : /referer|referrer|blocked/i.test(m) ? 'The key has a restriction that blocks this app. In Google Cloud → Credentials → your key, set Application restrictions to None (or add schneidr17.github.io), then try again.'
+      : /quota/i.test(m) ? 'The free daily quota of this key is used up. It comes back tomorrow.'
+      : e && e.code === 404 ? `Channel ${c.handle} was not found. Check the handle in ⚙️.`
+      : e && e.code === 400 || e && e.code === 403 ? 'YouTube refused the key.'
+      : 'Could not reach YouTube (internet?).', detail:m.slice(0, 200)};
+    save(); if (!quiet) toast('YouTube: ' + c.fetchErr.msg);
+  } finally { CH_BUSY = false; if (!quiet || ui.view === 'channel') render(); }
+}
+let CH_BUSY = false;
+// what the last reading brought, shown under the goal cards
+function chStatusHTML(){
+  const c = chan(), ks = Object.keys(c.snaps).sort(), last = ks.length ? c.snaps[ks[ks.length - 1]] : null;
+  if (c.fetchErr && (!c.fetchedAt || c.fetchErr.at > c.fetchedAt)) return `<div class="ch-status err"><b>⚠️ ${esc(c.fetchErr.msg)}</b>${c.fetchErr.detail ? `<small>YouTube said: ${esc(c.fetchErr.detail)}</small>` : ''}<button class="btn sm" id="chNums2">Try again</button></div>`;
+  if (!ytKey()) return `<div class="ch-status"><span>No YouTube key yet: the numbers come from what you type. Add the free key in ⚙️ to read them by yourself.</span></div>`;
+  if (!c.fetchedAt) return `<div class="ch-status"><span>Key saved. Tap “Update numbers” to read the channel.</span></div>`;
+  const auto = ks.filter(k => c.snaps[k].views != null), first = auto[0], days = first ? Math.round((parseDate(ks[ks.length - 1]) - parseDate(first)) / 864e5) : 0;
+  return `<div class="ch-status ok"><span>✓ Read from YouTube ${esc(new Date(c.fetchedAt).toLocaleString('en-US', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}))}</span>
+    ${last && last.views != null ? `<span>Total views <b>${chFmt(last.views)}</b></span>` : ''}${last && last.videos != null ? `<span>Videos <b>${last.videos}</b></span>` : ''}
+    <small>${days >= 7 ? '7-day views are exact (from your daily readings).' : `YouTube does not give “views in 7 days” directly: the app saves one reading per day and compares them. ${days ? `${days} day${days === 1 ? '' : 's'} saved so far, the full number comes in ${7 - days}.` : 'Open this tab again tomorrow and it starts counting.'} Until then you can type the Studio number in ✎.`}</small></div>`;
 }
 function chSettings(){
   const c = chan();
@@ -9123,7 +9166,7 @@ document.addEventListener('click', e => {
   if ((b = c('[data-chnext]'))) return chNext(b.dataset.chnext);
   if ((b = c('[data-chep]'))) return chEdit(b.dataset.chep);
   if (c('#chNew')) return chEdit(null);
-  if (c('#chNums')) return ytKey() ? chFetch() : chTypeNumbers();
+  if (c('#chNums') || c('#chNums2')) return ytKey() ? chFetch() : chTypeNumbers();
   if (c('#chSet')) return chSettings();
   if (c('#chAsk')){ ui.view = 'brain'; ui.brTab = 'chat'; render(); setTimeout(() => chatSend('Analise meu canal Decide Aí, Caio! com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'), 80); return; }
   if (c('#chNotesSave')){ chan().notes = $('#chNotes').value; save(); toast('Saved'); return; }
