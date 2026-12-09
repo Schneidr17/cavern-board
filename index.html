@@ -392,7 +392,7 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
   body[data-view="goals"] #searchToggle,body[data-view="finance"] #searchToggle{display:none}
 
   /* bottom tab bar, like a native app */
-  nav.views{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;overflow:visible;display:grid;grid-template-columns:repeat(8,1fr);
+  nav.views{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-width:none;overflow:visible;display:grid;grid-template-columns:repeat(9,1fr);
     padding:6px max(6px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(6px,env(safe-area-inset-left,0px));
     background:rgba(12,8,10,.88);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
     border:0;border-top:1px solid var(--line);border-radius:0}
@@ -598,6 +598,43 @@ body[data-view="brain"][data-brtab="chat"] #fab,body[data-view="brain"][data-brt
   nav.views .lbl-s{font-size:10px}
 }
 
+.ch-goals.cl-goals{grid-template-columns:repeat(4,1fr)}
+.ch-goal.warn b{color:var(--p-medium)}
+.act-card,.ah-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.act-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.act{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.act:hover{border-color:rgba(var(--acc),.5)}
+.act.on{border-color:rgb(var(--acc));background:rgba(var(--acc),.12)}
+.act.run{box-shadow:0 0 0 3px rgba(var(--acc),.25)}
+.act-ic{font-size:20px}
+.act b{font-size:13.5px}
+.act small{font-size:11.5px;color:var(--muted)}
+.act-go{position:absolute;top:10px;right:12px;font-size:13px;color:var(--muted)}
+.act-run{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:10px;border-radius:14px;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.3)}
+.act-run.on .eng-clock{color:rgb(var(--acc))}
+.act-now{font-weight:700;margin-right:4px}
+.act-run select,.act-run input{flex:1;min-width:120px;padding:6px 8px;font-size:13px}
+.ah-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.ah-chips::-webkit-scrollbar{display:none}
+.ah-chips .chip{white-space:nowrap;cursor:pointer;flex:none}
+.ah-chips .chip.on{background:rgb(var(--acc));color:var(--on-acc);border-color:transparent}
+.ah-scroll{overflow-x:auto;padding-bottom:4px}
+.ah{display:grid;grid-template-columns:28px auto;grid-template-rows:auto auto;gap:4px 4px;width:max-content}
+.ah-m{grid-column:2;display:grid;grid-auto-flow:column;grid-auto-columns:11px;gap:3px;font-size:10px;color:var(--muted);height:13px;white-space:nowrap}
+.ah-m span{overflow:visible}
+.ah-w{display:grid;grid-template-rows:repeat(7,11px);gap:3px;font-size:9.5px;color:var(--muted);line-height:11px}
+.ah-g{display:grid;grid-auto-flow:column;grid-auto-columns:11px;gap:3px}
+.ah-g div{display:grid;grid-template-rows:repeat(7,11px);gap:3px}
+.ah-g i,.ah-foot i{width:11px;height:11px;border-radius:3px;display:block}
+.al0{background:rgba(255,255,255,.06)}.al1{background:#0e4429}.al2{background:#006d32}.al3{background:#26a641}.al4{background:#39d353}
+.ah-g i.td{outline:1.5px solid var(--text);outline-offset:-1px}
+.ah-foot{display:flex;gap:3px;align-items:center;justify-content:flex-end;font-size:11px;color:var(--muted);margin-top:6px}
+.ah-foot span{margin:0 4px}
+.ah-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.ah-nums div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.ah-nums span,.ah-nums small{font-size:11px;color:var(--muted)}
+.ah-nums b{font-size:17px}
+@media (max-width:760px){ .ch-goals.cl-goals{grid-template-columns:1fr 1fr;gap:8px} .cl-goals .ch-goal b{font-size:20px} .ah-nums{grid-template-columns:repeat(3,1fr)} .act-grid{grid-template-columns:1fr 1fr} }
 .ch-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .ch-goal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .ch-goal small{color:var(--muted);font-size:12px}
@@ -1548,6 +1585,7 @@ body.mac .app::-webkit-scrollbar{width:11px}
 .g-board{background:linear-gradient(160deg,rgb(var(--acc)),rgb(var(--acc)) 55%,rgb(var(--acc)))}
 .g-goals{background:linear-gradient(160deg,#7ef0b0,#30d158 55%,#0b8f4b)}
 .g-docs{background:linear-gradient(160deg,#ffffff,#dfe6ef)}.g-docs svg{stroke:rgb(var(--acc))!important}
+.g-cl{background:linear-gradient(160deg,#5eead4,#0d9488 60%,#064e47)}
 .g-yt{background:linear-gradient(160deg,#ff6b6b,#e0201b 60%,#8a0d0a)}
 .g-brain{background:linear-gradient(160deg,#c9a7ff,#7b4dff 60%,#3d1d9e)}
 .g-fin{background:linear-gradient(160deg,#34e0a1,#0f9d58 60%,#055d3b)}
@@ -2092,6 +2130,7 @@ body,body.mac{background:
       <button data-view="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span class="lbl-l">Agenda</span><span class="lbl-s">Agenda</span></button>
       <button data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span class="lbl-l">Goals</span><span class="lbl-s">Goals</span></button>
       <button data-view="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><span class="lbl-l">Documents</span><span class="lbl-s">Docs</span></button>
+      <button data-view="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5zM16.5 11a3 3 0 1 0 0-6M18 14.6c2.4.6 4 2.6 4 6.4h-3"/></svg><span class="lbl-l">Clients</span><span class="lbl-s">Clients</span></button>
       <button data-view="channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5C3 6 4 5 5.5 5h13C20 5 21 6 21 7.5v9c0 1.5-1 2.5-2.5 2.5h-13C4 19 3 18 3 16.5zM10 9v6l5-3z"/></svg><span class="lbl-l">Channel</span><span class="lbl-s">Channel</span></button>
       <button data-view="brain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 3 3 0 0 0 3-2V6a3 3 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 3 3 0 0 1-3-2M12 6v14"/></svg><span class="lbl-l">Second brain</span><span class="lbl-s">Brain</span></button>
       <button data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg><span class="lbl-l">Finances</span><span class="lbl-s">Money</span></button>
@@ -2125,6 +2164,7 @@ body,body.mac{background:
   <section class="view" id="view-finance"></section>
   <section class="view" id="view-brain"></section>
   <section class="view" id="view-channel"></section>
+  <section class="view" id="view-clients"></section>
 </div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
@@ -2602,7 +2642,7 @@ function renderFinance(){
     ${billsHTML()}
     <div class="fin-tools"><button class="btn sm" id="quoteBtn">Quick quote</button><button class="btn sm" id="msgBtn">Messages</button></div>
     ${rateHTML()}
-    ${clientsHTML()}
+    <button class="review-banner" data-goview="clients"><b>👤 Clients moved to their own tab</b><span>${clients().length} client${clients().length === 1 ? '' : 's'} · funnel, timers and your activity graph →</span></button>
     <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
     <p class="fin-help">Things you earn when your balance reaches a level. An unlock can also require buying another unlock or finishing a goal first.</p>
     <div class="ladder">${rewards.map(r => {
@@ -4002,6 +4042,7 @@ function editPomoSettings(){
 }
 // one ticker drives every clock and ring on screen
 setInterval(() => {
+  if (state && state.actT && state.actT.running) document.querySelectorAll('[data-actclock]').forEach(el => { el.textContent = mmss(actElapsed()); });
   if (state && state.engTimer && state.engTimer.running) document.querySelectorAll('[data-engclock]').forEach(el => { el.textContent = mmss(engElapsed()); });
   if (!state || (!state.timer && !state.pomo && !state.extra)) return;
   if (state.extra) document.querySelectorAll('[data-xclock]').forEach(el => { el.textContent = mmss(Date.now() - state.extra.start); });
@@ -4675,8 +4716,8 @@ document.addEventListener('keydown', e => {
   const tg = e.target, tag = (tg.tagName || '').toLowerCase();
   if (['input','textarea','select'].includes(tag) || tg.isContentEditable) return;
   if ($('#overlay').classList.contains('open') || document.querySelector('.confirm, #spot, #cl') || document.getElementById('focusMode')) return;
-  const VIEWS = ['today','board','agenda','goals','docs','finance','channel','brain'], k = e.key;
-  if (k >= '1' && k <= '8'){ ui.view = VIEWS[Number(k) - 1]; if (MAC.on && MAC.win.min) restoreWin(); render(); return; }
+  const VIEWS = ['today','board','agenda','goals','docs','finance','clients','channel','brain'], k = e.key;
+  if (k >= '1' && k <= '9'){ ui.view = VIEWS[Number(k) - 1]; if (MAC.on && MAC.win.min) restoreWin(); render(); return; }
   if (k === 'n' || k === 'N'){ e.preventDefault(); fabAction(); return; }
   if (k === '/'){ e.preventDefault(); if (ui.view !== 'today'){ ui.view = 'today'; render(); } const q = $('#quickIn'); if (q) q.focus(); return; }
   if (k === 's' || k === 'S'){ const s = $('#search'); e.preventDefault(); if (s && s.offsetParent) s.focus(); else openSpot(); return; }
@@ -5984,7 +6025,7 @@ if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matche
 
 /* ===================== macOS desktop shell (PC) ===================== */
 const MAC = { on:false, menu:null, notes:[], win:null };
-const VIEW_NAMES = {today:'Today', board:'Board', agenda:'Agenda', goals:'Goals', docs:'Documents', finance:'Finances', channel:'Channel', brain:'Second brain'};
+const VIEW_NAMES = {today:'Today', board:'Board', agenda:'Agenda', goals:'Goals', docs:'Documents', finance:'Finances', clients:'Clients', channel:'Channel', brain:'Second brain'};
 const WIN_LS = 'cavernboard.win2';   // v43: new key so everyone gets the centred window once
 const LOGO_SVG = `<svg viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#071426"/><path fill="#30d158" d="M15 155 L80 35 L110 80 L130 55 L165 155 Z"/><path fill="#0a84ff" d="M15 155 L80 35 L145 155 Z"/><path fill="#071426" d="M62 155 v-24 a18 18 0 0 1 36 0 v24 Z"/><circle fill="#fff" cx="80" cy="138" r="5"/></svg>`;
 const MB_ICON = {
@@ -6009,6 +6050,7 @@ function dockItems(){
     {id:'v:goals', name:'Goals', html:dkIcon('g-goals', navSvg('goals'))},
     {id:'v:docs', name:'Documents', html:dkIcon('g-docs', navSvg('docs'))},
     {id:'v:finance', name:'Finances', html:dkIcon('g-fin', navSvg('finance'))},
+    {id:'v:clients', name:'Clients', html:dkIcon('g-cl', navSvg('clients'))},
     {id:'v:channel', name:'Channel', html:dkIcon('g-yt', navSvg('channel'))},
     {id:'v:brain', name:'Second brain', html:dkIcon('g-brain', navSvg('brain'))},
     {sep:true},
@@ -7495,7 +7537,7 @@ function jvFocus(){
   if (!top.length) return 'Não achei tarefa para hoje. Escolha uma no quadro e aperte ▶.';
   startTimer(top[0].id); return `Comecei o foco em ${top[0].title}.`;
 }
-const JV_VIEWS = {quadro:'board', board:'board', tarefas:'board', agenda:'agenda', metas:'goals', objetivos:'goals', documentos:'docs', docs:'docs', financas:'finance', dinheiro:'finance', cerebro:'brain', biblioteca:'brain', canal:'channel', youtube:'channel', briefing2:'brain', hoje:'today', inicio:'today'};
+const JV_VIEWS = {quadro:'board', board:'board', tarefas:'board', agenda:'agenda', metas:'goals', objetivos:'goals', documentos:'docs', docs:'docs', financas:'finance', dinheiro:'finance', cerebro:'brain', biblioteca:'brain', clientes:'clients', cliente:'clients', canal:'channel', youtube:'channel', briefing2:'brain', hoje:'today', inicio:'today'};
 function jvRoutine(steps, title){
   const said = [], done = [];
   let after = null;
@@ -8460,6 +8502,7 @@ function render(){
   if (viewShown('goals')) renderGoals();
   if (viewShown('docs')) renderDocs();
   if (viewShown('finance')) renderFinance();
+  if (viewShown('clients')) renderClients();
   if (viewShown('channel')) renderChannel();
   if (viewShown('brain')) renderBrain();
   afterRender();
@@ -9348,6 +9391,153 @@ document.addEventListener('click', e => {
   if ((b = c('[data-chatnote]'))){ const m = msg(b.dataset.chatnote); if (!m) return; const q = chatList()[Number(b.dataset.chatnote) - 1]; (Array.isArray(state.lib) ? state.lib : (state.lib = [])).push({id:uid(), type:'note', title:(q && q.role === 'user' ? q.text : m.text).split('\n')[0].slice(0, 80), url:'', author:m.by === 'muse' ? 'Muse' : 'Claudinho', tags:['chat'], notes:'', text:m.text, fav:false, createdAt:Date.now()}); save(); toast('Salvo na biblioteca 📚'); return; }
   if ((b = c('[data-chattask]'))){ const m = msg(b.dataset.chattask); if (!m) return; const first = m.text.split('\n').map(l => l.replace(/^\s*(\d+[.)-]|[-•])\s*/, '').trim()).find(l => l.length > 3) || m.text.slice(0, 80); state.cards.push({id:uid(), title:first.slice(0, 120), desc:m.text.slice(0, 2000), tagId:(state.tags[0] || {}).id, priority:'medium', due:todayStr(), status:'todo', checklist:[], createdAt:Date.now(), doneAt:null}); save(); toast('Tarefa criada para hoje'); return; }
 });
+/* ===================== Clients tab: numbers, timers for every activity, GitHub-style activity graph ===================== */
+// state.acts: the activities you time; state.actLog: [{id, act, min, date, clientId, note}]; state.actT: the running stopwatch
+const ACT_DEF = [{id:'edit', name:'Client editing', icon:'✂️'}, {id:'prosp', name:'Prospecting', icon:'📣'}, {id:'study', name:'Editing study', icon:'🎓'},
+  {id:'chan', name:'Channel', icon:'▶️'}, {id:'eng', name:'English', icon:'🗣️', habit:'h-eng'}, {id:'read', name:'Reading', icon:'📖', habit:'h-read'}, {id:'pray', name:'Prayer', icon:'🙏', habit:'h-pray'}];
+const acts = () => Array.isArray(state.acts) && state.acts.length ? state.acts : (state.acts = ACT_DEF.map(a => ({...a})));
+const actOf = id => acts().find(a => a.id === id);
+const actLog = () => Array.isArray(state.actLog) ? state.actLog : (state.actLog = []);
+const actT = () => state.actT || null;
+const actElapsed = () => { const t = actT(); return t ? (t.acc || 0) + (t.running ? Date.now() - t.run : 0) : 0; };
+function actStart(id){
+  const t = actT();
+  if (t && t.act !== id && actElapsed() >= 60000){ toast(`Save or reset the ${(actOf(t.act) || {}).name || 'other'} timer first`); return; }
+  state.actT = t && t.act === id ? {...t, running:true, run:Date.now()} : {act:id, acc:0, running:true, run:Date.now(), clientId:(t && t.clientId) || ''};
+  save(); render(); sfx('start');
+}
+function actPause(){ const t = actT(); if (!t || !t.running) return; state.actT = {...t, acc:actElapsed(), running:false}; save(); render(); }
+function actAdjust(mins){ const t = actT(); if (!t) return; state.actT = {...t, acc:Math.max(0, (t.acc || 0) + mins * 60000)}; save(); render(); }
+// saving writes the minutes where they belong: English keeps its own log, habits get checked
+function actSave(min, act, clientId, note, date){
+  const a = actOf(act) || {}; date = date || todayStr();
+  if (act === 'eng') engLog().push({id:uid(), date, skill:'listen', min, note:note || 'Timer', words:0});
+  else actLog().push({id:uid(), act, min, date, clientId:clientId || '', note:note || ''});
+  if (a.habit && date === todayStr()) markHabit(a.habit);
+}
+function actSaveTimer(){
+  const t = actT(); if (!t) return; const min = Math.max(1, Math.round(actElapsed() / 60000));
+  const note = ($('#actNote') || {}).value || '';
+  actSave(min, t.act, t.clientId, note.trim()); state.actT = null;
+  save(); render(); sfx('done'); toast(`+${min} min · ${(actOf(t.act) || {}).name || ''}`);
+}
+function actManual(id){
+  openModal(`<h2>Add time</h2>
+    <div class="field"><label>Activity</label><select id="am-a">${acts().map(a => `<option value="${a.id}" ${a.id === id ? 'selected' : ''}>${esc(a.icon)} ${esc(a.name)}</option>`).join('')}</select></div>
+    <div class="row"><div class="field"><label>Minutes</label><input id="am-m" type="number" min="1" value="30" autofocus></div><div class="field"><label>Date</label><input id="am-d" type="date" value="${todayStr()}"></div></div>
+    <div class="field"><label>Client (optional)</label><select id="am-c"><option value="">No client</option>${clients().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Note</label><input id="am-n" placeholder="e.g. 3 Reels for Lucas"></div>
+    <div class="actions"><button class="btn" id="am-x">Cancel</button><button class="btn primary" id="am-ok">Save</button></div>`, m => {
+    m.querySelector('#am-x').onclick = closeModal;
+    m.querySelector('#am-ok').onclick = () => { const min = Number(m.querySelector('#am-m').value) || 0; if (!min){ toast('Type the minutes'); return; }
+      actSave(min, m.querySelector('#am-a').value, m.querySelector('#am-c').value, m.querySelector('#am-n').value.trim(), m.querySelector('#am-d').value || todayStr());
+      save(); closeModal(); render(); toast(`+${min} min saved`); };
+  });
+}
+function editActs(){
+  const list = acts().map(a => ({...a}));
+  const draw = m => { m.querySelector('#ac-rows').innerHTML = list.map((a, i) => `<div class="bud-edit hb-e" data-i="${i}"><input data-k="icon" value="${esc(a.icon || '')}" maxlength="4" aria-label="Icon"><input data-k="name" value="${esc(a.name)}" placeholder="Activity"><button class="btn ghost sm" data-rm>✕</button></div>`).join(''); };
+  openModal(`<h2>Activities you time</h2><p class="fin-help">Each one gets a stopwatch and a color in your activity graph.</p><div id="ac-rows"></div><button class="btn sm" id="ac-add">+ Activity</button>
+    <div class="actions"><button class="btn" id="ac-x">Cancel</button><button class="btn primary" id="ac-ok">Save</button></div>`, m => {
+    draw(m);
+    m.querySelector('#ac-rows').addEventListener('input', e => { const r = e.target.closest('.hb-e'); list[r.dataset.i][e.target.dataset.k] = e.target.value; });
+    m.querySelector('#ac-rows').addEventListener('click', e => { if (!e.target.hasAttribute('data-rm')) return; list.splice(Number(e.target.closest('.hb-e').dataset.i), 1); draw(m); });
+    m.querySelector('#ac-add').onclick = () => { list.push({id:'a' + uid(), name:'', icon:'⏱️'}); draw(m); };
+    m.querySelector('#ac-x').onclick = closeModal;
+    m.querySelector('#ac-ok').onclick = () => { state.acts = list.filter(a => a.name.trim()).map(a => ({...a, name:a.name.trim(), icon:a.icon || '⏱️'})); save(); closeModal(); render(); toast('Activities saved'); };
+  });
+}
+// minutes per day for one activity ('all' = everything; 'edit' also counts card timers on client cards)
+function actMinutes(filter){
+  const M = {}, add = (d, m) => { if (d && m > 0) M[d] = (M[d] || 0) + m; };
+  if (filter === 'all' || filter === 'eng') engLog().forEach(x => add(x.date, Number(x.min) || 0));
+  actLog().forEach(x => { if (filter === 'all' || x.act === filter || (filter.startsWith('cl:') && x.clientId === filter.slice(3))) add(x.date, Number(x.min) || 0); });
+  sessions().forEach(x => {
+    const c = state.cards.find(k => k.id === x.cardId), cl = c && c.clientId;
+    if (filter === 'all' || (filter === 'edit' && cl) || (filter.startsWith('cl:') && cl === filter.slice(3))) add(ymd(new Date(x.start)), (x.end - x.start) / 60000);
+  });
+  const t = actT(); if (t && (filter === 'all' || filter === t.act)) add(todayStr(), actElapsed() / 60000);
+  return M;
+}
+function heatHTML(){
+  const f = ui.heatF || 'all', M = actMinutes(f);
+  const end = new Date(); end.setHours(12, 0, 0, 0);
+  const start = new Date(end); start.setDate(start.getDate() - 7 * 52 - start.getDay());     // 53 columns, weeks start on Sunday
+  const days = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) days.push(ymd(d));
+  const lvl = m => !m ? 0 : m < 30 ? 1 : m < 60 ? 2 : m < 120 ? 3 : 4;
+  const total = days.reduce((a, d) => a + (M[d] || 0), 0), active = days.filter(d => M[d] >= 1).length;
+  let cur = 0; for (let i = days.length - 1; i >= 0; i--){ if (M[days[i]] >= 1) cur++; else if (i === days.length - 1) continue; else break; }
+  let best = 0, run = 0; days.forEach(d => { run = M[d] >= 1 ? run + 1 : 0; best = Math.max(best, run); });
+  const top = days.reduce((a, d) => (M[d] || 0) > (M[a] || 0) ? d : a, days[0]);
+  const wk = days.slice(-7).reduce((a, d) => a + (M[d] || 0), 0);
+  const cols = []; for (let i = 0; i < days.length; i += 7) cols.push(days.slice(i, i + 7));
+  let lastM = '';
+  const months = cols.map(c => { const m = parseDate(c[0]).toLocaleDateString('en-US', {month:'short'}); if (m === lastM) return '<span></span>'; lastM = m; return `<span>${m}</span>`; }).join('');
+  const name = f === 'all' ? 'everything' : f.startsWith('cl:') ? (clientOf(f.slice(3)) || {}).name || 'client' : (actOf(f) || {}).name || f;
+  const chips = [['all', '🌐 All']].concat(acts().map(a => [a.id, `${a.icon} ${a.name}`])).concat(clients().slice(0, 8).map(c => ['cl:' + c.id, '👤 ' + c.name]));
+  return `<div class="ah-card"><div class="bud-row"><b>Activity · ${esc(name)}</b><span class="spacer"></span><small class="muted">${fmtDur(total * 60000)} in the last year</small></div>
+    <div class="ah-chips">${chips.map(([id, n]) => `<button class="chip ${f === id ? 'on' : ''}" data-heatf="${esc(id)}">${esc(n)}</button>`).join('')}</div>
+    <div class="ah-scroll"><div class="ah"><div class="ah-m">${months}</div><div class="ah-w"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+      <div class="ah-g">${cols.map(c => `<div>${c.map(d => `<i class="al${lvl(M[d])} ${d === todayStr() ? 'td' : ''}" title="${esc(fmtDate(d))}: ${M[d] ? fmtDur(M[d] * 60000) : 'nothing'}"></i>`).join('')}</div>`).join('')}</div></div></div>
+    <div class="ah-foot"><span>Less</span><i class="al0"></i><i class="al1"></i><i class="al2"></i><i class="al3"></i><i class="al4"></i><span>More</span></div>
+    <div class="ah-nums"><div><span>Last 7 days</span><b>${fmtDur(wk * 60000)}</b></div><div><span>Days active</span><b>${active}</b></div><div><span>Streak now</span><b>${cur}d</b></div><div><span>Best streak</span><b>${best}d</b></div><div><span>Best day</span><b>${M[top] ? fmtDur(M[top] * 60000) : '—'}</b><small>${M[top] ? esc(fmtDate(top)) : ''}</small></div></div></div>`;
+}
+function actTimersHTML(){
+  const t = actT(), ms = actElapsed(), wk = ymd(new Date(weekStartTs()));
+  const weekMin = id => Object.entries(actMinutes(id)).filter(([d]) => d >= wk).reduce((a, [, m]) => a + m, 0);
+  const cur = t ? actOf(t.act) : null;
+  return `<div class="act-card"><div class="bud-row"><b>⏱️ Timers</b><span class="spacer"></span><button class="btn ghost sm" id="actAdd">+ Add time</button><button class="btn ghost sm" id="actEdit">Edit</button></div>
+    ${t ? `<div class="act-run ${t.running ? 'on' : ''}"><span class="act-now">${esc(cur ? cur.icon + ' ' + cur.name : '')}</span><span class="eng-clock" data-actclock>${mmss(ms)}</span>
+      ${t.running ? '<button class="btn sm" id="actPause">Pause</button>' : '<button class="btn primary sm" id="actResume">Resume</button>'}
+      <button class="btn sm" data-actadj="-5">−5</button><button class="btn sm" data-actadj="5">+5</button>
+      ${t.act !== 'eng' ? `<select id="actClient" aria-label="Client"><option value="">No client</option>${clients().map(c => `<option value="${c.id}" ${t.clientId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
+      <input id="actNote" placeholder="What are you doing?" value="${esc(t.note || '')}">
+      <button class="btn primary sm" id="actSave">Save ${Math.max(1, Math.round(ms / 60000))} min</button><button class="btn ghost sm" id="actReset">Reset</button></div>` : ''}
+    <div class="act-grid">${acts().map(a => { const on = t && t.act === a.id, w = weekMin(a.id);
+      return `<button class="act ${on ? 'on' : ''} ${on && t.running ? 'run' : ''}" data-act="${a.id}"><span class="act-ic">${esc(a.icon)}</span><b>${esc(a.name)}</b><small>${w ? fmtDur(w * 60000) + ' this week' : 'Tap to start'}</small><span class="act-go">${on && t.running ? '⏸' : '▶'}</span></button>`; }).join('')}</div></div>`;
+}
+function clientsTopHTML(){
+  const mk = todayStr().slice(0, 7), wk = ymd(new Date(weekStartTs()));
+  const jobs = state.cards.filter(c => c.clientId);
+  const unpaid = jobs.filter(c => c.status === 'done' && !c.paidTx);
+  const owed = unpaid.reduce((a, c) => a + (Number((clientOf(c.clientId) || {}).price) || 0), 0);
+  const earned = jobs.map(c => c.paidTx && F().entries.find(e => e.id === c.paidTx)).filter(e => e && (e.date || '').slice(0, 7) === mk).reduce((a, e) => a + Number(e.amount || 0), 0);
+  const hrs = Object.entries(actMinutes('edit')).filter(([d]) => d >= wk).reduce((a, [, m]) => a + m, 0);
+  const activeN = clients().filter(c => ['closed', 'paid'].includes(clStage(c))).length;
+  return `<div class="ch-goals cl-goals">
+    <div class="ch-goal"><small>Active clients</small><b>${activeN}<em> / ${clients().length}</em></b><small>${clients().filter(c => ['lead', 'replied', 'proposal'].includes(clStage(c))).length} in the funnel</small></div>
+    <div class="ch-goal"><small>Earned this month</small><b>${money(earned)}</b><small>from client jobs marked paid</small></div>
+    <div class="ch-goal ${unpaid.length ? 'warn' : ''}"><small>To receive</small><b>${owed ? money(owed) : unpaid.length}</b><small>${unpaid.length ? `${unpaid.length} finished job${unpaid.length === 1 ? '' : 's'} not paid` : 'nothing pending'}</small></div>
+    <div class="ch-goal"><small>Editing this week</small><b>${fmtDur(hrs * 60000)}</b><small>timers and client cards</small></div></div>`;
+}
+function renderClients(){
+  const el = $('#view-clients'); if (!el) return;
+  el.innerHTML = `<div class="section-head"><h2>Clients</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="quoteBtn">Quick quote</button><button class="btn sm" id="msgBtn">Messages</button></div></div>
+    ${clientsTopHTML()}${actTimersHTML()}${heatHTML()}${clientsHTML()}`;
+  const g = el.querySelector('.ah-scroll'); if (g) g.scrollLeft = g.scrollWidth;
+}
+document.addEventListener('click', e => {
+  const c = s => e.target.closest(s); let b;
+  if ((b = c('[data-goview]'))){ ui.view = b.dataset.goview; render(); return; }
+  if (!c('#view-clients')) return;
+  if ((b = c('[data-heatf]'))){ ui.heatF = b.dataset.heatf; return renderClients(); }
+  if ((b = c('[data-act]'))){ const t = actT(); if (t && t.act === b.dataset.act && t.running) return actPause(); return actStart(b.dataset.act); }
+  if (c('#actPause')) return actPause();
+  if (c('#actResume')) return actStart(actT().act);
+  if ((b = c('[data-actadj]'))) return actAdjust(Number(b.dataset.actadj));
+  if (c('#actSave')) return actSaveTimer();
+  if (c('#actReset')) return askConfirm('Reset this timer?', () => { state.actT = null; save(); render(); }, 'Reset');
+  if (c('#actAdd')) return actManual(actT() ? actT().act : 'edit');
+  if (c('#actEdit')) return editActs();
+  if (c('#addClient')) return editClient(null);
+  if ((b = c('[data-client]'))) return editClient(b.dataset.client);
+  if (c('#quoteBtn')) return openQuote();
+  if (c('#msgBtn')) return openMessages();
+});
+document.addEventListener('change', e => { if (e.target.id === 'actClient' && actT()){ state.actT = {...actT(), clientId:e.target.value}; save(); } });
+document.addEventListener('input', e => { if (e.target.id === 'actNote' && actT()){ state.actT.note = e.target.value; clearTimeout(actNoteT); actNoteT = setTimeout(save, 600); } });
+let actNoteT = 0;
+
 /* ===================== Second brain: briefing, day review, week, library, Muse ===================== */
 const brain = () => (state.brain && typeof state.brain === 'object') ? state.brain : (state.brain = {days:{}, brief:{}, muse:[]});
 const brDay = k => { const B = brain(); B.days = B.days || {}; return B.days[k] || (B.days[k] = {}); };
