@@ -489,6 +489,29 @@ nav.views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .night-banner{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(191,90,242,.35);background:linear-gradient(135deg,rgba(60,40,120,.35),rgba(32,32,33,.35))}
 .night-banner span{flex:1;min-width:180px;opacity:.85;font-size:13.5px}.night-banner.off{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 
+
+.chat-eng{margin:0}
+.chat-setup{background:linear-gradient(135deg,rgba(var(--acc),.14),rgba(var(--acc),.04));border:1px solid rgba(var(--acc),.35);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.chat-setup ol{margin:8px 0;padding-left:20px;line-height:1.6}
+.chat-key{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chat-key input{flex:1;min-width:200px}
+.chat-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:240px;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.chat-empty{margin:auto;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-width:440px}
+.chat-empty b{color:var(--text)}
+.chat-m{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.55;font-size:14px}
+.chat-m p{margin:0}
+.chat-m small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.chat-m.me{align-self:flex-end;background:rgba(var(--acc),.9);color:var(--on-acc);border-bottom-right-radius:4px}
+.chat-m.ai{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-m.err{border-color:rgba(255,90,90,.5)}
+.chat-m.typing p{opacity:.7;animation:chatPulse 1.2s ease-in-out infinite}
+@keyframes chatPulse{50%{opacity:.3}}
+.chat-a{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.chat-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chat-in{display:flex;gap:8px;align-items:flex-end}
+.chat-in textarea{flex:1;resize:vertical;min-height:46px}
+.chat-btns{display:flex;gap:6px}
+@media (max-width:760px){ .chat-m{max-width:92%} .chat-box{max-height:48vh} }
 .br-tabs{flex-wrap:wrap}
 .br-acts{display:flex;gap:8px;flex-wrap:wrap}
 .br-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:14px}
@@ -7342,6 +7365,7 @@ function jvContext(){
     `Finanças do mês: entrou ${money(f.inM)}, saiu ${money(f.outM)}. Contas a pagar: ${f.bills.length} (${money(f.billsLeft)}).`,
     `Lembretes marcados:\n${jvRem().filter(r => !r.done).map(r => `- ${jvWhen(r.at)}: ${r.text}`).join('\n') || '- nenhum'}`,
     `Memória (fatos que a pessoa pediu para guardar):\n${jvMem().map(x => '- ' + x.t).join('\n') || '- nada ainda'}`,
+    chCtx(),
     libList().length ? `Biblioteca (${libList().length} itens salvos): ${libList().slice(0, 15).map(x => x.title).join('; ')}` : '',
     (() => { const d = brDays().slice(0, 3).filter(x => x.improve); return d.length ? 'O que a pessoa disse que precisa melhorar (revisões recentes): ' + d.map(x => `${x.date}: ${x.improve}`).join('; ') : ''; })(),
     JV.insta && JV.insta.account ? jvInstaSpeak(JV.insta) : '',
@@ -8927,7 +8951,7 @@ function renderChannel(){
   const week = []; for (let i = 6; i >= 0; i--){ const d = addDays(-i); week.push({d, n:chPostedOn(d)}); }
   const tab = ui.chTab || 'pipe';
   const byStage = k => c.eps.filter(e => e.stage === k).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.createdAt - b.createdAt);
-  $('#view-channel').innerHTML = `<div class="section-head"><h2>${esc(c.name)}</h2><div class="br-acts"><button class="btn" id="chNums">${ytKey() ? '↻ Update numbers' : '✎ Type numbers'}</button><button class="btn" id="chSet">⚙️</button><button class="btn primary" id="chNew">+ Episode</button></div></div>
+  $('#view-channel').innerHTML = `<div class="section-head"><h2>${esc(c.name)}</h2><div class="br-acts"><button class="btn" id="chNums">${ytKey() ? '↻ Update numbers' : '✎ Type numbers'}</button><button class="btn" id="chAsk">💬 Ask AI</button><button class="btn" id="chSet">⚙️</button><button class="btn primary" id="chNew">+ Episode</button></div></div>
     <div class="ch-goals">
       <div class="ch-goal"><small>Views in the last 7 days</small><b>${v ? chFmt(v.n) : '—'}<em> / ${chFmt(c.goalViews7)}</em></b><div class="ch-bar"><i style="width:${pct}%"></i></div><span>${v ? `${v.how === 'exact' ? '' : '≈ ' + v.how + ' · '}${daysLeft} days to ${c.deadline}` : 'Tap “Update numbers” to start'}${v && v.n < c.goalViews7 ? ` · needs ${chFmt((c.goalViews7) / 7)}/day` : ''}</span></div>
       <div class="ch-goal"><small>Subscribers</small><b>${last && last.subs ? chFmt(last.subs) : '55.3k'}<em> / ${chFmt(c.goalSubs)}</em></b><div class="ch-bar"><i style="width:${subsPct || 55}%"></i></div><span>${last ? 'updated ' + last.date : 'from the channel page'}</span></div>
@@ -9034,10 +9058,129 @@ document.addEventListener('click', e => {
   if (c('#chNew')) return chEdit(null);
   if (c('#chNums')) return ytKey() ? chFetch() : chTypeNumbers();
   if (c('#chSet')) return chSettings();
+  if (c('#chAsk')){ ui.view = 'brain'; ui.brTab = 'chat'; render(); setTimeout(() => chatSend('Analise meu canal Decide Aí, Caio! com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'), 80); return; }
   if (c('#chNotesSave')){ chan().notes = $('#chNotes').value; save(); toast('Saved'); return; }
 });
 // refresh the numbers by itself once every 6 hours when the tab is opened
 document.addEventListener('click', e => { if (e.target.closest('[data-view="channel"],[data-id="v:channel"],[data-chgo]') && ytKey() && Date.now() - (chan().fetchedAt || 0) > 6 * 36e5) setTimeout(() => chFetch(true).then(() => { if (viewShown('channel')) renderChannel(); }), 300); });
+
+
+/* ===================== Chat: talk with Claudinho (Gemini, free) or Muse (Meta) ===================== */
+const CHAT_CHIPS = [['🗓️ Planeje meu dia', 'Planeje meu dia de hoje com base nas minhas tarefas, agenda e prioridades. Seja prático.'],
+  ['▶️ 5 ideias de Shorts', 'Me dê 5 ideias de Shorts para o Decide Aí, Caio! no estilo que mais deu certo no canal (situações do dia a dia, "Quando...", com escolha A ou B no final). Para cada uma: título, gancho do primeiro segundo e as opções A e B.'],
+  ['📈 Analise meu canal', 'Analise meu canal Decide Aí, Caio! com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'],
+  ['🎬 Clientes de edição', 'Como eu consigo mais clientes de edição de vídeo esta semana? Me dê um plano curto de prospecção com mensagens prontas.'],
+  ['📚 O que estudar', 'Com base na minha biblioteca e nos meus objetivos, o que eu devo estudar de edição hoje e por quê?']];
+const chatList = () => { const B = brain(); return Array.isArray(B.chat) ? B.chat : (B.chat = []); };
+const chatEngine = () => { const e = ui.chatEng || (function(){ try { return localStorage.getItem('cavern.chat.eng'); } catch(x){ return ''; } })() || 'cl'; return e === 'muse' ? 'muse' : 'cl'; };
+function chCtx(){
+  try { const c = chan(), v = chViews7(), last = chLast();
+    return `Canal do YouTube "${c.name}" (${c.handle}): ${last && last.subs ? last.subs + ' inscritos' : '55 mil inscritos'}; ${v ? 'views nos últimos 7 dias: ' + v.n : ''}. Meta: ${c.goalViews7} views em 7 dias até ${c.deadline} e ${c.goalSubs} inscritos; ${c.perDay} Shorts por dia. Shorts publicados hoje: ${chPostedOn(todayStr())}. Episódios em produção: ${c.eps.filter(e => e.stage !== 'posted').map(e => e.title + ' (' + e.stage + ')').slice(0, 8).join('; ') || 'nenhum'}.\nO que funciona no canal (anotações dele):\n${(c.notes || '').slice(0, 1800)}`; }
+  catch(e){ return ''; }
+}
+const CHAT_SYS = `Você é o Poderoso Claudinho, o segundo cérebro de Schneider: editor de vídeo freelancer (Reels, Shorts, TikTok) que também cria conteúdo pessoal e tem o canal de Shorts "Decide Aí, Caio!" (mini-séries com personagens feitos com IA, em que o público escolhe a opção A ou B). Os objetivos dele: viver bem de edição, crescer e monetizar o canal, estudar edição e produzir conteúdo todo dia. Ele é cristão católico.
+Responda em português do Brasil, como um mentor direto e prático: vá ao ponto, use listas curtas numeradas quando ajudar, sem markdown pesado (nada de ** ou #). Use os dados abaixo quando forem úteis; não invente números que não estão aí. Se ele pedir algo que precisa de ação no app (criar tarefa, lembrete), diga exatamente o que anotar e onde.`;
+function chatHTML(){
+  const eng = chatEngine(), L = chatList(), ok = eng === 'muse' ? !!museKey() : jvAiOn();
+  return `<div class="section-head"><h2>Chat</h2><div class="seg chat-eng"><button data-chateng="cl" class="${eng === 'cl' ? 'on' : ''}">🧠 Claudinho · Gemini</button><button data-chateng="muse" class="${eng === 'muse' ? 'on' : ''}">✨ Muse · Meta</button></div></div>
+    ${ok ? '' : chatSetupHTML(eng)}
+    <div class="chat-box" id="chatBox">${L.length ? L.map(chatMsgHTML).join('') : `<div class="chat-empty"><b>Converse com o seu segundo cérebro.</b><span>Ele conhece suas tarefas, agenda, clientes, dinheiro, revisões do dia, biblioteca e o canal. Comece por um destes:</span></div>`}</div>
+    <div class="chat-chips">${CHAT_CHIPS.map(([n], i) => `<span class="chip" data-chatchip="${i}">${n}</span>`).join('')}</div>
+    <form class="chat-in" id="chatForm"><textarea id="chatIn" rows="2" placeholder="${ok ? 'Pergunte qualquer coisa… (Enter envia, Shift+Enter quebra linha)' : 'Conecte a chave acima para conversar'}">${esc(ui.chatDraft || '')}</textarea>
+      <div class="chat-btns"><button type="button" class="btn ghost sm" id="chatClear" title="Clear the conversation">🗑</button><button class="btn primary" id="chatGo">Send</button></div></form>`;
+}
+function chatMsgHTML(m, i){
+  if (m.role === 'user') return `<div class="chat-m me"><p>${esc(m.text).replace(/\n/g, '<br>')}</p></div>`;
+  return `<div class="chat-m ai ${m.err ? 'err' : ''}"><small>${m.by === 'muse' ? '✨ Muse' : '🧠 Claudinho'}</small><p>${esc(m.text).replace(/\n/g, '<br>')}</p>${m.err ? '' : `<div class="chat-a"><button class="btn ghost sm" data-chatcopy="${i}">Copy</button><button class="btn ghost sm" data-chatnote="${i}">Save to library</button><button class="btn ghost sm" data-chattask="${i}">Make a task</button></div>`}</div>`;
+}
+function chatSetupHTML(eng){
+  if (eng === 'muse') return `<div class="chat-setup"><b>✨ Ligar a Muse (Meta) · passo a passo</b>
+    <ol><li>Abra <b>dev.meta.ai</b> e entre com sua conta do Facebook/Instagram (Meta).</li><li>Aceite os termos de desenvolvedor e vá em <b>API keys → Create key</b>.</li><li>Copie a chave e cole no botão abaixo. Ela fica só neste aparelho.</li></ol>
+    <p class="fin-help">Atenção: a API da Muse é paga por uso (contas novas ganham créditos grátis) e, por enquanto, a prévia abriu primeiro nos Estados Unidos: pode não liberar para conta do Brasil ainda. Sem chave, use “Abrir no Meta AI”, que é grátis: copia a conversa e abre o meta.ai.</p>
+    <div class="actions"><button class="btn" id="chatMetaSite">Open dev.meta.ai ↗</button><button class="btn" id="chatMetaWeb">Abrir no Meta AI ↗</button><button class="btn primary" id="chatMuseKey">Paste Muse key</button></div></div>`;
+  return `<div class="chat-setup"><b>🧠 Ligar o cérebro grátis do Claudinho (Google Gemini) · 2 minutos</b>
+    <ol><li>Toque em <b>“Abrir Google AI Studio”</b> abaixo e entre com sua conta Google (a mesma do Gmail serve).</li>
+    <li>Na página <b>API Keys</b>, toque em <b>“Create API key”</b> (Criar chave de API). Se ele pedir um projeto, escolha “Create project” ou o que aparecer.</li>
+    <li>Copie a chave: é um texto que começa com <b>AIza</b>.</li>
+    <li>Cole no campo abaixo e toque em <b>Salvar e testar</b>. Pronto: o Chat, o “Think for me”, a análise do dia e os resumos da biblioteca passam a pensar com IA.</li></ol>
+    <div class="chat-key"><input type="password" id="chatKey" placeholder="Cole aqui a chave (AIza…)" autocomplete="off"><button class="btn" id="chatKeySite">Abrir Google AI Studio ↗</button><button class="btn primary" id="chatKeySave">Salvar e testar</button></div>
+    <p class="fin-help">É grátis, sem cartão, com limite por minuto e por dia (se passar, é só esperar um pouco). A chave fica só neste aparelho; no celular e no PC você cola uma vez em cada. No plano grátis o Google pode usar as conversas para melhorar os produtos dele: não mande senhas nem dados de cartão.</p></div>`;
+}
+function chatAfter(){
+  const b = $('#chatBox'); if (b) b.scrollTop = b.scrollHeight;
+  const i = $('#chatIn'); if (i && !matchMedia('(pointer:coarse)').matches && ui.brTab === 'chat') i.focus();
+}
+async function chatGemini(L){
+  const model = await jvModel();
+  const contents = L.filter(m => !m.err).slice(-16).map(m => ({role:m.role === 'user' ? 'user' : 'model', parts:[{text:m.text}]}));
+  const body = {systemInstruction:{parts:[{text:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + jvContext()}]}, contents, generationConfig:{temperature:.7, maxOutputTokens:1800}};
+  const r = await clTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':jvKey()}, body:JSON.stringify(body)}), 45000);
+  if (r.status === 400 || r.status === 401 || r.status === 403) throw {code:'key'};
+  if (r.status === 404){ clLS('cavern.cl.aimodel', null); throw {code:'http'}; }
+  if (r.status === 429) throw {code:'limit'};
+  if (!r.ok) throw {code:'http'};
+  const d = await r.json(); return ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim();
+}
+async function chatMuse(L){
+  const model = await museModel();
+  const messages = [{role:'system', content:CHAT_SYS + '\n\nDADOS DE HOJE:\n' + jvContext()}].concat(L.filter(m => !m.err).slice(-16).map(m => ({role:m.role === 'user' ? 'user' : 'assistant', content:m.text})));
+  const r = await clTimeout(fetch('https://api.meta.ai/v1/chat/completions', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + museKey()}, body:JSON.stringify({model, messages, temperature:.8, max_tokens:1800})}), 60000);
+  if (r.status === 401 || r.status === 403) throw {code:'key'};
+  if (r.status === 429) throw {code:'limit'};
+  if (r.status === 404){ clLS('cavern.muse.model', null); throw {code:'http'}; }
+  if (!r.ok) throw {code:'http'};
+  const d = await r.json(); return ((((d.choices || [])[0] || {}).message || {}).content || '').trim();
+}
+let CHAT_BUSY = false;
+async function chatSend(text){
+  text = String(text || '').trim(); if (!text || CHAT_BUSY) return;
+  const eng = chatEngine();
+  if (eng === 'cl' ? !jvAiOn() : !museKey()){ if (eng === 'muse'){ chatMetaWeb(text); } else toast('Primeiro conecte a chave grátis do Gemini (passo a passo acima)'); return; }
+  const L = chatList(); L.push({role:'user', text, at:Date.now()}); ui.chatDraft = '';
+  CHAT_BUSY = true; save(); renderBrain();
+  const box = $('#chatBox'); if (box){ box.insertAdjacentHTML('beforeend', '<div class="chat-m ai typing" id="chatTyping"><small>' + (eng === 'muse' ? '✨ Muse' : '🧠 Claudinho') + '</small><p>Pensando…</p></div>'); box.scrollTop = box.scrollHeight; }
+  let ans = '', err = false;
+  try { ans = eng === 'muse' ? await chatMuse(L) : await chatGemini(L); if (!ans) throw {code:'empty'}; }
+  catch(e){ err = true; ans = e && e.code === 'key' ? (eng === 'muse' ? 'A Meta recusou a chave da Muse. Confira a chave (botão Paste Muse key).' : 'O Google recusou a chave do Gemini. Confira se copiou inteira (começa com AIza).') : e && e.code === 'limit' ? 'Bati no limite grátis por agora. Espere um minuto e mande de novo.' : e instanceof TypeError && eng === 'muse' ? 'A Meta bloqueou a chamada feita pelo navegador. Use “Abrir no Meta AI”.' : 'Não consegui falar com a IA agora. Confira a internet e tente de novo.'; }
+  L.push({role:'ai', by:eng, text:ans.replace(/\*\*/g, ''), err, at:Date.now()});
+  brain().chat = L.slice(-60); CHAT_BUSY = false; save();
+  if (ui.view === 'brain' && ui.brTab === 'chat') renderBrain();
+}
+function chatMetaWeb(extra){
+  const L = chatList().slice(-6).map(m => (m.role === 'user' ? 'Eu: ' : 'IA: ') + m.text).join('\n\n');
+  const txt = `${CHAT_SYS}\n\nDADOS DE HOJE:\n${jvContext()}\n\n${L ? 'Conversa até aqui:\n' + L + '\n\n' : ''}${extra ? 'Minha pergunta: ' + extra : ''}`;
+  const go = () => window.open('https://www.meta.ai/', '_blank', 'noopener');
+  try { navigator.clipboard.writeText(txt).then(() => { toast('Conversa copiada ✓ Cole no Meta AI (Ctrl+V)'); go(); }).catch(go); } catch(e){ go(); }
+}
+async function chatKeySave(){
+  const i = $('#chatKey'), k = i ? i.value.trim() : ''; if (!k){ toast('Cole a chave primeiro'); return; }
+  if (!/^AIza[\w-]{20,}$/.test(k)) toast('Essa chave não parece do Gemini (começa com AIza). Vou testar mesmo assim…');
+  try { localStorage.setItem('cavern.cl.aikey', k); localStorage.removeItem('cavern.cl.aimodel'); } catch(e){}
+  const b = $('#chatKeySave'); if (b){ b.disabled = true; b.textContent = 'Testando…'; }
+  try { await jvModel(true); sfx('done'); toast('Cérebro conectado 🧠 Pode conversar!'); renderBrain(); }
+  catch(e){ try { localStorage.removeItem('cavern.cl.aikey'); } catch(x){} if (b){ b.disabled = false; b.textContent = 'Salvar e testar'; } toast(e && e.code === 'key' ? 'O Google recusou essa chave. Copie de novo, inteira.' : 'Não consegui testar agora (internet?). Tente de novo.'); }
+}
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'chatIn' && e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); chatSend(e.target.value); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'chatIn') ui.chatDraft = e.target.value; });
+document.addEventListener('submit', e => { if (e.target.id === 'chatForm'){ e.preventDefault(); chatSend(($('#chatIn') || {}).value); } });
+document.addEventListener('click', e => {
+  const c = s => e.target.closest(s); let b;
+  if (!c('#view-brain')) return;
+  if ((b = c('[data-chateng]'))){ ui.chatEng = b.dataset.chateng; try { localStorage.setItem('cavern.chat.eng', ui.chatEng); } catch(x){} return renderBrain(); }
+  if ((b = c('[data-chatchip]'))) return chatSend(CHAT_CHIPS[Number(b.dataset.chatchip)][1]);
+  if (c('#chatClear')){ if (!chatList().length) return; askConfirm('Clear this conversation?', () => { brain().chat = []; save(); renderBrain(); }, 'Clear'); return; }
+  if (c('#chatKeySite')) return window.open('https://aistudio.google.com/apikey', '_blank', 'noopener');
+  if (c('#chatKeySave')) return chatKeySave();
+  if (c('#chatMetaSite')) return window.open('https://dev.meta.ai/', '_blank', 'noopener');
+  if (c('#chatMetaWeb')) return chatMetaWeb(($('#chatIn') || {}).value);
+  if (c('#chatMuseKey')) return museConnect();
+  const msg = k => chatList()[Number(k)];
+  if ((b = c('[data-chatcopy]'))){ const m = msg(b.dataset.chatcopy); if (m) navigator.clipboard.writeText(m.text).then(() => toast('Copied')).catch(() => toast('Select the text to copy')); return; }
+  if ((b = c('[data-chatnote]'))){ const m = msg(b.dataset.chatnote); if (!m) return; const q = chatList()[Number(b.dataset.chatnote) - 1]; (Array.isArray(state.lib) ? state.lib : (state.lib = [])).push({id:uid(), type:'note', title:(q && q.role === 'user' ? q.text : m.text).split('\n')[0].slice(0, 80), url:'', author:m.by === 'muse' ? 'Muse' : 'Claudinho', tags:['chat'], notes:'', text:m.text, fav:false, createdAt:Date.now()}); save(); toast('Saved to your library 📚'); return; }
+  if ((b = c('[data-chattask]'))){ const m = msg(b.dataset.chattask); if (!m) return; const first = m.text.split('\n').map(l => l.replace(/^\s*(\d+[.)-]|[-•])\s*/, '').trim()).find(l => l.length > 3) || m.text.slice(0, 80); state.cards.push({id:uid(), title:first.slice(0, 120), desc:m.text.slice(0, 2000), tagId:(state.tags[0] || {}).id, priority:'medium', due:todayStr(), status:'todo', checklist:[], createdAt:Date.now(), doneAt:null}); save(); toast('Task added for today'); return; }
+});
 
 /* ===================== Second brain: briefing, day review, week, library, Muse ===================== */
 const brain = () => (state.brain && typeof state.brain === 'object') ? state.brain : (state.brain = {days:{}, brief:{}, muse:[]});
@@ -9046,13 +9189,14 @@ const brDays = () => Object.entries(brain().days || {}).filter(([, d]) => d && d
 const brSeen = () => ((brain().brief || {})[todayStr()] || {}).seen;
 const brBriefDue = () => !nightTime() && !brSeen();
 const brReviewDue = () => nightTime() && !(brain().days || {})[nightKey()]?.at;
-const BR_TABS = [['brief','📋 Briefing'],['review','🌙 Day review'],['week','📅 Week'],['lib','📚 Library'],['muse','✨ Muse']];
+const BR_TABS = [['chat','💬 Chat'],['brief','📋 Briefing'],['review','🌙 Day review'],['week','📅 Week'],['lib','📚 Library'],['muse','✨ Muse']];
 function brBriefLine(){ const f = clFacts(); const n = f.today.length + f.overdue.length; return `${f.events.length ? clPlural(f.events.length, 'event', 'events') + ' · ' : ''}${n ? `${n} to do today` : 'nothing due today'}${f.deliveries.length ? ' · ' + clPlural(f.deliveries.length, 'delivery', 'deliveries') : ''}`; }
 function renderBrain(){
   const t = ui.brTab || 'brief', el = $('#view-brain');
   const tabs = `<div class="seg br-tabs">${BR_TABS.map(([k, n]) => `<button data-brtab="${k}" class="${t === k ? 'on' : ''}">${n}${k === 'lib' && libList().length ? ' · ' + libList().length : ''}</button>`).join('')}</div>`;
-  el.innerHTML = tabs + ({brief:brBriefHTML, review:brReviewHTML, week:brWeekHTML, lib:libHTML, muse:museHTML}[t] || brBriefHTML)();
+  el.innerHTML = tabs + ({chat:chatHTML, brief:brBriefHTML, review:brReviewHTML, week:brWeekHTML, lib:libHTML, muse:museHTML}[t] || brBriefHTML)();
   if (t === 'brief' && !brSeen()){ const B = brain(); B.brief = B.brief || {}; Object.keys(B.brief).filter(k => k < addDays(-14)).forEach(k => delete B.brief[k]); B.brief[todayStr()] = {...(B.brief[todayStr()] || {}), seen:true}; save(); }
+  if (t === 'chat') chatAfter();
   if (t === 'lib'){ const q = el.querySelector('#libQ'); if (q && ui.libFocus){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); ui.libFocus = false; } }
 }
 const brCard = (title, body, cls) => `<div class="br-card ${cls || ''}"><h4>${title}</h4>${body}</div>`;
