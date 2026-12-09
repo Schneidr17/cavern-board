@@ -2127,6 +2127,7 @@ body,body.mac{background:
   linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/64px 64px,
   #000!important;background-attachment:fixed!important}
 @media (max-aspect-ratio:4/5){body,body.mac{background-attachment:scroll!important}}
+.push-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.push-grid{display:grid;gap:10px;margin:8px 0 14px}.push-grid label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.push-grid input[type=time],.push-grid select{width:auto}.push-dev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -8433,7 +8434,9 @@ function openMenu(group){
       it('compact', 'Compact view', isCompact() ? 'On · tap to turn off' : 'Off · fits more on the screen'),
       it('wall', 'Wallpaper and colors', 'Accent color, or your own picture (stays only on this device)'),
       it('sound', 'Sounds', soundOn() ? 'On · tap to turn off' : 'Off · tap to turn on'),
-      it('notify', 'Notifications', esc(n.label)),
+      it('app', 'Install as app', esc(installLabel())),
+      it('push', 'Phone notifications', esc(pushLabel())),
+      it('notify', 'Notifications on this device', esc(n.label)),
       it('gcal', 'Google Calendar editing', bridge() ? 'On · create and edit events here' : 'Off · create and edit events without leaving Cavern')]],
     'backup': ['Backup', [back,
       it('bknow', 'Back up now', `Saves a file with everything in your Downloads · last backup: ${backupLabel()}`),
@@ -8447,7 +8450,7 @@ function openMenu(group){
       const k = b.dataset.mi; closeModal();
       if (k.startsWith('g:')) return setTimeout(() => openMenu(k.slice(2)), 180);
       if (k === 'bknow') return setTimeout(backupNow, 120);
-      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='app') installApp(); else if (k==='push') openPush(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -8462,10 +8465,119 @@ function dueSummary(){
   const bills = (state.finance && state.finance.bills || []).filter(b => !billPaid(b) && billDue(b) <= addDays(1)).map(b=>b.name);
   return {overdue, today, top, bills, count: overdue + today};
 }
+
+/* ---------- Install as an app (PC, Mac, Android, iPhone) ---------- */
+let INSTALL_EVT = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; });
+addEventListener('appinstalled', () => { INSTALL_EVT = null; toast('Cavern installed ✓ Open it from the Start menu, the taskbar or the Dock'); });
+const isApp = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true; } catch(e){ return false; } };
+const SITE_URL = 'https://schneidr17.github.io/cavern-board/';
+function installLabel(){
+  if (isApp()) return 'Already open as an app';
+  if (location.protocol === 'file:') return 'Open the Cavern site first, then install';
+  return INSTALL_EVT ? 'Tap to install on this device' : 'Put Cavern on your desktop, taskbar or Home Screen';
+}
+async function installApp(){
+  if (isApp()) return toast('Cavern is already open as an app ✓');
+  if (INSTALL_EVT){
+    INSTALL_EVT.prompt();
+    try { const r = await INSTALL_EVT.userChoice; if (r.outcome !== 'accepted') toast('Not installed. You can do it any time from the menu.'); } catch(e){}
+    INSTALL_EVT = null; return;
+  }
+  const ios = /iPhone|iPad/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+  const file = location.protocol === 'file:';
+  openModal(`<h2>Install Cavern as an app</h2>
+    ${file ? `<p class="fin-help">You opened Cavern as a file, so it cannot be installed or send notifications. Open the site instead:</p>
+      <p><a class="btn" href="${SITE_URL}" target="_blank" rel="noopener">Open ${SITE_URL}</a></p>` : ''}
+    <p class="fin-help">It opens in its own window with its own icon, starts faster and does not need a browser tab.</p>
+    <ul class="fin-help">
+      ${ios ? '<li><b>iPhone / iPad (Safari):</b> tap Share ⬆️ → <b>Add to Home Screen</b> → Add.</li>' : ''}
+      ${android ? '<li><b>Android (Chrome):</b> menu ⋮ → <b>Install app</b> (or Add to Home screen).</li>' : ''}
+      ${!ios && !android ? `<li><b>Chrome (Windows / Mac):</b> the install icon ⊕ at the right of the address bar, or menu ⋮ → <b>Cast, save and share</b> → <b>Install page as app</b>.</li>
+      <li><b>Edge:</b> menu ··· → <b>Apps</b> → <b>Install this site as an app</b>.</li>
+      <li>Then right-click its icon in the taskbar → <b>Pin to taskbar</b>.</li>` : ''}
+    </ul>`, () => {});
+}
+
+/* ---------- Phone notifications that arrive even with the app closed ----------
+   The device subscribes with Web Push and the subscription is saved in the synced board.
+   A GitHub robot (.github/workflows/push.yml) reads the board every few minutes and sends
+   event reminders, the morning summary and the evening habits nudge. */
+const VAPID_PUB = 'BKpEIEhBaIUDzUAEt0yDMUqg4JQyfSwOCLAOKDsEe65mIjgGPk_5MFuRxrkwP7TAXR6wUMU0_nk2W-WZQ3CENCE';
+const PUSH_DEV = 'cavern.push.dev';
+const pushSubs = () => Array.isArray(state.pushSubs) ? state.pushSubs : (state.pushSubs = []);
+const pushCfg = () => state.pushCfg = Object.assign({lead:10, morning:'07:00', evening:'21:30', events:true, morningOn:true, habitsOn:true}, state.pushCfg || {});
+function pushDev(){ let i = ''; try { i = localStorage.getItem(PUSH_DEV) || ''; if (!i){ i = uid(); localStorage.setItem(PUSH_DEV, i); } } catch(e){} return i; }
+const pushMine = () => pushSubs().find(s => s.dev === pushDev());
+const devName = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC' : 'Device'; };
+function pushSupport(){
+  if (window.claude) return 'Open Cavern in your browser or as an app to turn this on';
+  if (location.protocol === 'file:') return 'Open the Cavern site (not the file) to turn this on';
+  if (/iPhone|iPad/.test(navigator.userAgent) && !isApp()) return 'On iPhone: Add Cavern to your Home Screen first, open it from there, then turn this on';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'This browser cannot receive notifications';
+  return '';
+}
+function pushLabel(){
+  const n = pushSubs().length, mine = pushMine();
+  if (mine) return `On here · ${n} device${n>1?'s':''} receive them`;
+  const no = pushSupport(); if (no) return no;
+  return n ? `On on ${n} other device${n>1?'s':''} · tap to add this one` : 'Off · reminders even with the app closed';
+}
+const b64u8 = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushOn(){
+  const no = pushSupport(); if (no){ toast(no); return false; }
+  if (!syncOn()){ toast('Turn on Sync across devices first (Menu → Settings). The robot reads your board from there.'); return false; }
+  let perm = Notification.permission;
+  if (perm === 'default'){ try { perm = await Notification.requestPermission(); } catch(e){ perm = 'denied'; } }
+  if (perm !== 'granted'){ toast('Notifications are blocked. Allow them in the browser or phone settings for Cavern.'); return false; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u8(VAPID_PUB)});
+    const j = sub.toJSON();
+    state.pushSubs = pushSubs().filter(s => s.dev !== pushDev() && s.endpoint !== j.endpoint)
+      .concat({dev:pushDev(), name:devName(), endpoint:j.endpoint, keys:j.keys, at:Date.now()});
+    const c = pushCfg(); try { c.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || c.tz; } catch(e){}
+    state.pushTest = Date.now(); save();
+    toast('Phone notifications on ✓ A test arrives in a few minutes');
+    return true;
+  } catch(err){ toast('Could not turn on notifications here: ' + (err && err.message || err)); return false; }
+}
+async function pushOff(dev){
+  if (!dev || dev === pushDev()){
+    try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e){}
+  }
+  state.pushSubs = pushSubs().filter(s => s.dev !== (dev || pushDev())); save();
+}
+function openPush(){
+  const c = pushCfg(), mine = pushMine(), no = pushSupport();
+  const devs = pushSubs().map(s => `<div class="push-dev"><span>${s.dev===pushDev()?'📍 ':''}${esc(s.name||'Device')} · since ${new Date(s.at||Date.now()).toLocaleDateString()}</span><button class="btn ghost sm" data-pushrm="${esc(s.dev)}">Remove</button></div>`).join('');
+  openModal(`<h2>Phone notifications</h2>
+    <p class="fin-help">They arrive even with Cavern closed: a reminder before each event of your Google Calendar, a morning summary and a nudge at night for the habits you have not done. A robot on GitHub checks every 5 minutes, so a notification can arrive up to a few minutes late.</p>
+    ${no && !mine ? `<p class="fin-help"><b>${esc(no)}</b></p>` : ''}
+    <div class="push-row"><button class="btn" id="pushToggle">${mine ? 'Turn off on this device' : 'Turn on for this device'}</button>
+      ${pushSubs().length ? '<button class="btn ghost" id="pushTest">Send a test</button>' : ''}</div>
+    <div class="push-grid">
+      <label><input type="checkbox" id="pcEv" ${c.events?'checked':''}> Events, minutes before:
+        <select id="pcLead">${[5,10,15,30,60].map(v=>`<option ${+c.lead===v?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label><input type="checkbox" id="pcAm" ${c.morningOn?'checked':''}> Morning summary at <input type="time" id="pcAmT" value="${esc(c.morning)}"></label>
+      <label><input type="checkbox" id="pcPm" ${c.habitsOn?'checked':''}> Habits reminder at <input type="time" id="pcPmT" value="${esc(c.evening)}"></label>
+    </div>
+    ${devs ? `<h3>Devices that receive them</h3>${devs}` : ''}`, m => {
+    const keep = () => { Object.assign(pushCfg(), {events:m.querySelector('#pcEv').checked, lead:+m.querySelector('#pcLead').value,
+      morningOn:m.querySelector('#pcAm').checked, morning:m.querySelector('#pcAmT').value || '07:00',
+      habitsOn:m.querySelector('#pcPm').checked, evening:m.querySelector('#pcPmT').value || '21:30'}); save(); };
+    m.querySelectorAll('.push-grid input, .push-grid select').forEach(i => i.onchange = keep);
+    m.querySelector('#pushToggle').onclick = async () => { if (pushMine()){ await pushOff(); toast('Phone notifications off on this device'); } else await pushOn(); closeModal(); setTimeout(openPush, 200); };
+    const t = m.querySelector('#pushTest'); if (t) t.onclick = () => { state.pushTest = Date.now(); save(); toast('Test requested ✓ It arrives in a few minutes, even with the app closed'); };
+    m.querySelectorAll('[data-pushrm]').forEach(b => b.onclick = async () => { await pushOff(b.dataset.pushrm); closeModal(); setTimeout(openPush, 200); });
+  });
+}
+
 function notifyState(){
   if (!('Notification' in window)) return {ok:false, label: /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? 'Add Cavern to your Home Screen first, then turn this on' : 'Not supported in this browser'};
   if (Notification.permission==='granted' && state.notify) return {ok:true, label:'On · daily summary and icon badge'};
-  if (Notification.permission==='denied') return {ok:false, label:'Blocked. Allow it in iPhone Settings → Notifications → Cavern'};
+  if (Notification.permission==='denied') return {ok:false, label: /iPhone|iPad/.test(navigator.userAgent) ? 'Blocked. Allow it in iPhone Settings → Notifications → Cavern' : 'Blocked. Allow notifications for this site in the browser settings'};
   return {ok:false, label:'Off · tap to turn on'};
 }
 async function enableNotify(){

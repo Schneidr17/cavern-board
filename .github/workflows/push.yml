@@ -1,0 +1,43 @@
+name: Phone notifications
+# Every 5 minutes (GitHub's shortest schedule; runs can start a few minutes late).
+# This repository is public, so Actions minutes are free; the board itself stays in the
+# private cavern-data repository, read with a deploy key. The log shows counts only.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: push
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/push
+      - uses: actions/checkout@v4
+        with:
+          repository: Schneidr17/cavern-data
+          ssh-key: ${{ secrets.CAVERN_DATA_KEY }}
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pywebpush==2.5.0
+      - run: python .github/push/send_push.py
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+      - name: Remember what was sent
+        working-directory: data
+        run: |
+          [ -f push-state.json ] || exit 0
+          git config user.name "push-bot"
+          git config user.email "push-bot@users.noreply.github.com"
+          git add push-state.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Push notifications sent"
+          git pull -q --rebase
+          git push -q

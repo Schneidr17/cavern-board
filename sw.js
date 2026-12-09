@@ -1,5 +1,5 @@
 // Cavern Board offline cache: the app opens even without internet.
-const CACHE = 'cavern-v56';
+const CACHE = 'cavern-v57';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon-v3.png', './icons/icon-192-v3.png', './icons/icon-512-v3.png', './geo/world.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -16,5 +16,15 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(self.clients.matchAll({type:'window', includeUncontrolled:true}).then(cs => {
     for (const c of cs) if ('focus' in c) return c.focus();
     return self.clients.openWindow('./index.html');
+  }));
+});
+
+// phone notifications sent by the GitHub robot (.github/workflows/push.yml), even with the app closed
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch(err){ d = {body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Cavern', {
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+    icon: 'icons/icon-192-v3.png', badge: 'icons/icon-192-v3.png', data: {url: d.url || './index.html'}
   }));
 });
