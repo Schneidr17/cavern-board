@@ -970,6 +970,8 @@ button.ag-row:hover,a.ag-row:hover{background:rgba(255,255,255,.05);transform:no
 .ag-connect-card span{color:var(--muted);font-size:13px}
 .ev-tt{display:flex;align-items:center;gap:8px}
 .ev-tt input{flex:1;min-width:0}
+.ev-tt [hidden],.ev-repend[hidden],.ev-time[hidden]{display:none}
+.ev-when .ev-tt input[type=date],.ev-repend .ev-tt input[type=date]{flex:1.4}.ev-when .ev-tt input[type=time]{flex:1}.ev-repend .ev-tt select{flex:1;min-width:0}
 .ev-desc{white-space:pre-line;color:var(--text);background:var(--fill2);border-radius:12px;padding:10px 12px}
 .steps{margin:0 0 14px;padding-left:20px;color:var(--muted);line-height:1.55;display:flex;flex-direction:column;gap:6px}
 .steps b{color:var(--text)}
@@ -3226,7 +3228,8 @@ function editEvent(ev, presetDate, presetTime){
   const multi = p && p.endDate !== p.date, canWrite = ev && writable.some(c => c.id === ev._calId);
   const when = ev ? (ev.start.dateTime || (ev.start.date + 'T12:00:00')) : '';
   const oldScript = ev && ev.recurring && (!state.gcalBridge || (state.gcalBridge.version||1) < 2);
-  if (ev && (multi || !canWrite || oldScript)){
+  const bv = (state.gcalBridge && state.gcalBridge.version) || 1;
+  if (ev && ((multi && bv < BRIDGE_V) || !canWrite || oldScript)){
     return openModal(`<h2>${esc(ev.summary || '(No title)')}</h2>
       <div class="meta" style="margin-bottom:10px"><span class="ag-dot" style="background:${ev._color}"></span><span>${esc(ev._cal || '')}</span></div>
       <p class="fin-help">${esc(dayLabel(p.date))} · ${esc(evTime(ev))}${ev.location ? ' · ' + esc(ev.location) : ''}</p>
@@ -3239,37 +3242,68 @@ function editEvent(ev, presetDate, presetTime){
     });
   }
   if (!writable.length){ toast('No calendar can be edited yet. Press Refresh in Agenda.'); return; }
-  const s0 = presetTime || nextHalfHour();
+  const s0 = presetTime || nextHalfHour(), d0 = presetDate || todayStr();
   const e = ev ? {calendarId:ev._calId, title:ev.summary || '', ...p, location:ev.location || '', description:ev.description || ''}
-               : {calendarId:(writable.find(c => c.primary) || writable[0]).id, title:'', all:false, date:presetDate || todayStr(), start:s0, end:plusHour(s0), location:'', description:''};
+               : {calendarId:(writable.find(c => c.primary) || writable[0]).id, title:'', all:false, date:d0, endDate:(plusHour(s0) < s0 ? addDays(1, d0) : d0), start:s0, end:plusHour(s0), location:'', description:''};
+  const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const repOpts = d => { const x = new Date(d + 'T12:00:00'); return [['none','Does not repeat'],['daily','Every day'],['weekdays','Every weekday (Mon–Fri)'],['weekly',`Every week on ${WD[x.getDay()]}`],['biweekly',`Every 2 weeks on ${WD[x.getDay()]}`],['monthly',`Every month on day ${x.getDate()}`],['yearly','Every year']]; };
+  const recurring = ev && ev.recurring;
   const REM = [['default','Calendar default'],['none','No reminder'],['5','5 min before'],['10','10 min before'],['15','15 min before'],['30','30 min before'],['60','1 hour before'],['1440','1 day before']];
   openModal(`<h2>${ev ? 'Edit event' : 'New event'}</h2>
     <div class="field"><label>Title</label><input id="ev-title" value="${esc(e.title)}" autofocus placeholder="e.g. Call with client"></div>
     <div class="field"><label>Calendar</label><select id="ev-cal" ${ev ? 'disabled' : ''}>${writable.map(c => `<option value="${esc(c.id)}" ${c.id===e.calendarId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
     <label class="pin-field"><input type="checkbox" id="ev-all" ${e.all ? 'checked' : ''}> All-day</label>
-    <div class="row">
-      <div class="field"><label>Date</label><input type="date" id="ev-date" value="${e.date}"></div>
-      <div class="field ev-times"><label>Time</label><div class="ev-tt"><input type="time" id="ev-start" value="${e.start}" aria-label="Start time"><span>–</span><input type="time" id="ev-end" value="${e.end}" aria-label="End time"></div></div>
+    <div class="ev-when">
+      <div class="field"><label>Starts</label><div class="ev-tt"><input type="date" id="ev-date" value="${e.date}" aria-label="Start date"><input type="time" class="ev-time" id="ev-start" value="${e.start}" aria-label="Start time"></div></div>
+      <div class="field"><label>Ends</label><div class="ev-tt"><input type="date" id="ev-edate" value="${e.endDate || e.date}" aria-label="End date"><input type="time" class="ev-time" id="ev-end" value="${e.end}" aria-label="End time"></div></div>
     </div>
+    ${recurring ? `<div class="field"><label>Save changes to</label><select id="ev-scope"><option value="one">Only this day</option><option value="all">All repeats (title, place, notes, reminder)</option></select></div>`
+    : `<div class="ev-rep">
+      <div class="field"><label>Repeat</label><select id="ev-rep">${repOpts(e.date).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+      <div class="field ev-repend" hidden><label>Stop repeating</label><div class="ev-tt"><select id="ev-rend"><option value="never">Never</option><option value="until">On date</option><option value="times">After…</option></select><input type="date" id="ev-until" hidden aria-label="Last day"><input type="number" id="ev-times" min="2" max="365" value="10" hidden aria-label="Number of times" style="max-width:90px"></div></div>
+    </div>`}
     <div class="field"><label>Location (optional)</label><input id="ev-loc" value="${esc(e.location)}" placeholder="Address or meeting link"></div>
     <div class="field"><label>Notes (optional)</label><textarea id="ev-desc">${esc(e.description)}</textarea></div>
-    ${ev && ev.recurring ? '<p class="fin-help">This is a repeating event. Saving changes only this day.</p>' : ''}
+    ${recurring ? '<p class="fin-help">This event repeats. To change how it repeats, open it in Google Calendar.</p>' : ''}
     <div class="field"><label>Reminder</label><select id="ev-rem">${REM.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
     <div class="actions">${ev ? '<button class="btn danger left" id="ev-del">Delete</button>' : ''}<button class="btn" id="ev-cancel">Cancel</button><button class="btn primary" id="ev-save">Save</button></div>`, m => {
-    const allBox = m.querySelector('#ev-all'), times = m.querySelector('.ev-times');
-    const sync = () => { times.hidden = allBox.checked; }; sync(); allBox.onchange = sync;
-    m.querySelector('#ev-start').onchange = ev2 => { const en = m.querySelector('#ev-end'); if (!en.value || en.value <= ev2.target.value) en.value = plusHour(ev2.target.value); };
+    const allBox = m.querySelector('#ev-all'), q = sel => m.querySelector(sel);
+    const sync = () => m.querySelectorAll('.ev-time').forEach(t => t.hidden = allBox.checked); sync(); allBox.onchange = sync;
+    // keep the end after the start: moving the start date moves the end date with it
+    let lastStart = q('#ev-date').value;
+    q('#ev-date').onchange = () => {
+      const sd = q('#ev-date').value, ed = q('#ev-edate'); if (!sd) return;
+      const span = Math.max(0, Math.round((new Date(ed.value + 'T12:00:00') - new Date(lastStart + 'T12:00:00')) / 864e5)) || 0;
+      ed.value = addDays(span, sd); lastStart = sd;
+      const rs = q('#ev-rep'); if (rs){ const v = rs.value; rs.innerHTML = repOpts(sd).map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); rs.value = v; }
+    };
+    q('#ev-edate').onchange = () => { if (q('#ev-edate').value < q('#ev-date').value) q('#ev-edate').value = q('#ev-date').value; };
+    q('#ev-start').onchange = ev2 => { const en = q('#ev-end'); if (q('#ev-edate').value === q('#ev-date').value && (!en.value || en.value <= ev2.target.value)){ en.value = plusHour(ev2.target.value); if (en.value < ev2.target.value) q('#ev-edate').value = addDays(1, q('#ev-date').value); } };
+    const rs = q('#ev-rep');
+    if (rs){
+      const rsync = () => { const on = rs.value !== 'none'; q('.ev-repend').hidden = !on; const k = q('#ev-rend').value; q('#ev-until').hidden = !on || k !== 'until'; q('#ev-times').hidden = !on || k !== 'times'; };
+      rs.onchange = rsync; q('#ev-rend').onchange = () => { if (q('#ev-rend').value === 'until' && !q('#ev-until').value) q('#ev-until').value = addDays(30, q('#ev-date').value); rsync(); }; rsync();
+    }
     m.querySelector('#ev-cancel').onclick = closeModal;
     if (ev) m.querySelector('#ev-del').onclick = () => deleteEvent(ev, when);
     m.querySelector('#ev-save').onclick = async () => {
       const title = m.querySelector('#ev-title').value.trim(); if (!title){ toast('Add a title'); return; }
-      const all = allBox.checked, date = m.querySelector('#ev-date').value, start = m.querySelector('#ev-start').value, end = m.querySelector('#ev-end').value;
+      const all = allBox.checked, date = q('#ev-date').value, endDate = q('#ev-edate').value || date, start = q('#ev-start').value, end = q('#ev-end').value;
       if (!date){ toast('Choose a date'); return; }
-      if (!all && (!start || !end || end <= start)){ toast('The end time must be after the start'); return; }
+      if (endDate < date){ toast('The end date must be on or after the start date'); return; }
+      if (!all && (!start || !end || (endDate === date && end <= start))){ toast('The end must be after the start'); return; }
+      const repeat = rs ? rs.value : 'keep', rend = rs ? q('#ev-rend').value : 'never';
+      const until = repeat !== 'none' && rend === 'until' ? q('#ev-until').value : '', times = repeat !== 'none' && rend === 'times' ? Math.max(2, Math.min(365, +q('#ev-times').value || 0)) : 0;
+      if (until && until < date){ toast('The last repeat must be after the start date'); return; }
+      if (all && repeat !== 'none' && repeat !== 'keep' && endDate !== date){ toast('An all-day event of several days cannot repeat. Untick All-day and set times.'); return; }
+      const series = !!(q('#ev-scope') && q('#ev-scope').value === 'all');
+      if (bv < BRIDGE_V && (endDate !== date || (repeat !== 'none' && repeat !== 'keep') || series)){
+        toast('Update the calendar script once to save events of several days or that repeat'); closeModal(); setTimeout(() => openBridgeSetup(true), 220); return;
+      }
       const btn = m.querySelector('#ev-save'); btn.disabled = true; btn.textContent = 'Saving…';
-      const payload = {calendarId: ev ? ev._calId : m.querySelector('#ev-cal').value, id: ev ? ev.id : '', when, title, allDay:all, date, start, end,
+      const payload = {calendarId: ev ? ev._calId : m.querySelector('#ev-cal').value, id: ev ? ev.id : '', when, title, allDay:all, date, endDate, start, end, repeat, until, times, series,
         location:m.querySelector('#ev-loc').value.trim(), description:m.querySelector('#ev-desc').value, reminder:m.querySelector('#ev-rem').value};
-      try { await bcall(ev ? 'update' : 'create', payload); sfx('add'); toast(ev ? 'Event updated' : 'Event added to Google Calendar'); closeModal(); agRefreshAll(); }
+      try { await bcall(ev ? 'update' : 'create', payload); sfx('add'); toast(ev ? (series ? 'All repeats updated' : 'Event updated') : repeat !== 'none' ? 'Repeating event added to Google Calendar' : 'Event added to Google Calendar'); closeModal(); agRefreshAll(); }
       catch(err){ btn.disabled = false; btn.textContent = 'Save'; toast(err.message || 'Could not save the event'); }
     };
   });
@@ -3287,12 +3321,13 @@ function bridgeKey(){
   }
   return k;
 }
+const BRIDGE_V = 5;   // keep equal to VERSION in the script below
 const BRIDGE_SCRIPT = String.raw`// Cavern Board - Google Calendar bridge
 // Lets your Cavern app read and edit your Google calendars, read your unread Gmail and create Gmail drafts (for Claudinho; it never sends).
 // It only answers requests that carry your key. Nothing is stored outside your Google account and your devices.
 // Deploy: Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone.
 var KEY = '__KEY__';
-var VERSION = 4;
+var VERSION = 5;
 
 function doGet(e) { return reply_(route_((e && e.parameter) || {})); }
 function doPost(e) {
@@ -3391,13 +3426,41 @@ function remind_(ev, r) {
   ev.removeAllReminders();
   if (r !== 'none') ev.addPopupReminder(Number(r));
 }
+// repeat rule from the app: none, daily, weekdays, weekly, biweekly, monthly, yearly; ends on a date (until) or after a number of times
+function rule_(p, tz) {
+  if (!p.repeat || p.repeat === 'none' || p.repeat === 'keep') return null;
+  var r = CalendarApp.newRecurrence(), x, W = CalendarApp.Weekday;
+  switch (p.repeat) {
+    case 'daily': x = r.addDailyRule(); break;
+    case 'weekdays': x = r.addWeeklyRule().onlyOnWeekdays([W.MONDAY, W.TUESDAY, W.WEDNESDAY, W.THURSDAY, W.FRIDAY]); break;
+    case 'weekly': x = r.addWeeklyRule(); break;
+    case 'biweekly': x = r.addWeeklyRule().interval(2); break;
+    case 'monthly': x = r.addMonthlyRule(); break;
+    case 'yearly': x = r.addYearlyRule(); break;
+    default: throw new Error('Unknown repeat');
+  }
+  if (p.until) x.until(at_(p.until, '23:59', tz));
+  else if (Number(p.times) > 0) x.times(Number(p.times));
+  return r;
+}
+// all-day end date from the app is the last day; Google wants the day after
+function allDayEnd_(p, tz) { return new Date(at_(p.endDate || p.date, '12:00', tz).getTime() + 86400000); }
 function create_(p) {
   var tz = tz_(p), cal = cal_(p.calendarId), opts = { location: p.location || '', description: p.description || '' };
   if (!p.title) throw new Error('Title is required');
-  var ev = p.allDay ? cal.createAllDayEvent(p.title, at_(p.date, '12:00', tz), opts)
-    : cal.createEvent(p.title, at_(p.date, p.start, tz), at_(p.date, p.end, tz), opts);
+  var ed = p.endDate || p.date, rec = rule_(p, tz), ev;
+  if (p.allDay) {
+    if (rec && ed !== p.date) throw new Error('An all-day event longer than one day cannot repeat. Use start and end times instead.');
+    ev = rec ? cal.createAllDayEventSeries(p.title, at_(p.date, '12:00', tz), rec, opts)
+      : ed !== p.date ? cal.createAllDayEvent(p.title, at_(p.date, '12:00', tz), allDayEnd_(p, tz), opts)
+      : cal.createAllDayEvent(p.title, at_(p.date, '12:00', tz), opts);
+  } else {
+    var st = at_(p.date, p.start, tz), en = at_(ed, p.end, tz);
+    if (en <= st) throw new Error('The end must be after the start');
+    ev = rec ? cal.createEventSeries(p.title, st, en, rec, opts) : cal.createEvent(p.title, st, en, opts);
+  }
   remind_(ev, p.reminder);
-  return shape_(ev, cal, tz);
+  return rec ? { id: ev.getId(), recurring: true } : shape_(ev, cal, tz);
 }
 function find_(p) {
   var cal = cal_(p.calendarId), ev = null;
@@ -3414,13 +3477,37 @@ function find_(p) {
   return { cal: cal, ev: ev };
 }
 function update_(p) {
-  var tz = tz_(p), f = find_(p), ev = f.ev;
+  var tz = tz_(p), f = find_(p), ev = f.ev, ed = p.endDate || p.date;
+  if (p.series && ev.isRecurringEvent()) {
+    // whole series: name, place, notes and reminder (times stay as they are)
+    var se = ev.getEventSeries();
+    if (p.title) se.setTitle(p.title);
+    se.setLocation(p.location || '');
+    se.setDescription(p.description || '');
+    remind_(se, p.reminder);
+    return shape_(ev, f.cal, tz);
+  }
   if (p.title) ev.setTitle(p.title);
   ev.setLocation(p.location || '');
   ev.setDescription(p.description || '');
-  if (p.allDay) ev.setAllDayDate(at_(p.date, '12:00', tz));
-  else ev.setTime(at_(p.date, p.start, tz), at_(p.date, p.end, tz));
+  if (p.allDay) {
+    if (ed !== p.date) ev.setAllDayDates(at_(p.date, '12:00', tz), allDayEnd_(p, tz));
+    else ev.setAllDayDate(at_(p.date, '12:00', tz));
+  } else {
+    var st = at_(p.date, p.start, tz), en = at_(ed, p.end, tz);
+    if (en <= st) throw new Error('The end must be after the start');
+    ev.setTime(st, en);
+  }
   remind_(ev, p.reminder);
+  var rec = rule_(p, tz);
+  if (rec && !ev.isRecurringEvent()) {
+    // a single event starts repeating
+    if (p.allDay && ed !== p.date) throw new Error('An all-day event longer than one day cannot repeat. Use start and end times instead.');
+    var s2 = ev.getEventSeries();
+    if (p.allDay) s2.setRecurrence(rec, at_(p.date, '12:00', tz));
+    else s2.setRecurrence(rec, at_(p.date, p.start, tz), at_(ed, p.end, tz));
+    return { id: ev.getId(), recurring: true };
+  }
   return shape_(ev, f.cal, tz);
 }
 function remove_(p) {
@@ -3434,7 +3521,7 @@ function openBridgeSetup(update){
   const b = bridge();
   if (b && !update) return openModal(`<h2>Google Calendar editing</h2>
     <p class="fin-help">Connected${b.email ? ' as <b style="color:var(--text)">' + esc(b.email) + '</b>' : ''}. Create, change and delete events from the Agenda tab on every device.</p>
-    ${(b.version||1) < 2 ? '<p class="fin-help">A newer script lets you change and delete repeating events. Press Update script.</p>' : ''}
+    ${(b.version||1) < BRIDGE_V ? '<p class="fin-help">A newer script lets events span several days and repeat. Press Update script.</p>' : ''}
     <div class="actions"><button class="btn danger left" id="br-off">Disconnect</button><button class="btn" id="br-upd">Update script</button><button class="btn" id="br-test">Test</button><button class="btn primary" id="br-ok">Done</button></div>`, m => {
     m.querySelector('#br-ok').onclick = closeModal;
     m.querySelector('#br-test').onclick = async () => { try { const r = await bcall('ping'); state.gcalBridge.version = r.version || 1; save(); toast('Google Calendar answers ✓'); } catch(err){ toast(err.message); } };
@@ -3461,7 +3548,7 @@ function openBridgeSetup(update){
     };
     m.querySelector('#br-check').onclick = async () => {
       try { const r = await bcall('ping'); state.gcalBridge.version = r.version || 1; save();
-        if ((r.version||1) >= 2){ closeModal(); toast('Script updated ✓ You can now change repeating events'); agRefreshAll(); }
+        if ((r.version||1) >= BRIDGE_V){ closeModal(); toast('Script updated ✓ Events can now span several days and repeat'); agRefreshAll(); }
         else toast('Still the old script. Make sure you chose "New version" when deploying.');
       } catch(err){ toast(err.message); }
     };
