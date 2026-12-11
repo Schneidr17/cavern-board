@@ -1,0 +1,40 @@
+name: YouTube numbers
+# Every 10 minutes: reads the public channel page and RSS feed (no API key) and saves
+# yt.json in the private cavern-data repository, so the Channel tab is live on every device.
+# This repository is public, so Actions minutes are free. The log shows counts only.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yt
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/yt
+      - uses: actions/checkout@v4
+        with:
+          repository: Schneidr17/cavern-data
+          ssh-key: ${{ secrets.CAVERN_DATA_KEY }}
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .github/yt/fetch_yt.py
+      - name: Save yt.json
+        working-directory: data
+        run: |
+          [ -f yt.json ] || exit 0
+          git config user.name "yt-bot"
+          git config user.email "yt-bot@users.noreply.github.com"
+          git add yt.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "YouTube numbers"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

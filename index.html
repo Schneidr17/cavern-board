@@ -665,6 +665,7 @@ body[data-view="brain"][data-brtab="chat"] #fab,body[data-view="brain"][data-brt
 .ch-rv{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;text-decoration:none}
 .ch-rv img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none}
 .ch-rv small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ch-up{font-style:normal;color:#30d158;font-weight:600}
 .review-banner.yt{border-color:rgba(255,80,80,.5)!important;background:linear-gradient(135deg,rgba(255,60,60,.18),rgba(255,60,60,.04))!important}
 @media (max-width:760px){
   .ch-goals{grid-template-columns:1fr}
@@ -9183,7 +9184,7 @@ $('#board').addEventListener('drop', e => {
 /* ---------- export / import ---------- */
 
 
-/* ===================== Channel: Decide Aí, Caio! (goal, daily Shorts, episodes, numbers) ===================== */
+/* ===================== Channel: Sobrou pra Duda (goal, daily Shorts, episodes, numbers) ===================== */
 const CH_STAGES = [['idea','💡 Idea'],['script','✍️ Script'],['make','🎨 Make'],['edit','✂️ Edit'],['ready','✅ Ready'],['posted','🚀 Posted']];
 const CH_NOTES = `O que os números do canal mostram (análise de dez/2026, 317 Shorts, 25 mi de views):
 - Os campeões (500 mil a 845 mil views) são situações do dia a dia com que qualquer um se identifica: "Quando alguém senta na sua cadeira no cinema", "Meu namorado fez Live NPC", "O meu padrasto pediu presente de dia dos pais". Título curto, em primeira pessoa ou "Quando...", sem precisar de contexto.
@@ -9193,24 +9194,64 @@ const CH_NOTES = `O que os números do canal mostram (análise de dez/2026, 317 
 - A escolha A ou B no final é a força do canal: faça o dilema dividir opiniões, para gerar comentário.
 - Volume: 1 a 2 Shorts por dia, todos os dias, no mesmo horário. Teste 2 estilos de título por semana e repita o que vencer.`;
 const chan = () => { const c = (state.channel && typeof state.channel === 'object') ? state.channel : (state.channel = {});
-  if (!c.handle) Object.assign(c, {handle:'@decideaicaio', name:'Decide Aí, Caio!', goalViews7:100000, goalSubs:100000, deadline:'2027-01-15', perDay:2, snaps:{}, eps:[], recent:[], notes:CH_NOTES});
+  if (!c.handle) Object.assign(c, {handle:'@sobroupraduda', name:'Sobrou pra Duda', ytId:'UCNU9XUGgZztDf4qe8s3WNSg', goalViews7:100000, goalSubs:100000, deadline:'2027-01-15', perDay:2, snaps:{}, eps:[], recent:[], notes:CH_NOTES});
   c.snaps = c.snaps || {}; c.eps = Array.isArray(c.eps) ? c.eps : []; return c; };
 const ytKey = () => { try { return localStorage.getItem('cavern.yt.key') || ''; } catch(e){ return ''; } };
+/* Live numbers: the robot in .github/workflows/yt.yml reads the channel every 10 minutes (no key needed)
+   and saves yt.json in cavern-data. The app reads it when the Channel tab opens and every 2 minutes while
+   it is on screen. It is kept on this device only (not synced), so the board does not change every time. */
+const YT_LS = 'cavern.yt.live';
+let YTL = (() => { try { return JSON.parse(localStorage.getItem(YT_LS)) || null; } catch(e){ return null; } })();
+let YT_BUSY = false, YT_ERR = '';
+async function chRobot(quiet){
+  if (!syncOn() || YT_BUSY) return null; YT_BUSY = true;
+  try {
+    const {data} = await clTimeout(readRepoFile('yt.json'), 12000);
+    if (!data || !data.at){ YT_ERR = 'The YouTube robot has not saved its first reading yet. It runs every 10 minutes.'; return null; }
+    YTL = {...data, hist:undefined, vhist:undefined}; YT_ERR = '';
+    try { localStorage.setItem(YT_LS, JSON.stringify(YTL)); } catch(e){}
+    // name and handle follow YouTube (only these go into the synced board, and only when they change)
+    const c = chan();
+    if ((data.title && data.title !== c.name) || (data.handle && data.handle !== c.handle) || (data.id && data.id !== c.ytId)){
+      c.name = data.title || c.name; c.handle = data.handle || c.handle; c.ytId = data.id || c.ytId; save();
+    }
+    if (!quiet) toast(`YouTube ✓ ${chFmt(data.subs || 0)} subscribers · ${chFmt(data.views || 0)} views`);
+    return data;
+  } catch(e){ YT_ERR = 'Could not read the YouTube numbers (internet or sync key).'; if (!quiet) toast(YT_ERR); return null; }
+  finally { YT_BUSY = false; if (viewShown('channel')) renderChannel(); }
+}
+const ytLiveFresh = () => YTL && YTL.at && Date.now() - YTL.at < 6 * 36e5;
+setInterval(() => { if (viewShown('channel') && !document.hidden) chRobot(true); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && viewShown('channel')) chRobot(true); });
+setTimeout(() => chRobot(true), 4000);
 const chFmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '') + 'k' : String(Math.round(n || 0));
-function chLast(){ const S = chan().snaps, ks = Object.keys(S).sort(); return ks.length ? {date:ks[ks.length - 1], ...S[ks[ks.length - 1]]} : null; }
+function chLast(){
+  const S = chan().snaps, ks = Object.keys(S).sort(), snap = ks.length ? {date:ks[ks.length - 1], ...S[ks[ks.length - 1]]} : null;
+  if (YTL && YTL.at && (!snap || YTL.at >= (chan().fetchedAt || 0))) return {date:ymd(new Date(YTL.at)), subs:YTL.subs, views:YTL.views, videos:YTL.videos, live:true};
+  return snap;
+}
+const chRecent = () => (YTL && YTL.recent && YTL.at >= (chan().fetchedAt || 0)) ? YTL.recent : (chan().recent || []);
 // views in the last 7 days: total views today minus total views 7 days ago; until there is a week of history, the views of what was posted in the last 7 days
 function chViews7(){
-  const S = chan().snaps, ks = Object.keys(S).sort(), last = ks[ks.length - 1]; if (!last) return null;
+  if (YTL && ytLiveFresh() && YTL.views7d != null) return {n:YTL.views7d, how:'exact'};
+  const S = chan().snaps, ks = Object.keys(S).sort(), last = ks[ks.length - 1];
+  if (YTL && ytLiveFresh() && YTL.since && YTL.views != null){
+    // under a week of robot history: the oldest snapshot (robot or daily) gives an estimate
+    const old = ks.find(k => S[k].views != null), base = old && parseDate(old).getTime() < YTL.since ? {t:parseDate(old).getTime(), v:S[old].views} : null;
+    if (base && Date.now() - base.t >= 864e5) return {n:Math.round(Math.max(0, YTL.views - base.v) / ((Date.now() - base.t) / 864e5) * 7), how:`estimate from ${Math.round((Date.now() - base.t) / 864e5)} days`};
+    if (YTL.views24h != null) return {n:YTL.views24h * 7, how:'last 24 h × 7'};
+  }
+  if (!last) return null;
   if (S[last].views7 != null && S[last].manual) return {n:S[last].views7, how:'typed'};
   const from = ymd(new Date(parseDate(last).getTime() - 7 * 864e5)), base = ks.filter(k => k <= from).pop();
   if (base && S[base].views != null && S[last].views != null) return {n:Math.max(0, S[last].views - S[base].views), how:'exact'};
   const old = ks.find(k => S[k].views != null);
   if (old && old < last && S[last].views != null){ const d = (parseDate(last) - parseDate(old)) / 864e5; return {n:Math.round(Math.max(0, S[last].views - S[old].views) / d * 7), how:`estimate from ${Math.round(d)} day${d >= 1.5 ? 's' : ''}`}; }
-  const rec = (chan().recent || []).filter(v => v.at && Date.now() - v.at < 7 * 864e5);
+  const rec = chRecent().filter(v => v.at && Date.now() - v.at < 7 * 864e5);
   if (rec.length) return {n:rec.reduce((a, v) => a + (v.views || 0), 0), how:'posted this week'};
   return S[last].views7 != null ? {n:S[last].views7, how:'typed'} : null;
 }
-const chPostedOn = d => chan().eps.filter(e => e.stage === 'posted' && e.pubAt && ymd(new Date(e.pubAt)) === d).length + (chan().recent || []).filter(v => v.at && ymd(new Date(v.at)) === d && !chan().eps.some(e => e.vid === v.id)).length;
+const chPostedOn = d => chan().eps.filter(e => e.stage === 'posted' && e.pubAt && ymd(new Date(e.pubAt)) === d).length + chRecent().filter(v => v.at && ymd(new Date(v.at)) === d && !chan().eps.some(e => e.vid === v.id)).length;
 function chTodayBanner(){
   if (nightTime()) return '';
   const c = chan(), n = chPostedOn(todayStr()); if (n >= c.perDay) return '';
@@ -9234,10 +9275,10 @@ function renderChannel(){
   const week = []; for (let i = 6; i >= 0; i--){ const d = addDays(-i); week.push({d, n:chPostedOn(d)}); }
   const tab = ui.chTab || 'pipe';
   const byStage = k => c.eps.filter(e => e.stage === k).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.createdAt - b.createdAt);
-  $('#view-channel').innerHTML = `<div class="section-head"><h2>${esc(c.name)}</h2><div class="br-acts"><button class="btn" id="chNums">${ytKey() ? '↻ Update numbers' : '✎ Type numbers'}</button><button class="btn" id="chAsk">💬 Ask AI</button><button class="btn" id="chSet">⚙️</button><button class="btn primary" id="chNew">+ Episode</button></div></div>
+  $('#view-channel').innerHTML = `<div class="section-head"><h2>${esc(c.name)}</h2><div class="br-acts"><button class="btn" id="chNums">${syncOn() || ytKey() ? '↻ Update numbers' : '✎ Type numbers'}</button><button class="btn" id="chAsk">💬 Ask AI</button><button class="btn" id="chSet">⚙️</button><button class="btn primary" id="chNew">+ Episode</button></div></div>
     <div class="ch-goals">
       <div class="ch-goal"><small>Views in the last 7 days</small><b>${v ? chFmt(v.n) : '—'}<em> / ${chFmt(c.goalViews7)}</em></b><div class="ch-bar"><i style="width:${pct}%"></i></div><span>${v ? `${v.how === 'exact' ? '' : '≈ ' + v.how + ' · '}${daysLeft} days to ${c.deadline}` : 'Tap “Update numbers” to start'}${v && v.n < c.goalViews7 ? ` · needs ${chFmt((c.goalViews7) / 7)}/day` : ''}</span></div>
-      <div class="ch-goal"><small>Subscribers</small><b>${last && last.subs ? chFmt(last.subs) : '55.3k'}<em> / ${chFmt(c.goalSubs)}</em></b><div class="ch-bar"><i style="width:${subsPct || 55}%"></i></div><span>${last ? 'updated ' + last.date : 'from the channel page'}</span></div>
+      <div class="ch-goal"><small>Subscribers</small><b>${last && last.subs ? chFmt(last.subs) : '55.3k'}<em> / ${chFmt(c.goalSubs)}</em></b><div class="ch-bar"><i style="width:${subsPct || 55}%"></i></div><span>${last ? (last.live ? 'live' : 'updated ' + last.date) : 'from the channel page'}</span></div>
       <div class="ch-goal"><small>Shorts this week</small><b>${week.reduce((a, x) => a + x.n, 0)}<em> / ${c.perDay * 7}</em></b><div class="ch-days">${week.map(x => `<i class="${x.n >= c.perDay ? 'ok' : x.n ? 'half' : ''}" title="${x.d}: ${x.n}">${parseDate(x.d).toLocaleDateString('en-US', {weekday:'narrow'})}</i>`).join('')}</div><span>${c.perDay} per day, every day</span></div>
     </div>
     ${actTimersHTML('channel')}${heatHTML('channel')}
@@ -9246,14 +9287,14 @@ function renderChannel(){
     ${tab === 'pipe' ? `<div class="ch-pipe">${CH_STAGES.map(([k, n]) => { const L = byStage(k), show = k === 'posted' ? L.sort((a, b) => (b.pubAt || 0) - (a.pubAt || 0)).slice(0, 8) : L;
       return `<div class="ch-col"><h4>${n} <span>${L.length}</span></h4>${show.map(e => `<div class="ch-ep" data-chep="${e.id}"><b>${esc(e.title)}</b>${e.a || e.b ? `<small>A: ${esc((e.a || '').slice(0, 40))} · B: ${esc((e.b || '').slice(0, 40))}</small>` : ''}${e.due ? `<small>📅 ${e.due === t ? 'today' : e.due}</small>` : ''}
         ${k !== 'posted' ? `<button class="btn sm" data-chnext="${e.id}">${CH_STAGES[CH_STAGES.findIndex(s => s[0] === k) + 1][1]} →</button>` : e.views ? `<small>👁 ${chFmt(e.views)}</small>` : ''}</div>`).join('') || '<p class="br-empty">—</p>'}</div>`; }).join('')}</div>` : ''}
-    ${tab === 'stats' ? `<div class="ch-recent">${(c.recent || []).length ? c.recent.map(r => `<a class="ch-rv" href="https://www.youtube.com/shorts/${esc(r.id)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(r.id)}/mqdefault.jpg"><span><b>${esc(r.title)}</b><small>👁 ${chFmt(r.views || 0)} · 👍 ${chFmt(r.likes || 0)} · 💬 ${chFmt(r.comments || 0)} · ${r.at ? new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : ''}</small></span></a>`).join('') : `<div class="empty">${ytKey() ? 'Tap “Update numbers”.' : 'Connect a free YouTube key (⚙️) and the app reads your latest Shorts, views, likes and comments by itself. Or ask Claude in the chat to read the channel for you.'}</div>`}</div>` : ''}
+    ${tab === 'stats' ? `<div class="ch-recent">${chRecent().length ? chRecent().map(r => `<a class="ch-rv" href="https://www.youtube.com/shorts/${esc(r.id)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(r.id)}/mqdefault.jpg"><span><b>${esc(r.title)}</b><small>👁 ${chFmt(r.views || 0)}${r.d24 ? ` <em class="ch-up">+${chFmt(r.d24)} in 24 h</em>` : ''} · 👍 ${chFmt(r.likes || 0)}${r.comments != null ? ` · 💬 ${chFmt(r.comments)}` : ''} · ${r.at ? new Date(r.at).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : ''}</small></span></a>`).join('') : `<div class="empty">${ytKey() ? 'Tap “Update numbers”.' : 'Connect a free YouTube key (⚙️) and the app reads your latest Shorts, views, likes and comments by itself. Or ask Claude in the chat to read the channel for you.'}</div>`}</div>` : ''}
     ${tab === 'notes' ? `<div class="br-form"><label for="chNotes">What works on this channel (your rules, keep them updated)</label><textarea id="chNotes" rows="14">${esc(c.notes || '')}</textarea><div class="actions"><button class="btn primary" id="chNotesSave">Save</button></div></div>` : ''}`;
 }
 function chEdit(id){
   const c = chan(), ex = id ? c.eps.find(e => e.id === id) : null;
   const e = ex ? {...ex} : {id:uid(), title:'', stage:'idea', hook:'', a:'', b:'', script:'', due:'', url:'', createdAt:Date.now()};
   openModal(`<h2>${ex ? 'Episode' : 'New episode'}</h2>
-    <div class="field"><label>Title (works without context: “Quando...”, POV, first person)</label><input id="ce-t" value="${esc(e.title)}" placeholder="Quando o Caio pinta o muro do vizinho de rosa 😭"></div>
+    <div class="field"><label>Title (works without context: “Quando...”, POV, first person)</label><input id="ce-t" value="${esc(e.title)}" placeholder="Quando a sogra vem almoçar e sobra pra Duda 😭"></div>
     <div class="field"><label>Hook: what is on screen in the first second</label><input id="ce-h" value="${esc(e.hook || '')}" placeholder="O muro já rosa e o vizinho chegando"></div>
     <div class="field-row"><div class="field"><label>Option A</label><input id="ce-a" value="${esc(e.a || '')}"></div><div class="field"><label>Option B</label><input id="ce-b" value="${esc(e.b || '')}"></div></div>
     <div class="field"><label>Script / scenes</label><textarea id="ce-s" rows="6">${esc(e.script || '')}</textarea></div>
@@ -9298,7 +9339,7 @@ async function chFetch(quiet){
   if (!quiet){ const b = $('#chNums'); if (b){ b.disabled = true; b.textContent = 'Reading YouTube…'; } }
   const api = (path, q) => clTimeout(fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({...q, key:k})}`), 12000).then(async r => { if (!r.ok){ const j = await r.json().catch(() => ({})); throw {code:r.status, msg:((j.error || {}).message || '')}; } return r.json(); });
   try {
-    const ch = ((await api('channels', {part:'statistics,contentDetails,snippet', forHandle:c.handle.replace(/^@/, '')})).items || [])[0];
+    const ch = ((await api('channels', c.ytId ? {part:'statistics,contentDetails,snippet', id:c.ytId} : {part:'statistics,contentDetails,snippet', forHandle:c.handle.replace(/^@/, '')})).items || [])[0];
     if (!ch) throw {code:404, msg:'channel not found'};
     const st = ch.statistics || {}, today = todayStr();
     c.snaps[today] = {...(c.snaps[today] || {}), subs:Number(st.subscriberCount) || null, views:Number(st.viewCount) || null, videos:Number(st.videoCount) || null, manual:false};
@@ -9331,6 +9372,14 @@ let CH_BUSY = false;
 // what the last reading brought, shown under the goal cards
 function chStatusHTML(){
   const c = chan(), ks = Object.keys(c.snaps).sort(), last = ks.length ? c.snaps[ks[ks.length - 1]] : null;
+  if (YTL && YTL.at){
+    const min = Math.max(0, Math.round((Date.now() - YTL.at) / 6e4)), stale = min > 60;
+    return `<div class="ch-status ${stale ? '' : 'ok'}"><span>${stale ? '⏸' : '🟢'} <b>${stale ? 'Last reading' : 'Live'}</b> · read from YouTube ${min < 1 ? 'just now' : min < 60 ? min + ' min ago' : new Date(YTL.at).toLocaleString('en-US', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'})}</span>
+      ${YTL.views1h != null ? `<span>Last hour <b>+${chFmt(YTL.views1h)}</b></span>` : ''}${YTL.views24h != null ? `<span>24 h <b>+${chFmt(YTL.views24h)}</b></span>` : ''}
+      ${YTL.views != null ? `<span>Total views <b>${chFmt(YTL.views)}</b></span>` : ''}${YTL.videos != null ? `<span>Videos <b>${YTL.videos}</b></span>` : ''}
+      <small>${stale ? 'The robot has not read the channel for a while. GitHub sometimes delays it; it comes back by itself.' : 'Updates by itself every 10 minutes. Subscribers are rounded the way YouTube shows them publicly.'}${YTL.views24h == null ? ' Views per hour and per day appear once the robot has a few readings.' : ''}</small></div>`;
+  }
+  if (YT_ERR && syncOn()) return `<div class="ch-status"><span>${esc(YT_ERR)}</span></div>`;
   if (c.fetchErr && (!c.fetchedAt || c.fetchErr.at > c.fetchedAt)) return `<div class="ch-status err"><b>⚠️ ${esc(c.fetchErr.msg)}</b>${c.fetchErr.detail ? `<small>YouTube said: ${esc(c.fetchErr.detail)}</small>` : ''}<button class="btn sm" id="chNums2">Try again</button></div>`;
   if (!ytKey()) return `<div class="ch-status"><span>No YouTube key yet: the numbers come from what you type. Add the free key in ⚙️ to read them by yourself.</span></div>`;
   if (!c.fetchedAt) return `<div class="ch-status"><span>Key saved. Tap “Update numbers” to read the channel.</span></div>`;
@@ -9367,13 +9416,14 @@ document.addEventListener('click', e => {
   if ((b = c('[data-chnext]'))) return chNext(b.dataset.chnext);
   if ((b = c('[data-chep]'))) return chEdit(b.dataset.chep);
   if (c('#chNew')) return chEdit(null);
-  if (c('#chNums') || c('#chNums2')) return ytKey() ? chFetch() : chTypeNumbers();
+  if (c('#chNums') || c('#chNums2')) return syncOn() ? chRobot(false) : ytKey() ? chFetch() : chTypeNumbers();
   if (c('#chSet')) return chSettings();
-  if (c('#chAsk')){ ui.view = 'brain'; ui.brTab = 'chat'; render(); setTimeout(() => chatSend('Analise meu canal Decide Aí, Caio! com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'), 80); return; }
+  if (c('#chAsk')){ ui.view = 'brain'; ui.brTab = 'chat'; render(); setTimeout(() => chatSend('Analise meu canal ' + chan().name + ' com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'), 80); return; }
   if (c('#chNotesSave')){ chan().notes = $('#chNotes').value; save(); toast('Saved'); return; }
 });
 // refresh the numbers by itself once every 6 hours when the tab is opened
-document.addEventListener('click', e => { if (e.target.closest('[data-view="channel"],[data-id="v:channel"],[data-chgo]') && ytKey() && Date.now() - (chan().fetchedAt || 0) > 6 * 36e5) setTimeout(() => chFetch(true).then(() => { if (viewShown('channel')) renderChannel(); }), 300); });
+document.addEventListener('click', e => { if (e.target.closest('[data-view="channel"],[data-id="v:channel"],[data-chgo]')) setTimeout(() => chRobot(true), 200); });
+document.addEventListener('click', e => { if (!syncOn() && e.target.closest('[data-view="channel"],[data-id="v:channel"],[data-chgo]') && ytKey() && Date.now() - (chan().fetchedAt || 0) > 6 * 36e5) setTimeout(() => chFetch(true).then(() => { if (viewShown('channel')) renderChannel(); }), 300); });
 
 
 
@@ -9435,12 +9485,12 @@ if (VOICE.ok){
 
 /* ===================== Chat: talk with Claudinho (Gemini, free) or Muse (Meta) ===================== */
 const CHAT_CHIPS = [['🗓️ Planeje meu dia', 'Planeje meu dia de hoje com base nas minhas tarefas, agenda e prioridades. Seja prático.'],
-  ['▶️ 5 ideias de Shorts', 'Me dê 5 ideias de Shorts para o Decide Aí, Caio! no estilo que mais deu certo no canal (situações do dia a dia, "Quando...", com escolha A ou B no final). Para cada uma: título, gancho do primeiro segundo e as opções A e B.'],
-  ['📈 Analise meu canal', 'Analise meu canal Decide Aí, Caio! com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'],
+  ['▶️ 5 ideias de Shorts', 'Me dê 5 ideias de Shorts para o Sobrou pra Duda no estilo que mais deu certo no canal (situações do dia a dia, "Quando...", com escolha A ou B no final). Para cada uma: título, gancho do primeiro segundo e as opções A e B.'],
+  ['📈 Analise meu canal', 'Analise meu canal Sobrou pra Duda com os números que você tem e me diga as 3 coisas que mais vão fazer ele crescer e dar dinheiro agora.'],
   ['🎬 Clientes de edição', 'Como eu consigo mais clientes de edição de vídeo esta semana? Me dê um plano curto de prospecção com mensagens prontas.'],
   ['📚 O que estudar', 'Com base na minha biblioteca e nos meus objetivos, o que eu devo estudar de edição hoje e por quê?'],
-  ['🎓 Aula de YouTube', 'Me dê uma aula curta e prática de hoje sobre crescer no YouTube Shorts (algoritmo, retenção, gancho, títulos, frequência ou monetização: escolha o que mais falta para o meu canal), aplicada ao Decide Aí, Caio!, e termine com um exercício para eu fazer hoje.'],
-  ['🆕 Novidades do YouTube', 'Pesquise as novidades mais recentes do YouTube e do YouTube Shorts (algoritmo, monetização, ferramentas, regras) e me explique o que muda para o meu canal Decide Aí, Caio!, com as fontes.'],
+  ['🎓 Aula de YouTube', 'Me dê uma aula curta e prática de hoje sobre crescer no YouTube Shorts (algoritmo, retenção, gancho, títulos, frequência ou monetização: escolha o que mais falta para o meu canal), aplicada ao Sobrou pra Duda, e termine com um exercício para eu fazer hoje.'],
+  ['🆕 Novidades do YouTube', 'Pesquise as novidades mais recentes do YouTube e do YouTube Shorts (algoritmo, monetização, ferramentas, regras) e me explique o que muda para o meu canal Sobrou pra Duda, com as fontes.'],
   ['💰 Monetizar o canal', 'Me explique passo a passo como terminar a monetização do meu canal (AdSense e revisão do Programa de Parceiros), o que pode fazer a revisão recusar (como conteúdo reutilizado) e como evitar.']];
 const chatList = () => { const B = brain(); return Array.isArray(B.chat) ? B.chat : (B.chat = []); };
 const chatEngine = () => { const e = ui.chatEng || (function(){ try { return localStorage.getItem('cavern.chat.eng'); } catch(x){ return ''; } })() || 'cl'; return e === 'muse' ? 'muse' : 'cl'; };
@@ -9449,7 +9499,7 @@ function chCtx(){
     return `Canal do YouTube "${c.name}" (${c.handle}): ${last && last.subs ? last.subs + ' inscritos' : '55 mil inscritos'}; ${v ? 'views nos últimos 7 dias: ' + v.n : ''}. Meta: ${c.goalViews7} views em 7 dias até ${c.deadline} e ${c.goalSubs} inscritos; ${c.perDay} Shorts por dia. Shorts publicados hoje: ${chPostedOn(todayStr())}. Episódios em produção: ${c.eps.filter(e => e.stage !== 'posted').map(e => e.title + ' (' + e.stage + ')').slice(0, 8).join('; ') || 'nenhum'}.\nO que funciona no canal (anotações dele):\n${(c.notes || '').slice(0, 1800)}`; }
   catch(e){ return ''; }
 }
-const CHAT_SYS = `Você é o Poderoso Claudinho, o segundo cérebro de Schneider: editor de vídeo freelancer (Reels, Shorts, TikTok) que também cria conteúdo pessoal e tem o canal de Shorts "Decide Aí, Caio!" (mini-séries com personagens feitos com IA, em que o público escolhe a opção A ou B). Os objetivos dele: viver bem de edição, crescer e monetizar o canal, estudar edição e produzir conteúdo todo dia. Ele é cristão católico.
+const CHAT_SYS = `Você é o Poderoso Claudinho, o segundo cérebro de Schneider: editor de vídeo freelancer (Reels, Shorts, TikTok) que também cria conteúdo pessoal e tem o canal de Shorts "Sobrou pra Duda" (@sobroupraduda): animação 2D de humor de família, em que a Duda, de 15 anos, sempre leva a culpa pelas confusões da casa; bordão "Óbvio que ia sobrar pra mim"; público principal: meninas de 13 a 17 anos. Os objetivos dele: viver bem de edição, crescer e monetizar o canal, estudar edição e produzir conteúdo todo dia. Ele é cristão católico.
 Responda em português do Brasil, como um mentor direto e prático: vá ao ponto, use listas curtas numeradas quando ajudar, sem markdown pesado (nada de ** ou #). Use os dados abaixo quando forem úteis; não invente números que não estão aí. Se ele pedir algo que precisa de ação no app (criar tarefa, lembrete), diga exatamente o que anotar e onde.`;
 function chatHTML(){
   const eng = chatEngine();
@@ -10041,7 +10091,7 @@ const MUSE_FORMATS = [
   ['carousel', 'Carousel', 'um carrossel de Instagram de 7 slides: título de cada slide e o texto curto dele, com o último slide de chamada para ação'],
   ['caption', 'Caption', 'uma legenda de Instagram envolvente com gancho na primeira linha, quebras de linha, chamada para ação e 8 hashtags'],
   ['yt', 'YouTube ideas', '10 ideias de título de vídeo para YouTube com a promessa de cada um e uma ideia de thumbnail'],
-  ['caio', 'Caio episode', 'um episódio de Short (30 a 50 segundos) da série "Decide Aí, Caio!": o Caio nunca toma a decisão certa e quem decide é o público. Estrutura: gancho visual no primeiro segundo que funcione sem contexto (quem nunca viu o canal entende), situação do dia a dia com que todo brasileiro se identifica (família, crush, escola, dinheiro, vizinho), cenas curtas numeradas com o que aparece e a fala de cada personagem, e no final um dilema com OPÇÃO A e OPÇÃO B bem equilibradas que faça a pessoa comentar. Depois: 3 títulos curtos no estilo "Quando..." ou POV com emoji, e o texto do comentário fixado pedindo para votar A ou B'],
+  ['caio', 'Duda episode', 'um episódio de Short (30 a 50 segundos) da série "Sobrou pra Duda": numa confusão de família, no fim a culpa sempre sobra pra Duda (15 anos), que fecha com "Óbvio que ia sobrar pra mim". Elenco: Dona Rose (mãe), Kaique (irmão folgado), Seu Jorge (padrasto), Pedrinho (namorado), Dona Célia (sogra), Lari (amiga). Estrutura: gancho visual no primeiro segundo que funcione sem contexto (quem nunca viu o canal entende), situação do dia a dia com que todo brasileiro se identifica (família, crush, escola, dinheiro, vizinho), cenas curtas numeradas com o que aparece e a fala de cada personagem, e no final um dilema com OPÇÃO A e OPÇÃO B bem equilibradas que faça a pessoa comentar. Depois: 3 títulos curtos no estilo "Quando..." ou POV com emoji, e o texto do comentário fixado pedindo para votar A ou B'],
   ['week', 'Week of posts', 'um calendário de conteúdo para 7 dias (um post por dia): formato, gancho e ideia central de cada um']
 ];
 const museKey = () => { try { return localStorage.getItem('cavern.muse.key') || ''; } catch(e){ return ''; } };
