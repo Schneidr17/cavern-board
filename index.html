@@ -1148,12 +1148,6 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .bud-edit .dot{width:10px;height:10px;border-radius:50%}
 .bud-edit input{background:var(--fill2);border:0;border-radius:9px;padding:8px 10px;color:#fff;min-width:0}
 #bud-left .ok{color:var(--green)} #bud-left .bad{color:var(--red)}
-.lvl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:var(--fill2);border-radius:12px;padding:7px 11px;color:#fff;cursor:pointer;margin-left:auto;margin-right:10px;min-width:96px}
-.lvl b{font-family:var(--rounded);font-size:13px;color:#ffd60a}
-.lvl-bar{display:block;width:100%;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
-.lvl-bar i{display:block;height:100%;background:#ffd60a;border-radius:3px}
-.lvl small{font-size:10.5px;color:var(--muted)}
-.lvl-big{margin-bottom:10px}.lvl-big .bar.big i{background:#ffd60a}.lvl-big span{font-size:13px;color:var(--muted)}
 .ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ach{background:var(--fill2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;opacity:.55}
 .ach.on{opacity:1;background:rgba(255,214,10,.12);box-shadow:inset 0 0 0 .5px rgba(255,214,10,.4)}
@@ -1180,24 +1174,9 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .h0{background:rgba(255,255,255,.06)}.h1{background:rgba(var(--acc),.3)}.h2{background:rgba(var(--acc),.55)}.h3{background:rgba(var(--acc),.8)}.h4{background:rgb(var(--acc));box-shadow:0 0 6px rgba(var(--acc),.6)}
 .heat-leg{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11px;color:var(--muted);flex-wrap:wrap}
 .heat-leg small{margin-left:auto}
-@media (max-width:760px){ .ach-grid{grid-template-columns:1fr} .lvl{min-width:80px;margin-right:6px} .heat-leg small{margin-left:0;width:100%} }
-.hello .lvl{margin:8px 0 0;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:5px 10px}
-.hello .lvl .lvl-bar{width:70px}
-.lvl{flex-direction:row!important;align-items:center;gap:8px}
-.lvl .badge{flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-.lvl-tx{display:flex;flex-direction:column;gap:3px;min-width:84px}
+@media (max-width:760px){ .ach-grid{grid-template-columns:1fr} .heat-leg small{margin-left:0;width:100%} }
 .lv-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
 .lv-head h2{margin:0 0 2px!important}
-.rwd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rwd{background:var(--fill2);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:7px}
-.rwd.ok{background:rgba(48,209,88,.12);box-shadow:inset 0 0 0 .5px rgba(48,209,88,.45)}
-.rwd-top{display:flex;align-items:center;gap:8px}.rwd-ic{font-size:20px}
-.rwd-req{display:flex;gap:6px;flex-wrap:wrap}
-.rwd-req span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted)}
-.rwd-req span.met{color:var(--green);background:rgba(48,209,88,.12)}
-.rwd .bar{height:5px}.rwd .bar i{background:#ffd60a}
-.rwd-act{display:flex;align-items:center;gap:6px;justify-content:space-between}
-.rwd-act small{color:var(--muted);font-size:12px}
 .ch-list{display:flex;flex-direction:column;gap:10px}
 .ch .bar{height:6px}.ch .bar i{background:#ffd60a}.ch.won .bar i{background:var(--green)}
 .ch-xp{font-size:11.5px;color:#ffd60a;margin-left:8px}
@@ -1218,7 +1197,7 @@ header .icon-btn svg{width:20px!important;height:20px!important;stroke-width:2.2
 .msg-list{display:flex;flex-direction:column;gap:8px}
 .msg{background:var(--fill2);border-radius:14px;padding:10px 12px}
 .msg p{margin:6px 0 0;font-size:13.5px;color:rgba(235,235,245,.85);line-height:1.45}
-@media (max-width:760px){ .rwd-grid{grid-template-columns:1fr} .lvl-tx{min-width:70px} }
+@media (max-width:760px){ }
 .dlv{font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(255,214,10,.12);color:#ffd60a}
 .dlv.warm{background:rgba(255,159,10,.16);color:#ff9f0a}.dlv.hot{background:rgba(var(--acc),.18);color:rgb(var(--acc))}
 .dlv-strip{margin-bottom:18px}
@@ -1383,7 +1362,7 @@ html{scroll-behavior:smooth}
 .btn,.hab,.sheet-item,.dlv-card,.chip,.wk-sd,.mday,.qz{position:relative;overflow:hidden}
 .check{position:relative;overflow:hidden}
 .tilting{transition:transform .12s ease-out,box-shadow .2s!important;will-change:transform}
-.card,.goal,.doc,.client,.stat,.hab,.learn-card,.rwd,.dlv-card,.plan,.habits{transition:transform .45s cubic-bezier(.2,.9,.25,1),box-shadow .25s,border-color .25s,background .25s}
+.card,.goal,.doc,.client,.stat,.hab,.learn-card,.dlv-card,.plan,.habits{transition:transform .45s cubic-bezier(.2,.9,.25,1),box-shadow .25s,border-color .25s,background .25s}
 
 /* every tab arrives with a soft slide */
 .view.active{animation:viewIn .42s cubic-bezier(.2,.9,.25,1)}
@@ -1549,8 +1528,6 @@ nav.views button.active svg{filter:drop-shadow(0 0 8px rgba(var(--acc),.9))}
 .hab.on{background:linear-gradient(140deg,rgba(48,209,88,.38),rgba(var(--acc),.16))!important;box-shadow:inset 0 0 0 1px rgba(110,240,170,.6),0 0 26px rgba(48,209,88,.35)!important}
 .hab.on .hab-ic{filter:drop-shadow(0 0 8px rgba(110,240,170,.8))}
 .rings{filter:drop-shadow(0 0 10px rgba(var(--acc),.45))}
-.lvl{border:1px solid transparent!important;background:linear-gradient(rgba(32,32,33,.85),rgba(32,32,33,.85)) padding-box,linear-gradient(120deg,rgba(255,214,10,.7),rgba(255,255,255,.06),rgba(var(--acc),.5)) border-box!important;box-shadow:0 0 18px rgba(255,214,10,.15)}
-.lvl .badge,.lv-head .badge,.rank.on .badge{filter:drop-shadow(0 0 10px rgba(255,214,10,.45))}
 .wk-ev{box-shadow:0 2px 10px rgba(0,0,0,.35),0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
 .h3,.h4{box-shadow:0 0 8px rgba(var(--acc),.7)!important}
 .mday.today{box-shadow:inset 0 0 0 1px rgba(var(--acc),.5),0 0 18px rgba(var(--acc),.2)}
@@ -2030,118 +2007,21 @@ body:has(#overlay.open) #cl *{animation-play-state:paused!important}
 .mb-menu .mb-h{padding:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 body.fm-on .vwin,body.cl-on .vwin,body.hk-on .vwin{display:none!important}
 
-/* ===================== v43: trophy room, medals and the unlock screen ===================== */
-.cv-modal.trophy{width:min(980px,94vw)!important;max-width:none!important;padding:0!important;overflow:hidden auto;max-height:90vh}
-.tr{display:flex;flex-direction:column}
-.tr-hero{position:relative;display:flex;align-items:center;gap:22px;padding:28px 30px 22px;overflow:hidden;
-  background:radial-gradient(70% 120% at 100% 0%,rgba(var(--acc),.28),transparent 60%),radial-gradient(50% 90% at 0% 100%,rgba(var(--acc2),.16),transparent 60%),#0b0b0c}
-.tr-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px;mask:linear-gradient(90deg,transparent,#000 60%)}
-.tr-badge{flex:none;filter:drop-shadow(0 10px 30px rgba(var(--acc),.35));animation:trBadge 4s ease-in-out infinite}
-@keyframes trBadge{50%{transform:translateY(-4px) rotate(-2deg)}}
-.tr-hi{flex:1;min-width:0;position:relative;z-index:1}
-.tr-kick{display:block;font:700 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--acc))}
-.lv-title{margin:2px 0 12px!important;font:700 54px/1 var(--display)!important;text-transform:uppercase;letter-spacing:-.02em}
-.tr-bar{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
-.tr-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,rgba(var(--acc),.75),rgb(var(--acc)));box-shadow:0 0 18px rgba(var(--acc),.6)}
-.tr-sub{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
-.tr-x{position:absolute;top:14px;right:14px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
-.tr-x:hover{background:rgba(255,255,255,.16)}
-.tr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 30px}
-.tr-stats div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
-.tr-stats b{display:block;font:700 24px var(--display);letter-spacing:-.01em}.tr-stats b small{font-size:14px;color:var(--muted)}
-.tr-stats span{font-size:12px;color:var(--muted)}
-.tr-stats .hl{background:rgba(var(--acc),.12);box-shadow:inset 0 0 0 1px rgba(var(--acc),.35)}.tr-stats .hl b{color:rgb(var(--acc))}
-.tr-tabs{display:flex;gap:6px;padding:4px 30px 0;border-bottom:1px solid rgba(255,255,255,.07);overflow-x:auto}
-.tr-tabs button{flex:none;padding:10px 14px;border:0;background:none;color:var(--muted);font:600 14px var(--display);border-bottom:2px solid transparent;cursor:pointer}
-.tr-tabs button:hover{color:#fff}.tr-tabs button.on{color:#fff;border-bottom-color:rgb(var(--acc))}
-.tr-body{padding:18px 30px 26px}
-.tr-lead{margin:0 0 14px;color:var(--muted)}.tr-lead b{color:rgb(var(--acc))}
-.tr-note{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
-.tr-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tr-cats button{padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);font:600 12.5px var(--font);cursor:pointer}
-.tr-cats button.on{background:rgb(var(--acc));color:var(--on-acc)}
-.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.ac{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);transition:transform .2s,background .2s}
-.ac:hover{transform:translateY(-2px);background:rgba(255,255,255,.07)}
-.ac.on.t2{box-shadow:inset 0 0 0 1px rgba(255,214,90,.28)}.ac.on.t3{box-shadow:inset 0 0 0 1px rgba(150,235,255,.3)}.ac.on.t4{box-shadow:inset 0 0 0 1px rgba(214,160,255,.4),0 0 24px rgba(160,90,255,.18)}
-.ac.max{background:linear-gradient(135deg,rgba(var(--acc),.12),rgba(255,255,255,.04))}
-.ac-md{flex:none}.ac-md .medal{display:block}
-.medal.locked{opacity:.55}
-.ac-tx{flex:1;min-width:0}
-.ac-tx small{display:block;font:700 10.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.ac.on .ac-tx small{color:rgb(var(--acc))}
-.ac-tx b{display:block;font:700 16px var(--display);margin:1px 0 2px}
-.ac-tx > span{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
-.ac-bar{height:6px;margin:9px 0 6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
-.ac-bar i{display:block;height:100%;border-radius:4px;background:rgb(var(--acc))}
-.ac-foot{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
-.ac-foot em{margin-left:auto;font-style:normal;font-weight:700;color:rgb(var(--acc))}
-.ac-pips{display:flex;gap:3px}.ac-pips i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
-.ac-pips i.on.t0{background:#d58b56}.ac-pips i.on.t1{background:#cfd5df}.ac-pips i.on.t2{background:#f4c542}.ac-pips i.on.t3{background:#8fe9f7}.ac-pips i.on.t4{background:#c08bff;box-shadow:0 0 6px #c08bff}
-.ac-new{position:absolute;top:10px;right:10px;padding:2px 7px;border-radius:6px;background:rgb(var(--acc));color:var(--on-acc);font:700 11px var(--font)}
-.ac.sec:not(.on) .ac-tx b{letter-spacing:.2em}
-.rank-row.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.rank-row.big .rank{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:16px;background:rgba(255,255,255,.04);opacity:.45}
-.rank-row.big .rank.on{opacity:1}.rank-row.big .rank.cur{background:rgba(var(--acc),.1);box-shadow:inset 0 0 0 1px rgba(var(--acc),.45)}
-.rank-row.big .rank b{font:700 14px var(--display)}.rank-row.big .rank small{font-size:11px;color:var(--muted)}
-.tr-hist p,.tr-log p{display:flex;align-items:center;gap:12px;margin:0;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
-.tr-hist b,.tr-log b{font-weight:600;min-width:150px}.tr-hist span{flex:1;color:var(--muted);font-size:13px}
-.tr-hist small,.tr-log small{color:var(--muted);font-size:12px}.tr-hist em{font-style:normal;font-weight:700;color:rgb(var(--acc));min-width:64px;text-align:right}
-.tr-log span{font-size:20px}
-.rwd-grid{gap:10px!important}
-.rwd{border-radius:16px!important;background:rgba(255,255,255,.045)!important}
-.rwd.ok{box-shadow:inset 0 0 0 1px rgba(var(--acc),.45),0 0 26px rgba(var(--acc),.12)!important}
-@media (max-width:700px){.tr-hero{padding:22px 18px 16px;gap:14px}.lv-title{font-size:38px!important}.tr-stats{grid-template-columns:repeat(2,1fr);padding:12px 18px}.tr-tabs,.tr-body{padding-left:18px;padding-right:18px}.tr-badge svg{width:72px;height:72px}}
-/* unlock screen */
-#achWin{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:awIn .3s ease}
-#achWin.out{opacity:0;transition:opacity .25s}
-@keyframes awIn{from{opacity:0}}
-.aw-card{position:relative;width:min(460px,92vw);padding:30px 26px 22px;border-radius:26px;text-align:center;overflow:hidden;
-  background:radial-gradient(90% 70% at 50% 0%,rgba(var(--acc),.24),transparent 70%),#0c0c0d;box-shadow:inset 0 0 0 1px rgba(var(--acc),.35),0 40px 120px rgba(0,0,0,.7),0 0 80px rgba(var(--acc),.18);
-  animation:awPop .55s cubic-bezier(.2,1.4,.35,1)}
-@keyframes awPop{from{transform:scale(.7) translateY(30px);opacity:0}}
-.aw-rays{position:absolute;left:50%;top:120px;width:620px;height:620px;margin:-310px 0 0 -310px;pointer-events:none;opacity:.35;
-  background:repeating-conic-gradient(from 0deg,rgba(var(--acc),.5) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle,#000 0 20%,transparent 62%);animation:awSpin 14s linear infinite}
-@keyframes awSpin{to{transform:rotate(360deg)}}
-.aw-card > *{position:relative}
-.aw-kicker{display:block;font:700 12px var(--display);letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--acc))}
-.aw-medal{margin:12px auto 4px;width:150px;animation:awMedal 1s cubic-bezier(.2,1.3,.3,1) both}
-@keyframes awMedal{from{transform:rotateY(540deg) scale(.4);opacity:0}}
-.aw-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:16px 0 6px}
-.aw-row span{animation:awMedal .8s cubic-bezier(.2,1.3,.3,1) both;animation-delay:calc(var(--i) * 90ms)}
-.aw-card h2{margin:6px 0 4px!important;font:700 28px var(--display)!important;text-transform:uppercase;letter-spacing:-.01em}
-.aw-card h2 em{font-style:normal;color:var(--muted);font-size:18px}
-.aw-card p{margin:0 auto 10px;max-width:340px;color:var(--muted);font-size:14px}
-.aw-tier{display:inline-block;margin-bottom:12px;padding:4px 12px;border-radius:999px;font:700 12px var(--display);letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.1)}
-.aw-tier.t0{color:#f0b27a}.aw-tier.t1{color:#f4f6fa}.aw-tier.t2{color:#ffd95a}.aw-tier.t3{color:#9ff0ff}.aw-tier.t4{color:#d8a8ff}
-.aw-xp{display:block;font:700 34px var(--display);color:rgb(var(--acc));text-shadow:0 0 24px rgba(var(--acc),.6)}
-.aw-lv{display:block;margin-top:2px;font-weight:600}
-.aw-act{display:flex;gap:8px;justify-content:center;margin-top:18px}
-.xp-pop{position:fixed;z-index:450;pointer-events:none;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;font:700 13px var(--display);
-  color:var(--on-acc);background:rgb(var(--acc));box-shadow:0 0 20px rgba(var(--acc),.55);animation:xpUp 1.25s cubic-bezier(.2,.9,.3,1) forwards}
-@keyframes xpUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
-
-/* ===================== v44: ranked emblems ===================== */
-.emb{overflow:visible}
-.tr-badge .emb,.ru-emb .emb,.rank-ladder .emb{filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
-.tr-hero{background:radial-gradient(60% 120% at 12% 50%,color-mix(in srgb,var(--rg) 30%,transparent),transparent 65%),radial-gradient(70% 120% at 100% 0%,rgba(var(--acc),.18),transparent 60%),#0b0b0c!important}
-.tr-badge{animation:trBadge 5s ease-in-out infinite}
-.tr-bar.rp{position:relative}.tr-bar.rp s{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.45)}
-.tr-sub b{color:#fff}
-.rank-ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.rk{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px 8px 14px;border-radius:18px;background:rgba(255,255,255,.035);opacity:.4;filter:grayscale(.7);transition:transform .2s}
-.rk:hover{transform:translateY(-3px);opacity:.8;filter:none}
-.rk.on{opacity:1;filter:none}
-.rk.cur{background:radial-gradient(80% 70% at 50% 30%,color-mix(in srgb,var(--rg) 28%,transparent),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rg) 70%,transparent),0 0 30px color-mix(in srgb,var(--rg) 25%,transparent)}
-.rk b{font:700 15px var(--display);text-transform:uppercase;letter-spacing:.04em}
-.rk small{font-size:11.5px;color:var(--muted)}.rk span{font-size:11px;color:var(--muted);opacity:.8}
-.ru{padding-top:26px}
-.ru-emb{margin:4px auto 0;width:190px;animation:ruIn 1.1s cubic-bezier(.2,1.3,.3,1) both}
-@keyframes ruIn{0%{transform:scale(.2) rotate(-25deg);opacity:0;filter:brightness(3)}60%{filter:brightness(1.6)}100%{transform:none;opacity:1;filter:none}}
-.rankup .aw-card h2{font-size:34px!important;text-shadow:0 0 30px currentColor}
-.lvl .emb{flex:none}
-#mbLevel .emb{margin:-3px 0}
-@media (prefers-reduced-motion:reduce){.tr-badge,.ru-emb{animation:none}}
+/* ===================== v65: reward wallet ===================== */
+.pay-pop{position:fixed;z-index:450;pointer-events:none;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;font:700 13px var(--display);
+  color:var(--on-acc);background:rgb(var(--acc));animation:payUp 1.25s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes payUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+.wl-chip{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:7px 13px;border:0;border-radius:999px;background:var(--fill2);color:#fff;cursor:pointer;font:inherit;white-space:nowrap}
+.wl-chip:hover{background:rgba(255,255,255,.12)}
+.wl-chip b{font:700 14px var(--display)}.wl-chip small{font-size:12px;color:var(--green)}
+.wl-top{margin-bottom:10px}.wl-top b{display:block;font:700 40px/1.1 var(--display)}.wl-top span{font-size:13px;color:var(--green)}
+.wl-h{display:flex;align-items:center;justify-content:space-between}
+.wl-rw{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.wl-ic{font-size:22px}.wl-tx{flex:1;min-width:0}.wl-tx b{display:block;font-size:14.5px;font-weight:600}.wl-tx small{font-size:12.5px;color:var(--muted)}
+.wl-tx .bar{height:4px;margin-top:6px}.wl-tx .bar i{background:var(--green)}
+.wl-more{margin-top:12px}.wl-more summary{cursor:pointer;font-weight:600;padding:6px 0}
+.wl-line{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px}.wl-line span{flex:1;min-width:0}.wl-line small{color:var(--muted)}.wl-line b{white-space:nowrap}
+.wl-pay{display:flex;align-items:center;justify-content:space-between;gap:12px}.wl-pay label{margin:0}.wl-pay input{width:110px!important;flex:none}
 /* ===================== v43: Higgsfield-style look (black, one bright accent, bold type) ===================== */
 :root{--acc:190,226,92;--acc2:255,61,154;--on-acc:#0b0b0b;
   --accent:rgb(var(--acc));--grad:linear-gradient(135deg,rgb(var(--acc)),rgba(var(--acc),.72));
@@ -2476,7 +2356,7 @@ function renderToday(){
     reviewDue() ? '<button class="review-banner" id="openReview2"><b>🗓️ Week review</b><span>See what you did, earned and where your time went →</span></button>' : ''
   ].filter(Boolean).join('');
   $('#view-today').innerHTML = `
-    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button> · <button class="link-btn" id="todayEdit">Customize</button></p>${levelChip()}</div>
+    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button> · <button class="link-btn" id="todayEdit">Customize</button></p>${walletChip()}</div>
       <button class="rings-btn ${rd.p.every(x => x >= 1) ? 'full' : ''}" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
     ${nudges ? `<div class="nudges">${nudges}</div>` : ''}
     ${nightOn() ? '' : dayStepsHTML()}
@@ -4666,7 +4546,7 @@ function fxAfterToday(d){
   if (!prev) return;
   const all = d.p.every(x => x >= 1), wasAll = prev.every(x => x >= 1);
   if (all){ state.ringDays = state.ringDays || {}; if (!state.ringDays[todayStr()]){ state.ringDays[todayStr()] = 1; SY.applying = true; save(); SY.applying = false; } }
-  if (all && !wasAll && ui.allRings !== todayStr()){ ui.allRings = todayStr(); setTimeout(() => { celebrate(null, true); toast('All 3 rings closed. You won the day! 🏆'); }, 550); }
+  if (all && !wasAll && ui.allRings !== todayStr()){ ui.allRings = todayStr(); setTimeout(() => { celebrate(null, true); toast(`All 3 rings closed. You won the day! · +${money(PAY_RINGS)}`); }, 550); }
   else if (d.p[0] >= 1 && prev[0] < 1 && d.tasks.total){ setTimeout(() => { celebrate($('#ringsBtn')); toast('Everything due today is done ✓'); }, 450); }
 }
 function openRings(){
@@ -4920,7 +4800,7 @@ function afterRender(){
   const root = document.getElementById('view-' + ui.view); if (!root) return;
   animateCounts(root, entering);
   placeNavInd();
-  checkLevel();
+  checkWallet();
   document.querySelectorAll('.heat-scroll').forEach(el => { el.scrollLeft = el.scrollWidth; });
   if (entering) stagger(root);
   macRefresh();
@@ -5199,11 +5079,11 @@ function dayClose(){
   const fs = focusStats(sod, Date.now()), g = goalFor(t);
   const ent = F().entries.filter(e => e.date === t);
   const inT = ent.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0), outT = ent.filter(e=>e.type==='out').reduce((a,e)=>a+Number(e.amount||0),0);
-  const gain = xpToday();
+  const gain = walletToday();
   state.lastClose = t; SY.applying = true; save(); SY.applying = false;
   openModal(`<h2>Closing the day</h2>
     <p class="fin-help">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
-    <div class="wr-grid"><div><span>Done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div><div><span>Money</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>XP today</span><b>+${gain}</b></div></div>
+    <div class="wr-grid"><div><span>Done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div><div><span>Money</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>Reward money</span><b>+${money(gain)}</b></div></div>
     ${g ? `<p class="fin-help">${fs.total >= g*60000 ? '✓ You reached your work goal.' : `Work goal: ${fmtDur(fs.total)} of ${fmtDur(g*60000)}.`}</p>` : ''}
     ${done.length ? `<h3 class="wr-h">Finished today</h3><div class="sheet-list vh-cards">${done.slice(0,8).map(c => `<div class="sheet-item"><b>✓ ${esc(c.title)}</b><span>${esc(tagOf(c.tagId).name)}${spent(c.id) ? ' · ' + fmtDur(spent(c.id)) : ''}</span></div>`).join('')}</div>` : ''}
     ${left.length ? `<h3 class="wr-h">Still open (${left.length})</h3><div class="sheet-list" id="dc-left">${left.map(c => `<div class="sheet-item dc-row"><b>${esc(c.title)}</b><span>${c.due < t ? 'late since ' + esc(fmtDate(c.due)) : 'due today'}</span>
@@ -5219,270 +5099,64 @@ function dayClose(){
 }
 const closeDue = () => new Date().getHours() >= 19 && state.lastClose !== todayStr();
 
-/* ---------- XP, levels and achievements (computed from your data) ---------- */
-function xpOf(fromTs, toTs){
-  let xp = 0;
-  state.cards.forEach(c => { if (c.status === 'done' && c.doneAt && c.doneAt >= fromTs && c.doneAt < toTs && !c.quick) xp += c.priority === 'urgent' ? 15 : 10; });
-  xp += Math.floor(focusStats(fromTs, toTs).total / 360000);           // 10 XP per focused hour
-  (state.cards).forEach(c => { if (c.paidTx && c.doneAt >= fromTs && c.doneAt < toTs) xp += 20; });
-  xp += habitXp(fromTs, toTs);
-  return xp;
-}
-const xpTotal = () => xpOf(0, Date.now() + 1) + state.goals.filter(g => goalProgress(g).pct >= 100).length * 50 + chXp() + achXp() + lootXp();
-const xpToday = () => xpOf(startOfDay(0), Date.now() + 1);
-/* ---------- achievements: lines of medals, Bronze → Diamond, each one pays XP ---------- */
-const ACH_TIERS = [
-  {k:'bronze',  n:'Bronze',   c1:'#f0b27a', c2:'#8a4b22', xp:25},
-  {k:'silver',  n:'Silver',   c1:'#f4f6fa', c2:'#8d96a6', xp:50},
-  {k:'gold',    n:'Gold',     c1:'#ffe680', c2:'#b8860b', xp:100},
-  {k:'plat',    n:'Platinum', c1:'#d4fbff', c2:'#3f9fb3', xp:200},
-  {k:'diamond', n:'Diamond',  c1:'#f1d4ff', c2:'#7b3fe4', xp:400}
-];
-const ACH_GLYPH = {
-  check:'M5 12.5l4.5 4.5L19 7.5', clock:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2',
-  flame:'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3 .5-5.5.5-8z', bolt:'M13 3L5 13.5h6L10 21l8-10.5h-6z',
-  rings:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',
-  coin:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.9 2.5 2.1-1.1 2-2.5 2c-1.2 0-2.1-.4-2.6-1.3M12 6.5v1.5M12 16v1.5',
-  bank:'M4 10l8-5 8 5M6 10v8M10 10v8M14 10v8M18 10v8M4 20h16', cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8.5 15l2 2 4-4',
-  target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
-  leaf:'M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7', repeat:'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',
-  book:'M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z', chat:'M4 5h16v11H9l-5 4z',
-  mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4', send:'M21 3L3 10.5l7 3 3 7zM10 13.5L21 3',
-  trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4', peak:'M3 20l6.5-11 4 6.5 2.5-4L21 20z',
-  star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
-  sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
-  moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', gift:'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1-3-5-4-5-1.5S10 7 12 7zm0 0c1-3 5-4 5-1.5S14 7 12 7',
-  crown:'M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z'
-};
-const ACH_CATS = {work:'Work', money:'Clients & money', habits:'Habits', growth:'Growth', secret:'Secret'};
 const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
-// ids: the old single achievements that a tier replaces (kept, so nothing earned is lost)
-const ACH_LINES = [
-  {id:'tasks',   cat:'work',   name:'Finisher',      g:'check',  steps:[1,10,50,200,1000],   val:s => s.done,     desc:n => `Finish ${plural(n, 'task')}`, ids:['t1','t10','t50','t200']},
-  {id:'focus',   cat:'work',   name:'Deep work',     g:'clock',  steps:[1,10,50,100,500],    val:s => s.hours,    desc:n => `${plural(n, 'hour')} of tracked focus`, ids:[null,'h10',null,'h100']},
-  {id:'streak',  cat:'work',   name:'Unstoppable',   g:'flame',  steps:[3,7,30,60,100],      val:s => s.streak,   desc:n => `Hit your work goal ${n} days in a row`, ids:[null,'s7','s30']},
-  {id:'marathon',cat:'work',   name:'Marathon',      g:'bolt',   steps:[4,6,8,10,12],        val:s => s.bestDay,  desc:n => `${n} hours of focus in one day`, ids:[null,null,'marathon']},
-  {id:'rings',   cat:'work',   name:'Ring closer',   g:'rings',  steps:[1,7,30,100,365],     val:s => s.rings,    desc:n => `Close all 3 rings on ${plural(n, 'day')}`, ids:['day']},
-  {id:'chal',    cat:'work',   name:'Challenger',    g:'trophy', steps:[1,5,20,50,100],      val:s => s.chWon,    desc:n => `Win ${plural(n, 'weekly challenge')}`},
-  {id:'paid',    cat:'money',  name:'Paid editor',   g:'coin',   steps:[1,10,25,50,100],     val:s => s.paid,     desc:n => `${plural(n, 'paid client edit')}`, ids:['c1','c10']},
-  {id:'booked',  cat:'money',  name:'Fully booked',  g:'cal',    steps:[3,5,10,20,30],       val:s => s.paidMonth,desc:n => `${n} paid edits in one month`, ids:[null,'five']},
-  {id:'bal',     cat:'money',  name:'Treasure',      g:'bank',   steps:[1000,5000,10000,25000,50000], val:s => s.bal, desc:n => `Reach ${money(n)} of balance`, ids:['m1k',null,'m10k']},
-  {id:'follow',  cat:'money',  name:'Closer',        g:'send',   steps:[5,25,100,250,500],   val:s => s.follow,   desc:n => `Send ${plural(n, 'follow-up')}`},
-  {id:'habits',  cat:'habits', name:'Disciplined',   g:'leaf',   steps:[3,7,30,60,100],      val:s => s.habits,   desc:n => `All habits done ${n} days in a row`, ids:[null,'hab7','hab30']},
-  {id:'checks',  cat:'habits', name:'Habit builder', g:'repeat', steps:[10,50,200,500,1000], val:s => s.habChecks,desc:n => `${n} habit check-ins`},
-  {id:'goals',   cat:'growth', name:'Goal getter',   g:'target', steps:[1,3,5,10,25],        val:s => s.goals,    desc:n => `Complete ${plural(n, 'goal')}`, ids:['g1']},
-  {id:'books',   cat:'growth', name:'Bookworm',      g:'book',   steps:[1,3,5,10,25],        val:s => s.books,    desc:n => `Finish ${plural(n, 'book')}`, ids:['book1']},
-  {id:'words',   cat:'growth', name:'Word collector',g:'chat',   steps:[25,100,250,500,1000],val:s => s.words,    desc:n => `Save ${n} English words`, ids:[null,'words100']},
-  {id:'english', cat:'growth', name:'Fluent path',   g:'mic',    steps:[5,20,50,100,250],    val:s => s.engH,     desc:n => `${n} hours of English practice`, ids:[null,null,'eng50']},
-  {id:'level',   cat:'growth', name:'Climber',       g:'peak',   steps:[5,10,20,35,50],      val:s => s.level,    desc:n => `Reach level ${n}`}
-];
-const ACH_SECRET = [
-  {id:'early',     name:'Early bird',    g:'sun',   desc:'Start a focus session before 7:00', test: s => s.early},
-  {id:'night',     name:'Night owl',     g:'moon',  desc:'Focus after 23:00', test: s => s.night},
-  {id:'saver',     name:'Saver',         g:'coin',  desc:'End a month saving 30% of your income', test: s => s.saver},
-  {id:'collector', name:'Collector',     g:'gift',  desc:'Redeem your first XP reward', test: s => (state.xpLog||[]).length >= 1},
-  {id:'perfect',   name:'Perfect week',  g:'crown', desc:'Win all 5 weekly challenges in one week', test: s => s.perfect}
-];
-const SECRET_XP = 75;
-const ROMAN = ['I','II','III','IV','V'];
-// one flat list (what the rest of the app counts): every tier of every line, plus the secrets
-const ACH = [
-  ...ACH_LINES.flatMap(L => L.steps.map((n, i) => ({id:`${L.id}:${i}`, line:L, tier:i, name:`${L.name} ${ROMAN[i]}`, get desc(){ return L.desc(n); }, xp:ACH_TIERS[i].xp, g:L.g, cat:L.cat, test: s => L.val(s) >= n}))),
-  ...ACH_SECRET.map(x => ({...x, hidden:true, xp:SECRET_XP, cat:'secret', tier:-1}))
-];
-const ACH_BY = Object.fromEntries(ACH.map(x => [x.id, x]));
-const lootXp = () => Object.values(state.loot || {}).reduce((a, v) => a + (Number(v) || 0), 0);
-const achXp = () => Object.keys(state.ach || {}).reduce((a, k) => a + ((ACH_BY[k] && ACH_BY[k].xp) || 0), 0);
-function achStats(){
-  return {done: state.cards.filter(c => c.status === 'done' && !c.quick).length, hours: sessions().reduce((a,x)=>a+x.end-x.start,0)/3600000,
-    streak: Math.max(focusStreak().best || 0, focusStreak().n), paid: state.cards.filter(c => c.paidTx).length, bal: balance(),
-    goals: state.goals.filter(g => goalProgress(g).pct >= 100).length, rings: Object.keys(state.ringDays || {}).length,
-    habits: allHabitsStreak(),
-    habChecks: Object.values(hlog()).reduce((a, m) => a + Object.keys(m || {}).length, 0),
-    books: books().filter(b => b.finished).length, words: vocab().length,
-    engH: engLog().reduce((a,x)=>a+Number(x.min||0),0) / 60,
-    follow: (state.followLog || []).length, chWon: Object.keys(state.chDone || {}).length,
-    level: levelOf(xpTotal()),
-    early: sessions().some(x => new Date(x.start).getHours() < 7 && new Date(x.start).getHours() >= 4),
-    night: sessions().some(x => new Date(x.end).getHours() >= 23 || new Date(x.start).getHours() >= 23),
-    bestDay: (() => { const b = {}; sessions().forEach(x => { const d = ymd(new Date(x.start)); b[d] = (b[d]||0) + (x.end-x.start)/3600000; }); return Math.max(0, ...Object.values(b)); })(),
-    paidMonth: (() => { const b = {}; state.cards.filter(c => c.paidTx && c.doneAt).forEach(c => { const k = ymd(new Date(c.doneAt)).slice(0,7); b[k] = (b[k]||0) + 1; }); return Math.max(0, ...Object.values(b)); })(),
-    saver: (() => { const b = {}; F().entries.forEach(e => { const k = (e.date||'').slice(0,7); if (!k || k >= monthKey()) return; b[k] = b[k] || {i:0,o:0}; b[k][e.type==='in'?'i':'o'] += Number(e.amount)||0; }); return Object.values(b).some(m => m.i > 0 && (m.i - m.o) / m.i >= .3); })(),
-    perfect: (() => { const w = {}; Object.keys(state.chDone||{}).forEach(k => { const wk = k.split(':')[0]; w[wk] = (w[wk]||0) + 1; }); return Object.values(w).some(n => n >= 5); })()};
+/* ---------- reward wallet: your work pays reward money, and you spend it on things you choose ---------- */
+// It is a plan for treating yourself; it never touches Finances.
+// Amounts saved before v65 (week bonuses, ring days, old medals) are in points: 10 points = 1.00
+const PT = .1;
+const PAY_DEF = {task:1, urgent:1.5, hour:1, client:2, habit:.5, habits:1};
+const PAY_NAMES = [['task', 'Task done'], ['urgent', 'Urgent task done'], ['hour', 'Hour of focus'], ['client', 'Paid client edit (extra)'], ['habit', 'Habit done'], ['habits', 'All habits in one day (extra)']];
+const PAY_GOAL = 5, PAY_RINGS = 3;
+// payLog: [{from, pay}], oldest first. Each change starts at 00:00 of its day, so earlier days keep the values they had
+const payLog = () => [{from:0, pay:PAY_DEF}, ...(state.payLog || [])];
+const pay = () => ({...PAY_DEF, ...payLog().pop().pay});
+const earnOf = (fromTs, toTs) => payLog().reduce((a, x, i, L) => {
+  const f = Math.max(fromTs, x.from), t = Math.min(toTs, i + 1 < L.length ? L[i + 1].from : Infinity);
+  return f < t ? a + earnAt(f, t, {...PAY_DEF, ...x.pay}) : a; }, 0);
+function earnAt(fromTs, toTs, P){
+  let v = 0;
+  state.cards.forEach(c => { if (c.status !== 'done' || !c.doneAt || c.doneAt < fromTs || c.doneAt >= toTs) return;
+    if (!c.quick) v += c.priority === 'urgent' ? P.urgent : P.task;
+    if (c.paidTx) v += P.client; });
+  return v + focusStats(fromTs, toTs).total / 3600000 * P.hour + habitPay(fromTs, toTs, P);
 }
-function checkLevel(){
+// what you earned before medals ended stays in your wallet
+const OLD_MEDALS = {bronze:[25], silver:[50], gold:[100], plat:[200], diamond:[400]};
+const oldMedalPts = () => Object.keys(state.ach || {}).reduce((a, k) => { const t = k.match(/:(\d)$/);
+  return a + (t ? Object.values(OLD_MEDALS)[+t[1]][0] : ['early', 'night', 'saver', 'collector', 'perfect'].includes(k) ? 75 : 0); }, 0);
+const sumPts = o => Object.values(o || {}).reduce((a, v) => a + (Number(v) || 0), 0);
+const walletEarned = () => earnOf(0, Date.now() + 1)
+  + state.goals.filter(g => goalProgress(g).pct >= 100).length * PAY_GOAL + (sumPts(state.chDone) + sumPts(state.loot) + oldMedalPts()) * PT;
+const walletSpent = () => (state.xpLog || []).reduce((a, x) => a + (Number(x.cost) || 0) * PT, 0) + (state.walletLog || []).reduce((a, x) => a + (Number(x.cost) || 0), 0);
+const walletBalance = () => Math.max(0, Math.round((walletEarned() - walletSpent()) * 100) / 100);
+const walletToday = () => earnOf(startOfDay(0), Date.now() + 1) + (Number((state.loot || {})[todayStr()]) || 0) * PT;
+function checkWallet(){
   checkChallenges();
-  // daily chest: the first time each day you close all 3 rings, a random XP bonus
-  const td = todayStr();
-  if ((state.ringDays || {})[td] && !(state.loot || {})[td] && state.lvl !== undefined){
-    const n = 20 + Math.floor(Math.random() * 41); state.loot = {...(state.loot || {}), [td]: n};
-    SY.applying = true; save(); SY.applying = false;
-    setTimeout(() => achCelebrate([{tier:2, g:'gift', name:'Daily chest', desc:'You closed all 3 rings today. Here is your bonus.', xp:n}], 0, 'Daily reward'), 500);
-  }
-  const got0 = state.ach || {}, got = {...got0};
-  // carry over the old single achievements into their tiers (same date)
-  ACH_LINES.forEach(L => (L.ids || []).forEach((old, i) => { if (old && got[old] && !got[`${L.id}:${i}`]) got[`${L.id}:${i}`] = got[old]; }));
-  const s = achStats();
-  const fresh = ACH.filter(x => !got[x.id] && x.test(s));
-  fresh.forEach(x => got[x.id] = todayStr());
-  const changed = fresh.length || Object.keys(got).length !== Object.keys(got0).length;
-  if (changed) state.ach = got;
-  const l = levelOf(xpTotal());
-  if (state.lvl !== undefined && state.lvlV !== 2){ state.lvl = l; state.lvlV = 2; }   // v44: new level curve, start counting from here
-  const first = state.lvl === undefined;
-  const up = !first && l > state.lvl; if (up) state.lvlPrev = state.lvl;
-  if (up || changed || first){ state.lvl = l; SY.applying = true; save(); SY.applying = false; }
-  if (fresh.length) setTimeout(() => { render(); if (MAC.on) renderMenubar(); }, 0);   // level chip shows the medal XP at once
-  if (fresh.length && !first) setTimeout(() => achCelebrate(fresh, up ? l : 0), 650);
-  else if (up){ setTimeout(() => { if (rankOf(l).title !== rankOf(state.lvlPrev || 0).title) return rankUpShow(l, state.lvlPrev); celebrate(null, true); toast(`Level up! You are now level ${l} · ${rankOf(l).title} 🎉`); }, 700); }
+  const td = todayStr();   // all 3 rings closed: one bonus a day
+  if ((state.ringDays || {})[td] && !(state.loot || {})[td]){ state.loot = {...(state.loot || {}), [td]: PAY_RINGS / PT}; SY.applying = true; save(); SY.applying = false; }
 }
-// a medal: round medallion in the tier colours, the line's symbol in the middle
-function medalSVG(tier, glyph, size, locked){
-  const T = tier < 0 ? {c1:'#ff9de2', c2:'#7a1f6b'} : ACH_TIERS[Math.max(0, Math.min(4, tier))], id = 'md' + Math.random().toString(36).slice(2, 8);
-  const c1 = locked ? '#3a3a3e' : T.c1, c2 = locked ? '#161618' : T.c2;
-  return `<svg class="medal ${locked ? 'locked' : ''}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs>
-    <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
-    <linearGradient id="${id}b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
-    ${locked ? '' : `<path d="M20 44l-6 17 9-4 5 6 4-15zM44 44l6 17-9-4-5 6-4-15z" fill="${c2}" opacity=".9"/>`}
-    <circle cx="32" cy="30" r="25" fill="url(#${id}b)"/><circle cx="32" cy="30" r="20" fill="url(#${id}a)" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
-    <circle cx="32" cy="30" r="20" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3" stroke-dasharray="1.6 2.4"/>
-    <g transform="translate(20 18)"><path d="${ACH_GLYPH[glyph] || ACH_GLYPH.star}" fill="none" stroke="${locked ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.6)'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
-    ${locked ? '' : '<ellipse cx="25" cy="18" rx="9" ry="4" fill="rgba(255,255,255,.35)" transform="rotate(-28 25 18)"/>'}</svg>`;
-}
-// the unlock screen
-function achCelebrate(list, newLevel, kicker){
-  if (!list.length) return;
-  document.getElementById('achWin')?.remove();
-  const one = list.length === 1, x = list[0], xp = list.reduce((a, y) => a + (y.xp || 0), 0);
-  const top = [...list].sort((a, b) => b.tier - a.tier).slice(0, 7);
-  const el = document.createElement('div'); el.id = 'achWin';
-  el.innerHTML = `<div class="aw-card"><div class="aw-rays"></div>
-    <small class="aw-kicker">${kicker ? esc(kicker) : one ? 'Achievement unlocked' : `${list.length} achievements unlocked`}</small>
-    ${one ? `<div class="aw-medal">${medalSVG(x.tier, x.g, 150)}</div><h2>${esc(x.hidden ? x.name : x.name)}</h2>
-      <p>${esc(x.desc)}</p>${kicker ? '' : `<span class="aw-tier t${x.tier}">${x.tier < 0 ? 'Secret' : ACH_TIERS[x.tier].n}</span>`}`
-    : `<div class="aw-row">${top.map((y, i) => `<span style="--i:${i}">${medalSVG(y.tier, y.g, 74)}</span>`).join('')}</div>
-      <h2>${esc(top[0].name)}${list.length > 1 ? ` <em>+${list.length - 1} more</em>` : ''}</h2><p>${top.slice(1, 4).map(y => esc(y.name)).join(' · ')}${list.length > 4 ? ' …' : ''}</p>`}
-    <b class="aw-xp">+${xp.toLocaleString('pt-BR')} XP</b>${newLevel ? `<span class="aw-lv">Level ${newLevel} · ${esc(rankOf(newLevel).title)}</span>` : ''}
-    <div class="aw-act"><button class="btn primary" data-aw="open">See my trophies</button><button class="btn" data-aw="ok">Nice!</button></div></div>`;
-  document.body.appendChild(el);
-  sfx('big'); celebrate(null, true);
-  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.addEventListener('click', e => { const b = e.target.closest('[data-aw]'); if (b && b.dataset.aw === 'open'){ close(); setTimeout(openLevel, 200); return; } if (b || e.target === el) close(); });
-  setTimeout(() => { if (el.isConnected) close(); }, one ? 6500 : 8000);
-}
-// "+10 XP" floating up from where you clicked
-const XPP = {x: innerWidth / 2, y: innerHeight / 2};
-document.addEventListener('pointerdown', e => { XPP.x = e.clientX; XPP.y = e.clientY; }, true);
-function xpPop(n, label){
+// "+R$ 1,00" floating up from where you clicked
+const PAYP = {x: innerWidth / 2, y: innerHeight / 2};
+document.addEventListener('pointerdown', e => { PAYP.x = e.clientX; PAYP.y = e.clientY; }, true);
+function payPop(n){
   if (!n || reduceMotion()) return;
-  const el = document.createElement('div'); el.className = 'xp-pop'; el.textContent = `+${n} XP${label ? ' · ' + label : ''}`;
-  el.style.left = XPP.x + 'px'; el.style.top = XPP.y + 'px';
+  const el = document.createElement('div'); el.className = 'pay-pop'; el.textContent = '+' + money(n);
+  el.style.left = PAYP.x + 'px'; el.style.top = PAYP.y + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
 }
-/* ---------- editor career: 0 → 100, a new title every 10 levels, divisions III · II · I ---------- */
-// the symbol in the middle of each emblem (24×24, drawn dark on the gem)
-const RANK_IC = {
-  play:'<path d="M9 6l9 6-9 6z"/>',
-  cut:'<circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8.2 8l11 9.5M8.2 16l11-9.5"/>',
-  timeline:'<path d="M3 7h9M6 12h12M3 17h7M14 4v16"/><path d="M12 7h5M10 17h8" opacity=".6"/>',
-  clap:'<path d="M4 10h16v9H4zM4 10l1.6-4.6L20 5.4 19.4 10M9.5 5.6L8 10M14.5 5.5L13 10"/>',
-  reel:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="7.6" r="1.6"/><circle cx="12" cy="16.4" r="1.6"/><circle cx="7.6" cy="12" r="1.6"/><circle cx="16.4" cy="12" r="1.6"/>',
-  motion:'<path d="M3.5 18.5C9 18.5 8 6 14 6"/><path d="M17.5 3.5l3 3-3 3-3-3z"/><circle cx="3.5" cy="18.5" r="1.4"/>',
-  camera:'<path d="M3 8h12v9H3zM15 11l6-3v9l-6-3"/><circle cx="7" cy="5.5" r="1.8"/><circle cx="11.5" cy="5.5" r="1.8"/>',
-  wheel:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6.9 4M12 12l-6.9 4"/>',
-  mega:'<path d="M4 10v4h3l8 4.5V5.5L7 10zM18 9a4 4 0 0 1 0 6M7 14l1.5 5h2.5L10 15"/>',
-  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-  crown:'<path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10zM4 20.5h16"/>'
-};
-// harder curve: level 5 ≈ 2.1k XP, 10 ≈ 5k, 30 ≈ 24k, 50 ≈ 55k, 100 ≈ 185k
-const levelStart = l => Math.round(15 * l * l + 350 * l);
-const levelOf = xp => { let l = 0; while (l < 100 && xp >= levelStart(l + 1)) l++; return l; };
-const LEVEL_MAX = 100;
-const RANKS = [
-  {name:'Intern', ic:'play', metal:'Iron',        m:['#d9dde3','#8a8f98','#4a4e55','#23262b'], gem:['#c9ced6','#5b616b'], glow:'#9aa3ad'},
-  {name:'Cutter', ic:'cut', metal:'Bronze',      m:['#ffd2a8','#c9824a','#7a4320','#3d1f0c'], gem:['#ffb27a','#8a3d12'], glow:'#e08a4a'},
-  {name:'Assistant Editor', ic:'timeline', metal:'Silver',      m:['#ffffff','#c9d1dc','#7f8a99','#3c4350'], gem:['#e8f1ff','#7c8db0'], glow:'#cfe0ff'},
-  {name:'Editor', ic:'clap', metal:'Gold',        m:['#fff6c2','#f2c64b','#a8750c','#4f3600'], gem:['#ffe9a3','#c98a00'], glow:'#ffd34d'},
-  {name:'Senior Editor', ic:'reel', metal:'Platinum',    m:['#e9fffb','#8fe6da','#2f8f87','#0e3f3c'], gem:['#c8fff6','#1e9c90'], glow:'#5ff0de'},
-  {name:'Motion Editor', ic:'motion', metal:'Emerald',     m:['#dcffe9','#5fdc98','#167a46','#053a1f'], gem:['#9dffc8','#0a8a4a'], glow:'#3df08f'},
-  {name:'Lead Editor', ic:'camera', metal:'Diamond',     m:['#eef4ff','#9fbcff','#3b5bd1','#152463'], gem:['#d9e6ff','#3f6bff'], glow:'#7ea4ff'},
-  {name:'Post Supervisor', ic:'wheel', metal:'Master',      m:['#f8e6ff','#d49bff','#7a2fb8','#33104f'], gem:['#f0c9ff','#9b3ce0'], glow:'#c77dff'},
-  {name:'Creative Director', ic:'mega', metal:'Grandmaster', m:['#ffe1dc','#ff8a7a','#b3201b','#4a0706'], gem:['#ffc1b8','#d6261e'], glow:'#ff5a4a'},
-  {name:'Master of the Cut', ic:'star', metal:'Mythic',      m:['#fff0fb','#ff9ee6','#c2189b','#4d0640'], gem:['#ffd6f5','#ff3fcf'], glow:'#ff6be0'},
-  {name:'Legend Editor', ic:'crown', metal:'Legend',      m:['#fffbe6','#ffd86b','#e08a00','#6b3200'], gem:['#ffffff','#ffb21c'], glow:'#ffcf4d'}
-];
-function rankOf(l){
-  l = Math.max(0, Math.min(LEVEL_MAX, l));
-  const i = Math.min(10, Math.floor(l / 10)), base = RANKS[i];
-  const div = i === 10 ? '' : (l % 10) < 4 ? 'III' : (l % 10) < 7 ? 'II' : 'I';
-  return {...base, i, div, title: div ? `${base.name} ${div}` : base.name, next: i === 10 ? LEVEL_MAX : (i + 1) * 10};
-}
-// rank points: 0-100 inside the current level, like a ranked ladder
-const rankPoints = xp => { const l = levelOf(xp); if (l >= LEVEL_MAX) return 100; const a = levelStart(l), b = levelStart(l + 1); return Math.floor((xp - a) / (b - a) * 100); };
-// the emblem: metal shield, a cut gem, wings from Gold, crown from Master, rays from Mythic
-function badgeSVG(l, size){
-  const r = rankOf(l), i = r.i, u = 'e' + Math.random().toString(36).slice(2, 8), [m1, m2, m3, m4] = r.m, small = size < 40;
-  const wing = (big) => `<path d="M30 ${big ? 34 : 42}C14 ${big ? 26 : 38} 4 ${big ? 34 : 44} 2 ${big ? 52 : 58}c8-5 15-6 22-4-9 4-14 11-15 20 8-6 15-8 22-7-6 5-9 11-9 18 7-6 13-9 19-9z" fill="url(#${u}w)" stroke="${m4}" stroke-width="1"/>
-    <path d="M28 ${big ? 40 : 46}c-8-1-15 2-19 8M27 54c-6 1-11 5-13 11" stroke="${m1}" stroke-opacity=".55" stroke-width="1.2" fill="none"/>`;
-  const shield = i < 3 ? 'M60 16L90 30V60C90 80 77 95 60 104 43 95 30 80 30 60V30Z'
-    : i < 6 ? 'M60 12L94 24V58C94 82 79 98 60 108 41 98 26 82 26 58V24Z'
-    : 'M60 8L72 18L96 22V56C96 84 80 100 60 110 40 100 24 84 24 56V22L48 18Z';
-  const inner = i < 3 ? 'M60 24L83 35V60C83 76 73 88 60 95 47 88 37 76 37 60V35Z'
-    : i < 6 ? 'M60 20L87 30V58C87 77 75 90 60 99 45 90 33 77 33 58V30Z'
-    : 'M60 17L70 25L89 28V56C89 78 76 91 60 100 44 91 31 78 31 56V28L50 25Z';
-  return `<svg class="badge emb r${i}" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true"><defs>
-    <linearGradient id="${u}m" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${m1}"/><stop offset=".28" stop-color="${m2}"/><stop offset=".5" stop-color="${m3}"/><stop offset=".62" stop-color="${m2}"/><stop offset="1" stop-color="${m4}"/></linearGradient>
-    <linearGradient id="${u}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m4}"/><stop offset="1" stop-color="${m3}"/></linearGradient>
-    <linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m1}"/><stop offset=".5" stop-color="${m2}"/><stop offset="1" stop-color="${m3}"/></linearGradient>
-    <radialGradient id="${u}g" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${r.gem[0]}"/><stop offset="1" stop-color="${r.gem[1]}"/></radialGradient>
-    <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    ${small ? '' : `<filter id="${u}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${3 + i * .5}"/></filter>`}</defs>
-    ${!small && i >= 3 ? `<ellipse cx="60" cy="60" rx="${36 + i * 2}" ry="${36 + i * 2}" fill="${r.glow}" opacity="${.12 + i * .025}" filter="url(#${u}f)"/>` : ''}
-    ${i >= 9 ? `<g opacity=".7">${Array.from({length: 16}, (_, k) => `<path d="M60 60L${(60 + 58 * Math.cos(k * Math.PI / 8 - .1)).toFixed(1)} ${(60 + 58 * Math.sin(k * Math.PI / 8 - .1)).toFixed(1)}L${(60 + 58 * Math.cos(k * Math.PI / 8 + .1)).toFixed(1)} ${(60 + 58 * Math.sin(k * Math.PI / 8 + .1)).toFixed(1)}Z" fill="${r.glow}" opacity="${k % 2 ? .25 : .5}"/>`).join('')}</g>` : ''}
-    ${i >= 3 ? `<g>${wing(i >= 6)}</g><g transform="translate(120 0) scale(-1 1)">${wing(i >= 6)}</g>` : ''}
-    ${i >= 8 ? `<g opacity=".85" transform="translate(0 14)">${wing(false)}</g><g opacity=".85" transform="translate(120 14) scale(-1 1)">${wing(false)}</g>` : ''}
-    <path d="${shield}" fill="url(#${u}m)" stroke="${m4}" stroke-width="2"/>
-    <path d="${inner}" fill="url(#${u}i)" stroke="${m1}" stroke-opacity=".6" stroke-width="1.5"/>
-    <path d="${inner}" fill="url(#${u}s)" transform="translate(0 0)"/>
-    ${i >= 7 ? `<path d="M42 16L48 2 54 11 60 -1 66 11 72 2 78 16Z" fill="url(#${u}m)" stroke="${m4}" stroke-width="1.2" transform="translate(0 ${i >= 9 ? 2 : 6})"/><circle cx="60" cy="${i >= 9 ? 4 : 8}" r="2.6" fill="url(#${u}g)"/>` : ''}
-    <g transform="translate(60 ${i < 3 ? 58 : 56})">
-      <path d="${i < 2 ? 'M0-19L19 0 0 19-19 0Z' : i < 5 ? 'M0-21L17-10 17 10 0 21-17 10-17-10Z' : 'M-11-19H11L21-6 0 21-21-6Z'}" fill="url(#${u}g)" stroke="rgba(255,255,255,.75)" stroke-width="1.2"/>
-      <path d="${i < 2 ? 'M-19 0H19M0-19V19' : i < 5 ? 'M-17-10L0 0 17-10M0 0V21' : 'M-21-6H21M-11-19L-6-6 0 21 6-6 11-19'}" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/>
-      <ellipse cx="-5" cy="-9" rx="4" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 -5 -9)"/>
-      ${small ? '' : `<g transform="translate(-10.5 -10) scale(.875)" fill="none" stroke="rgba(20,12,4,.78)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${RANK_IC[r.ic] || ''}</g>`}</g>
-    ${small ? '' : `<g transform="translate(60 ${i < 3 ? 92 : 96})"><rect x="-17" y="-9" width="34" height="18" rx="6" fill="rgba(0,0,0,.55)" stroke="${m2}" stroke-width="1.2"/>
-      <text y="5" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="13" fill="#fff">${l}</text></g>`}
-  </svg>`;
-}
-// promotion screen: new division or new rank
-function rankUpShow(l, prev){
-  const r = rankOf(l), p = rankOf(prev || 0), newRank = r.i !== p.i;
-  document.getElementById('achWin')?.remove();
-  const el = document.createElement('div'); el.id = 'achWin'; el.className = 'rankup r' + r.i;
-  el.innerHTML = `<div class="aw-card ru"><div class="aw-rays" style="background:repeating-conic-gradient(from 0deg,${r.glow}88 0 6deg,transparent 6deg 18deg)"></div>
-    <small class="aw-kicker">${newRank ? 'New title' : 'Promoted'}</small>
-    <div class="ru-emb">${badgeSVG(l, 190)}</div>
-    <h2 style="color:${r.m[1]}">${esc(r.title)}</h2><p>Level ${l}${l >= LEVEL_MAX ? ' · the top' : ` · next rank at level ${r.next}`}</p>
-    <div class="aw-act"><button class="btn primary" data-aw="open">See my rank</button><button class="btn" data-aw="ok">Let's go!</button></div></div>`;
-  document.body.appendChild(el); sfx('big'); celebrate(null, true);
-  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
-  el.addEventListener('click', e => { const b = e.target.closest('[data-aw]'); if (b && b.dataset.aw === 'open'){ close(); setTimeout(() => openLevel('rank'), 200); return; } if (b || e.target === el) close(); });
-  setTimeout(() => { if (el.isConnected) close(); }, 7000);
-}
-function levelChip(){
-  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), pct = Math.round((xp - a)/(b - a)*100);
-  return `<button class="lvl" id="lvlBtn" title="Level, rewards and achievements">${badgeSVG(l, 34)}<span class="lvl-tx"><b>${esc(rankOf(l).title)}</b><span class="lvl-bar"><i style="width:${pct}%"></i></span><small>${xpBalance()} XP to spend</small></span></button>`;
+function walletChip(){
+  return `<button class="wl-chip" id="walletBtn" title="Reward wallet"><span>💰</span><b>${money(walletBalance())}</b><small>+${money(walletToday())} today</small></button>`;
 }
 
-/* ---------- weekly challenges (big ones, bonus XP) ---------- */
+/* ---------- weekly bonuses ---------- */
 const weekStartTs = () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
 const weekKey = () => ymd(new Date(weekStartTs()));
 const CHALLENGES = [
-  {id:'tasks', name:'Finish 25 tasks', xp:150, goal:25, val:(f) => state.cards.filter(c => c.status==='done' && c.doneAt >= f && !c.quick).length},
-  {id:'focus', name:'20 hours of focus', xp:200, goal:20, unit:'h', val:(f) => focusStats(f, Date.now()).total/3600000},
-  {id:'goal',  name:'Hit your work goal 5 days', xp:150, goal:5, val:(f) => { let n = 0; for (let i = 0; i < 7; i++){ const t0 = f + i*864e5; if (t0 > Date.now()) break; const g = goalFor(ymd(new Date(t0))); if (g && focusStats(t0, t0 + 864e5).total >= g*60000) n++; } return n; }},
-  {id:'follow',name:'Send 5 follow-ups', xp:100, goal:5, val:(f) => (state.followLog||[]).filter(t => t >= f).length},
-  {id:'money', name:'Earn R$ 1.000', xp:200, goal:1000, unit:'money', val:(f) => F().entries.filter(e => e.type==='in' && e.date >= ymd(new Date(f))).reduce((a,e)=>a+Number(e.amount||0),0)}
+  {id:'tasks', name:'Finish 25 tasks', pts:150, goal:25, val:(f) => state.cards.filter(c => c.status==='done' && c.doneAt >= f && !c.quick).length},
+  {id:'focus', name:'20 hours of focus', pts:200, goal:20, unit:'h', val:(f) => focusStats(f, Date.now()).total/3600000},
+  {id:'goal',  name:'Hit your work goal 5 days', pts:150, goal:5, val:(f) => { let n = 0; for (let i = 0; i < 7; i++){ const t0 = f + i*864e5; if (t0 > Date.now()) break; const g = goalFor(ymd(new Date(t0))); if (g && focusStats(t0, t0 + 864e5).total >= g*60000) n++; } return n; }},
+  {id:'follow',name:'Send 5 follow-ups', pts:100, goal:5, val:(f) => (state.followLog||[]).filter(t => t >= f).length},
+  {id:'money', name:'Earn R$ 1.000', pts:200, goal:1000, unit:'money', val:(f) => F().entries.filter(e => e.type==='in' && e.date >= ymd(new Date(f))).reduce((a,e)=>a+Number(e.amount||0),0)}
 ];
 function challengeState(){
   const f = weekStartTs(), wk = weekKey(), done = state.chDone || {};
@@ -5492,155 +5166,93 @@ function checkChallenges(){
   const wk = weekKey(), list = challengeState().filter(c => c.pct >= 100 && !c.won);
   if (!list.length) return;
   state.chDone = state.chDone || {};
-  list.forEach(c => state.chDone[wk + ':' + c.id] = c.xp);
+  list.forEach(c => state.chDone[wk + ':' + c.id] = c.pts);
   SY.applying = true; save(); SY.applying = false;
-  setTimeout(() => { celebrate(null, true); toast(`Weekly challenge done: ${list[0].name} · +${list[0].xp} XP`); }, 900);
+  setTimeout(() => { celebrate(null, true); toast(`Week bonus: ${list[0].name} · +${money(list[0].pts * PT)}`); }, 900);
 }
-const chXp = () => Object.values(state.chDone || {}).reduce((a, v) => a + (Number(v) || 0), 0);
 const fmtCh = (c, v) => c.unit === 'money' ? money(v) : c.unit === 'h' ? (Math.round(v*10)/10) + 'h' : Math.floor(v);
 
-/* ---------- XP rewards: trade XP for things you choose (big goals only) ---------- */
+/* ---------- rewards: things you choose, with a price ---------- */
 const REWARD_DEF = [
-  {id:'coffee',  name:'Special coffee or açaí',                 cost:300,    minLevel:1,  icon:'☕'},
-  {id:'game',    name:'2 hours of gaming, no guilt',            cost:600,    minLevel:2,  icon:'🎮'},
-  {id:'pizza',   name:'Pizza night',                            cost:900,    minLevel:3,  icon:'🍕'},
-  {id:'movie',   name:'Cinema with popcorn',                    cost:1200,   minLevel:5,  icon:'🎬'},
-  {id:'book',    name:'A new book',                             cost:1500,   minLevel:6,  icon:'📚'},
-  {id:'rest',    name:'A full day off',                         cost:2500,   minLevel:8,  icon:'🛌'},
-  {id:'preset',  name:'A plugin, LUT or preset pack for editing',cost:3000,  minLevel:10, icon:'🎛️'},
-  {id:'clothes', name:'New clothes',                            cost:4000,   minLevel:12, icon:'👕'},
-  {id:'dinner',  name:'Special dinner out',                     cost:5000,   minLevel:15, icon:'🍽️'},
-  {id:'course',  name:'An editing or English course',           cost:8000,   minLevel:20, icon:'🎓'},
-  {id:'gear',    name:'Setup upgrade: headphones, mouse or keyboard', cost:10000, minLevel:25, icon:'🎧'},
-  {id:'retreat', name:'A retreat or pilgrimage weekend',        cost:12000,  minLevel:30, icon:'🙏'},
-  {id:'trip',    name:'Weekend trip',                           cost:15000,  minLevel:35, icon:'🏖️'},
-  {id:'monitor', name:'Big upgrade: new monitor or SSD',        cost:25000,  minLevel:45, icon:'🖥️'},
-  {id:'dream',   name:'The trip of your dreams',                cost:60000,  minLevel:65, icon:'✈️'},
-  {id:'pc',      name:'A new computer for editing',             cost:90000,  minLevel:80, icon:'💻'},
-  {id:'legend',  name:'Legend prize: the big thing you choose', cost:150000, minLevel:100, icon:'👑'}
+  {id:'coffee', name:'Special coffee or açaí',  cost:25,   icon:'☕'},
+  {id:'pizza',  name:'Pizza night',             cost:80,   icon:'🍕'},
+  {id:'movie',  name:'Cinema with popcorn',     cost:70,   icon:'🎬'},
+  {id:'book',   name:'A new book',              cost:60,   icon:'📚'},
+  {id:'gear',   name:'Setup upgrade',           cost:600,  icon:'🎧'},
+  {id:'trip',   name:'Weekend trip',            cost:1200, icon:'🏖️'}
 ];
-const OLD_REWARD_IDS = ['rest','game','movie','buy','trip'];
-function xpRewards(){
-  if (!Array.isArray(state.xpRewards)) state.xpRewards = REWARD_DEF.map(r => ({...r}));
-  if (state.rwdV !== 2){   // v44: the new reward list; untouched old defaults are replaced, your own rewards stay
-    const own = state.xpRewards.filter(r => !OLD_REWARD_IDS.includes(r.id));
-    state.xpRewards = [...REWARD_DEF.map(r => ({...r})), ...own.filter(r => !REWARD_DEF.some(d => d.id === r.id))];
-    state.rwdV = 2;
-  }
-  return state.xpRewards;
+function walletRewards(){
+  if (!Array.isArray(state.walletRw)) state.walletRw = Array.isArray(state.xpRewards)
+    ? state.xpRewards.map(r => ({id:r.id, name:r.name, icon:r.icon, cost:Math.max(1, Math.round((Number(r.cost) || 0) * PT))}))   // your own list, 10 points = 1.00
+    : REWARD_DEF.map(r => ({...r}));
+  return state.walletRw;
 }
-const xpSpent = () => (state.xpLog || []).reduce((a, x) => a + (Number(x.cost) || 0), 0);
-const xpBalance = () => Math.max(0, xpTotal() - xpSpent());
-function rewardsHTML(){
-  const bal = xpBalance(), l = levelOf(xpTotal());
-  return `<div class="rwd-grid">${xpRewards().map(r => { const lockedLv = l < r.minLevel, short = bal < r.cost, ok = !lockedLv && !short;
-    return `<div class="rwd ${ok ? 'ok' : ''}"><div class="rwd-top"><span class="rwd-ic">${esc(r.icon || '🎁')}</span><b>${esc(r.name)}</b></div>
-      <div class="rwd-req"><span class="${short ? '' : 'met'}">${r.cost.toLocaleString('pt-BR')} XP</span><span class="${lockedLv ? '' : 'met'}">Level ${r.minLevel}+</span></div>
-      <div class="bar"><i style="width:${Math.min(100, Math.round(bal / r.cost * 100))}%"></i></div>
-      <div class="rwd-act">${ok ? `<button class="btn primary sm" data-redeem="${r.id}">Redeem</button>` : `<small>${lockedLv ? `Reach level ${r.minLevel}` : `${(r.cost - bal).toLocaleString('pt-BR')} XP to go`}</small>`}<button class="btn ghost sm" data-rwedit="${r.id}">Edit</button></div></div>`; }).join('')}</div>`;
-}
-function editXpReward(id){
-  const existing = id ? xpRewards().find(r => r.id === id) : null, r = existing ? {...existing} : {id:'r' + uid(), name:'', cost:2000, minLevel:5, icon:'🎁'};
+function editWalletReward(id){
+  const existing = id ? walletRewards().find(r => r.id === id) : null, r = existing ? {...existing} : {id:'r' + uid(), name:'', cost:'', icon:'🎁'};
   openModal(`<h2>${existing ? 'Edit reward' : 'New reward'}</h2>
-    <div class="row"><div class="field"><label>Icon</label><input id="xr-icon" value="${esc(r.icon)}" maxlength="4"></div><div class="field"><label>Reward</label><input id="xr-name" value="${esc(r.name)}" autofocus placeholder="e.g. New headphones"></div></div>
-    <div class="row"><div class="field"><label>Cost (XP)</label><input id="xr-cost" type="number" min="500" step="100" value="${r.cost}"></div><div class="field"><label>Minimum level</label><input id="xr-lv" type="number" min="1" value="${r.minLevel}"></div></div>
-    <p class="fin-help">Make rewards feel earned: at least 200 XP. A strong day gives about 100–200 XP.</p>
-    <div class="actions">${existing ? '<button class="btn danger left" id="xr-del">Delete</button>' : ''}<button class="btn" id="xr-cancel">Cancel</button><button class="btn primary" id="xr-save">Save</button></div>`, m => {
-    const back = () => { closeModal(); setTimeout(openLevel, 200); };
-    m.querySelector('#xr-cancel').onclick = back;
-    if (existing) m.querySelector('#xr-del').onclick = () => { state.xpRewards = xpRewards().filter(x => x.id !== r.id); save(); back(); };
-    m.querySelector('#xr-save').onclick = () => {
-      r.name = m.querySelector('#xr-name').value.trim(); if (!r.name){ toast('Name the reward'); return; }
-      r.icon = m.querySelector('#xr-icon').value.trim() || '🎁';
-      r.cost = Math.max(200, Math.round(Number(m.querySelector('#xr-cost').value) || 0));
-      r.minLevel = Math.max(1, Math.round(Number(m.querySelector('#xr-lv').value) || 1));
-      if (existing) Object.assign(existing, r); else xpRewards().push(r);
+    <div class="row"><div class="field"><label>Icon</label><input id="wr-icon" value="${esc(r.icon)}" maxlength="4"></div><div class="field"><label>Reward</label><input id="wr-name" value="${esc(r.name)}" autofocus placeholder="e.g. New headphones"></div></div>
+    <div class="field"><label>Price (${esc(F().currency)})</label><input id="wr-cost" type="number" min="1" step="0.01" inputmode="decimal" value="${esc(r.cost)}" placeholder="The real price"></div>
+    <div class="actions">${existing ? '<button class="btn danger left" id="wr-del">Delete</button>' : ''}<button class="btn" id="wr-cancel">Cancel</button><button class="btn primary" id="wr-save">Save</button></div>`, m => {
+    const back = () => { closeModal(); setTimeout(openWallet, 200); };
+    m.querySelector('#wr-cancel').onclick = back;
+    if (existing) m.querySelector('#wr-del').onclick = () => { state.walletRw = walletRewards().filter(x => x.id !== r.id); save(); back(); };
+    m.querySelector('#wr-save').onclick = () => {
+      r.name = m.querySelector('#wr-name').value.trim(); if (!r.name){ toast('Name the reward'); return; }
+      r.cost = Math.round((Number(m.querySelector('#wr-cost').value) || 0) * 100) / 100; if (r.cost <= 0){ toast('Type a price'); return; }
+      r.icon = m.querySelector('#wr-icon').value.trim() || '🎁';
+      if (existing) Object.assign(existing, r); else walletRewards().push(r);
       save(); back();
     };
   });
 }
-function redeemReward(id){
-  const r = xpRewards().find(x => x.id === id); if (!r) return;
-  askConfirm(`Trade ${r.cost.toLocaleString('pt-BR')} XP for “${r.name}”? Your level stays; only your XP to spend goes down.`, () => {
-    state.xpLog = state.xpLog || []; state.xpLog.push({id:uid(), reward:r.name, icon:r.icon, cost:r.cost, at:Date.now()});
-    save(); closeModal(); celebrate(null, true); toast(`Enjoy: ${r.name} ${r.icon || ''}`); render();
-  }, 'Redeem');
-}
-
-const TR = {tab:'ach', cat:'all'};
-function openLevel(tab){
-  if (tab) TR.tab = tab;
-  const xp = xpTotal(), l = levelOf(xp), a = levelStart(l), b = levelStart(l + 1), got = state.ach || {}, rk = rankOf(l);
-  const nOn = ACH.filter(x => got[x.id]).length, pct = Math.round((xp - a) / (b - a) * 100);
-  const tabs = [['ach', 'Achievements'], ['rwd', 'Rewards'], ['ch', 'Challenges'], ['rank', 'Ranks'], ['hist', 'History']];
-  openModal(`<div class="tr">
-    <div class="tr-hero" style="--rg:${rk.glow}"><div class="tr-badge">${badgeSVG(l, 128)}</div>
-      <div class="tr-hi"><small class="tr-kick" style="color:${rk.m[1]}">Level ${l} · ${l >= LEVEL_MAX ? 'max level' : `next rank at level ${rk.next}`}</small><h2 class="lv-title">${esc(rk.title)}</h2>
-        <div class="tr-bar rp"><i style="width:${rankPoints(xp)}%"></i>${[25,50,75].map(x => `<s style="left:${x}%"></s>`).join('')}</div>
-        <span class="tr-sub"><b>${rankPoints(xp)} / 100 RP</b> · ${l >= LEVEL_MAX ? 'you reached the top' : `${(b - xp).toLocaleString('pt-BR')} XP to level ${l + 1}`}</span></div>
-      <button class="tr-x" data-tr="close" aria-label="Close">✕</button></div>
-    <div class="tr-stats"><div><b>${xp.toLocaleString('pt-BR')}</b><span>XP earned</span></div><div class="hl"><b>${xpBalance().toLocaleString('pt-BR')}</b><span>XP to spend</span></div>
-      <div><b>${nOn}<small>/${ACH.length}</small></b><span>Achievements</span></div><div><b>+${xpToday()}</b><span>XP today</span></div></div>
-    <div class="tr-tabs">${tabs.map(([k, n]) => `<button data-trtab="${k}" class="${TR.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="tr-body" id="trBody"></div></div>`, m => {
-    m.classList.add('trophy');
-    const body = m.querySelector('#trBody');
-    const paint = () => { body.innerHTML = trTab(TR.tab); m.querySelectorAll('[data-trtab]').forEach(x => x.classList.toggle('on', x.dataset.trtab === TR.tab)); };
-    paint();
-    m.addEventListener('click', e => {
-      const t = e.target.closest('[data-trtab]'); if (t){ TR.tab = t.dataset.trtab; paint(); return; }
-      const c = e.target.closest('[data-trcat]'); if (c){ TR.cat = c.dataset.trcat; paint(); return; }
-      if (e.target.closest('[data-tr="close"]')) return closeModal();
-      if (e.target.closest('#xr-new')){ closeModal(); return setTimeout(() => editXpReward(null), 200); }
-      const r = e.target.closest('[data-redeem]'); if (r) return redeemReward(r.dataset.redeem);
-      const w = e.target.closest('[data-rwedit]'); if (w){ closeModal(); return setTimeout(() => editXpReward(w.dataset.rwedit), 200); }
-    });
+function editPay(){
+  const P = pay();
+  openModal(`<h2>How much each thing pays</h2>
+    ${PAY_NAMES.map(([k, n]) => `<div class="field wl-pay"><label for="wp-${k}">${n}</label><input id="wp-${k}" type="number" min="0" step="0.1" inputmode="decimal" value="${P[k]}"></div>`).join('')}
+    <p class="fin-help">New values count from today. What you earned before stays the same.</p>
+    <div class="actions"><button class="btn" id="wp-c">Cancel</button><button class="btn primary" id="wp-s">Save</button></div>`, m => {
+    const back = () => { closeModal(); setTimeout(openWallet, 200); };
+    m.querySelector('#wp-c').onclick = back;
+    m.querySelector('#wp-s').onclick = () => {
+      const next = {}; PAY_NAMES.forEach(([k]) => next[k] = Math.max(0, Number(m.querySelector('#wp-' + k).value) || 0));
+      const sod = startOfDay(0); state.payLog = [...(state.payLog || []).filter(x => x.from < sod), {from:sod, pay:next}];
+      save(); render(); back();
+    };
   });
 }
-function trTab(k){
-  const got = state.ach || {}, s = achStats(), l = levelOf(xpTotal());
-  if (k === 'ach'){
-    const cats = ['all', ...Object.keys(ACH_CATS)];
-    const recent = d => d && (Date.now() - parseDate(d).getTime()) < 3 * 864e5;
-    const lines = ACH_LINES.filter(L => TR.cat === 'all' || TR.cat === L.cat).map(L => {
-      const v = L.val(s), done = L.steps.filter((n, i) => got[`${L.id}:${i}`]).length, tier = done - 1, next = L.steps[done];
-      const lo = done ? L.steps[done - 1] : 0, p = next === undefined ? 100 : Math.max(0, Math.min(100, Math.round((v - lo) / (next - lo) * 100)));
-      const fmt = n => L.id === 'bal' ? money(n) : (Math.round(n * 10) / 10).toLocaleString('pt-BR');
-      const isNew = done && recent(got[`${L.id}:${done - 1}`]);
-      return `<div class="ac ${done ? 'on t' + tier : ''} ${next === undefined ? 'max' : ''}">${isNew ? '<span class="ac-new">New</span>' : ''}
-        <div class="ac-md">${medalSVG(Math.max(0, tier), L.g, 58, !done)}</div>
-        <div class="ac-tx"><small>${done ? ACH_TIERS[tier].n : 'Locked'}${next === undefined ? ' · complete' : ''}</small><b>${esc(L.name)}</b>
-          <span>${next === undefined ? esc(L.desc(L.steps[4])) + ' ✓' : esc(L.desc(next))}</span>
-          <div class="ac-bar"><i style="width:${p}%"></i></div>
-          <div class="ac-foot"><span>${next === undefined ? 'All tiers done' : `${fmt(Math.min(v, next))} / ${fmt(next)}`}</span><span class="ac-pips">${L.steps.map((n, i) => `<i class="${got[`${L.id}:${i}`] ? 'on t' + i : ''}" title="${ACH_TIERS[i].n}: ${esc(L.desc(n))}"></i>`).join('')}</span>${next === undefined ? '' : `<em>+${ACH_TIERS[done].xp} XP</em>`}</div></div></div>`;
-    });
-    const secrets = (TR.cat === 'all' || TR.cat === 'secret') ? ACH_SECRET.map(x => { const on = got[x.id];
-      return `<div class="ac sec ${on ? 'on' : ''}"><div class="ac-md">${medalSVG(-1, on ? x.g : 'star', 58, !on)}</div><div class="ac-tx"><small>${on ? 'Secret · unlocked' : 'Secret'}</small><b>${on ? esc(x.name) : '???'}</b><span>${on ? esc(x.desc) : 'Keep working to find this one'}</span><div class="ac-foot"><em>+${SECRET_XP} XP</em></div></div></div>`; }) : [];
-    return `<div class="tr-cats">${cats.map(c => `<button data-trcat="${c}" class="${TR.cat === c ? 'on' : ''}">${c === 'all' ? 'All' : ACH_CATS[c]}</button>`).join('')}</div>
-      <div class="ac-grid">${lines.concat(secrets).join('')}</div>
-      <p class="tr-note">Every medal pays XP: Bronze 25 · Silver 50 · Gold 100 · Platinum 200 · Diamond 400 · Secret 75.</p>`;
-  }
-  if (k === 'rwd'){
-    const log = (state.xpLog || []).slice(-6).reverse();
-    return `<p class="tr-lead">Trade the XP you earn for things you choose. <b>${xpBalance().toLocaleString('pt-BR')} XP</b> to spend.</p>${rewardsHTML()}
-      <button class="btn sm" id="xr-new" style="margin-top:10px">+ New reward</button>
-      ${log.length ? `<h3 class="wr-h">Last redeemed</h3><div class="tr-log">${log.map(x => `<p><span>${esc(x.icon||'🎁')}</span><b>${esc(x.reward)}</b><small>${esc(fmtDate(ymd(new Date(x.at))))} · −${(Number(x.cost)||0).toLocaleString('pt-BR')} XP</small></p>`).join('')}</div>` : ''}`;
-  }
-  if (k === 'ch'){
-    const ch = challengeState(), d = new Date(), left = 7 - ((d.getDay() + 6) % 7);
-    return `<p class="tr-lead">New challenges every Monday · ${plural(left, 'day')} left this week. Win all 5 for a secret medal.</p>
-      <div class="ch-list">${ch.map(c => `<div class="ch ${c.won ? 'won' : ''}"><div class="bud-row"><b>${c.won ? '✓ ' : ''}${esc(c.name)}</b><span class="spacer"></span><span>${fmtCh(c, c.v)} / ${fmtCh(c, c.goal)}</span><span class="ch-xp">+${c.xp} XP</span></div><div class="bar"><i style="width:${c.pct}%"></i></div></div>`).join('')}</div>`;
-  }
-  if (k === 'rank'){
-    const cur = rankOf(l);
-    return `<p class="tr-lead">Your career as an editor, from Intern (level 0) to Legend Editor (level 100). A new title every 10 levels, each with three divisions (III → II → I). You are <b>${esc(cur.title)}</b>.</p>
-      <div class="rank-ladder">${RANKS.map((r, i) => `<div class="rk ${l >= i*10 ? 'on' : ''} ${cur.i === i ? 'cur' : ''}" style="--rg:${r.glow}">${badgeSVG(Math.min(LEVEL_MAX, i*10 + (cur.i === i ? l % 10 : 0)), 92)}<b>${esc(r.name)}</b><small>${esc(r.metal)} · ${i === 10 ? 'level 100' : `levels ${i*10}–${i*10 + 9}`}</small><span>${(i === 10 ? levelStart(100) : levelStart(i*10)).toLocaleString('pt-BR')} XP</span></div>`).join('')}</div>
-      <p class="tr-note">Rank points (RP): 0 → 100 inside each level. XP: 10 per task (15 if urgent), 10 per focused hour, 20 per paid client edit, 5 per habit (+10 for all of them), 50 per goal reached, weekly challenges, every medal, and a daily chest (20–60 XP) when you close all 3 rings.</p>`;
-  }
-  // history: medals in the order you won them
-  const list = Object.entries(got).filter(([id]) => ACH_BY[id]).sort((a, b) => (b[1] || '').localeCompare(a[1] || '')).slice(0, 40);
-  return list.length ? `<div class="tr-hist">${list.map(([id, d]) => { const x = ACH_BY[id]; return `<p>${medalSVG(x.tier, x.g, 34)}<b>${esc(x.name)}</b><span>${esc(x.desc)}</span><small>${esc(fmtDate(d))}</small><em>+${x.xp} XP</em></p>`; }).join('')}</div>`
-    : '<p class="tr-lead">Your medals will show up here as you win them.</p>';
+function redeemReward(id){
+  const r = walletRewards().find(x => x.id === id); if (!r) return;
+  askConfirm(`Use ${money(r.cost)} of your reward wallet for “${r.name}”? Finances does not change: if you buy it, log the expense there.`, () => {
+    if (walletBalance() < r.cost) return;
+    state.walletLog = [...(state.walletLog || []), {id:uid(), reward:r.name, icon:r.icon, cost:r.cost, at:Date.now()}];
+    save(); closeModal(); celebrate(null, true); toast(`Enjoy: ${r.name} ${r.icon || ''}`); render();
+  }, 'Use it');
+}
+function openWallet(){
+  const bal = walletBalance(), P = pay(), log = (state.walletLog || []).slice(-5).reverse(), ch = challengeState();
+  const rw = walletRewards().slice().sort((a, b) => a.cost - b.cost);
+  openModal(`<h2>Reward wallet</h2>
+    <div class="wl-top"><b>${money(bal)}</b><span>+${money(walletToday())} today · +${money(earnOf(weekStartTs(), Date.now() + 1))} this week</span></div>
+    <p class="fin-help">Your work pays reward money. Use it to treat yourself. It is not your bank balance and it does not change Finances.</p>
+    <div class="wl-h"><h3 class="wr-h">Rewards</h3><button class="btn ghost sm" id="wlNew">+ New reward</button></div>
+    ${rw.length ? rw.map(r => { const ok = bal >= r.cost;
+      return `<div class="wl-rw ${ok ? 'ok' : ''}"><span class="wl-ic">${esc(r.icon || '🎁')}</span><div class="wl-tx"><b>${esc(r.name)}</b><small>${money(r.cost)}${ok ? '' : ` · ${money(r.cost - bal)} to go`}</small><div class="bar"><i style="width:${Math.min(100, Math.round(bal / r.cost * 100))}%"></i></div></div>
+        ${ok ? `<button class="btn primary sm" data-redeem="${r.id}">Use</button>` : ''}<button class="btn ghost sm" data-rwedit="${r.id}">Edit</button></div>`; }).join('') : '<p class="fin-help">Add something you want, with its price.</p>'}
+    <details class="wl-more"><summary>Week bonuses · ${ch.filter(c => c.won).length} of ${ch.length}</summary>
+      ${ch.map(c => `<div class="wl-line"><span>${c.won ? '✓ ' : ''}${esc(c.name)}</span><small>${fmtCh(c, c.v)} / ${fmtCh(c, c.goal)}</small><b>+${money(c.pts * PT)}</b></div>`).join('')}</details>
+    <details class="wl-more"><summary>How much each thing pays</summary>
+      ${PAY_NAMES.map(([k, n]) => `<div class="wl-line"><span>${n}</span><b>+${money(P[k])}</b></div>`).join('')}
+      <div class="wl-line"><span>Goal reached</span><b>+${money(PAY_GOAL)}</b></div><div class="wl-line"><span>All 3 rings in one day</span><b>+${money(PAY_RINGS)}</b></div>
+      <button class="btn sm" id="wlPay">Change values</button></details>
+    ${log.length ? `<details class="wl-more"><summary>Last used</summary>${log.map(x => `<div class="wl-line"><span>${esc(x.icon || '🎁')} ${esc(x.reward)}</span><small>${esc(fmtDate(ymd(new Date(x.at))))}</small><b>−${money(x.cost)}</b></div>`).join('')}</details>` : ''}
+    <div class="actions"><button class="btn primary" id="wlOk">Close</button></div>`, m => {
+    const go = fn => { closeModal(); setTimeout(fn, 200); };
+    m.querySelector('#wlOk').onclick = closeModal;
+    m.querySelector('#wlNew').onclick = () => go(() => editWalletReward(null));
+    m.querySelector('#wlPay').onclick = () => go(editPay);
+    m.querySelectorAll('[data-rwedit]').forEach(b => b.onclick = () => go(() => editWalletReward(b.dataset.rwedit)));
+    m.querySelectorAll('[data-redeem]').forEach(b => b.onclick = () => redeemReward(b.dataset.redeem));
+  });
 }
 
 /* ---------- monthly income goal ---------- */
@@ -5819,7 +5431,7 @@ function monthReport(ym){
   const byClient = {}; rateRows().filter(r => r.c.doneAt >= from && r.c.doneAt < to).forEach(r => { const k = clientOf(r.c.clientId) ? clientOf(r.c.clientId).name : 'Other'; byClient[k] = (byClient[k]||0) + r.amount; });
   const best = Object.entries(byClient).sort((a,b)=>b[1]-a[1])[0];
   const tagT = Object.entries(fs.byTag).sort((a,b)=>b[1]-a[1])[0];
-  const xpM = xpOf(from, to), days = new Set(done.map(c => ymd(new Date(c.doneAt)))).size;
+  const days = new Set(done.map(c => ymd(new Date(c.doneAt)))).size;
   const title = new Date(y, mo-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'});
   state.lastReport = ym; SY.applying = true; save(); SY.applying = false;
   openModal(`<h2>${esc(title)}</h2><p class="fin-help">Your month in numbers</p>
@@ -5827,7 +5439,7 @@ function monthReport(ym){
       <div><span>Tasks done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div>
       <div><span>Earned</span><b class="ok">${money(inT)}</b></div><div><span>Spent</span><b>${money(outT)}</b></div>
       <div><span>Saved</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>Per hour</span><b>${rs.n ? money(rs.rate) : '—'}</b></div>
-      <div><span>XP earned</span><b style="color:#ffd60a">+${xpM}</b></div><div><span>Active days</span><b>${days}</b></div>
+      <div><span>Reward money</span><b>+${money(earnOf(from, to))}</b></div><div><span>Active days</span><b>${days}</b></div>
     </div>
     <div class="rep-high">
       ${best ? `<p>🏆 Best client: <b>${esc(best[0])}</b> · ${money(best[1])}</p>` : ''}
@@ -5865,13 +5477,13 @@ function allHabitsStreak(){
   for (; i < 1000; i++){ if (full(addDays(-i))) n++; else break; }
   return n;
 }
-function habitXp(fromTs, toTs){
-  let xp = 0;
+function habitPay(fromTs, toTs, P){
+  let v = 0;
   Object.entries(hlog()).forEach(([d, m]) => {
     const t = parseDate(d).getTime(); if (t + 86399999 < fromTs || t >= toTs) return;
-    const n = habits().filter(h => m[h.id]).length; xp += n * 5 + (n && n === habits().length ? 10 : 0);
+    const n = habits().filter(h => m[h.id]).length; v += n * P.habit + (n && n === habits().length ? P.habits : 0);
   });
-  return xp;
+  return v;
 }
 function habitsHTML(){
   const hs = habits(); if (!hs.length) return '';
@@ -5884,14 +5496,14 @@ function habitsHTML(){
 }
 function toggleHabit(id, el){
   const t = todayStr(), L = hlog(); L[t] = L[t] || {};
-  if (L[t][id]) delete L[t][id]; else { L[t][id] = Date.now(); sfx('done'); celebrate(el); xpPop(5); }
+  if (L[t][id]) delete L[t][id]; else { L[t][id] = Date.now(); sfx('done'); celebrate(el); payPop(pay().habit); }
   save(); render();
-  if (habits().every(h => habitDone(h.id, t)) && L[t][id]) setTimeout(() => { celebrate(null, true); toast('All habits done today · +25 XP'); }, 300);
+  if (habits().every(h => habitDone(h.id, t)) && L[t][id]) setTimeout(() => { celebrate(null, true); toast(`All habits done today · +${money(habits().length * pay().habit + pay().habits)}`); }, 300);
 }
 function editHabits(){
   const list = habits().map(h => ({...h}));
   const draw = m => { m.querySelector('#hb-rows').innerHTML = list.map((h, i) => `<div class="bud-edit hb-e" data-i="${i}"><input data-k="icon" value="${esc(h.icon||'')}" maxlength="4" aria-label="Icon"><input data-k="name" value="${esc(h.name)}" placeholder="Habit" aria-label="Habit name"><button class="btn ghost sm" data-rm aria-label="Remove">✕</button></div>`).join(''); };
-  openModal(`<h2>Daily habits</h2><p class="fin-help">Each habit done gives 5 XP, all of them in one day +10 more.</p><div id="hb-rows"></div>
+  openModal(`<h2>Daily habits</h2><p class="fin-help">Each habit done adds money to your reward wallet, and all of them in one day add a bonus.</p><div id="hb-rows"></div>
     <button class="btn sm" id="hb-add">+ Habit</button>
     <div class="actions"><button class="btn" id="hb-c">Cancel</button><button class="btn primary" id="hb-s">Save</button></div>`, m => {
     draw(m);
@@ -6212,7 +5824,7 @@ function editTodayLayout(){
 }
 
 /* ---------- fluid motion: items glide to their new place after every change ---------- */
-const FLIP_SEL = '[data-sid],.card[data-id],[data-goal],[data-doc],[data-ref],[data-hook],[data-client],[data-reward],[data-bill],.hab,.wk-ev,.mday,.book,.rwd,.dlv-card,.fu-row';
+const FLIP_SEL = '[data-sid],.card[data-id],[data-goal],[data-doc],[data-ref],[data-hook],[data-client],[data-reward],[data-bill],.hab,.wk-ev,.mday,.book,.dlv-card,.fu-row';
 const flipKey = el => el.className.split(' ')[0] + ':' + (el.dataset.sid || el.dataset.id || el.dataset.goal || el.dataset.doc || el.dataset.ref || el.dataset.hook || el.dataset.client || el.dataset.reward || el.dataset.bill || el.dataset.hab || el.dataset.evk || el.dataset.pday || el.dataset.mday || el.dataset.book || el.dataset.open || el.textContent.slice(0, 40));
 function flipSnap(){
   const root = document.getElementById('view-' + ui.view); if (!root) return null;
@@ -6242,7 +5854,7 @@ document.addEventListener('pointerdown', e => {
 
 /* ---------- gentle 3D tilt on the PC ---------- */
 if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){
-  const TILT = '.card,.goal,.doc,.client,.stat,.hab,.learn-card,.rwd,.dlv-card,.plan,.habits';
+  const TILT = '.card,.goal,.doc,.client,.stat,.hab,.learn-card,.dlv-card,.plan,.habits';
   let tRaf = 0, tEv = null, tEl = null;
   const reset = el => { if (el){ el.style.transform = ''; el.classList.remove('tilting'); } };
   document.addEventListener('pointermove', e => {
@@ -6319,7 +5931,7 @@ function dockAction(id, el){
   if (id === 't:spot') return openSpot();
   if (id === 't:msgs') return openMessages();
   if (id === 't:quote') return openQuote();
-  if (id === 't:level') return openLevel();
+  if (id === 't:level') return openWallet();
 }
 // dock magnification, like the real one
 function dockMagnify(e){
@@ -6334,7 +5946,7 @@ function dockMagnify(e){
 function menus(){
   const m = (label, act, kbd, check) => ({label, act, kbd, check});
   return {
-    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Back up now', backupNow), m('Level and rewards', openLevel), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', () => openMenu('set')), m('Wallpaper and colors…', openWall), '-', m('Install as app…', installApp), m('Phone notifications…', openPush), '-', m('Hide window', minimizeWin, 'M')],
+    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Back up now', backupNow), m('Reward wallet', openWallet), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', () => openMenu('set')), m('Wallpaper and colors…', openWall), '-', m('Install as app…', installApp), m('Phone notifications…', openPush), '-', m('Hide window', minimizeWin, 'M')],
     File:[m('New card', () => editCard(null), 'N'), m('New event', () => editEvent(null, todayStr())), m('New document', () => { ui.view = 'docs'; render(); editDoc(null); }), m('New goal', () => editGoal(null)), '-',
       m('Log income', () => editEntry('in')), m('Log expense', () => editEntry('out')), '-', m('Back up now', backupNow), m('Export data…', () => $('#exportBtn').click()), m('Import data…', () => $('#importBtn').click())],
     Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
@@ -6348,14 +5960,13 @@ function menus(){
 function renderMenubar(){
   const mb = document.getElementById('menubar'); if (!mb) return;
   const running = state.timer && cardOf(state.timer.cardId);
-  const lv = levelOf(xpTotal());
   mb.innerHTML = `<button class="mb-logo" data-mb="Cavern" aria-label="Cavern menu">${LOGO_SVG}</button>
     ${Object.keys(menus()).map(k => `<button class="mb-item ${k === 'Cavern' ? 'mb-app' : ''} ${MAC.menu === k ? 'open' : ''}" data-mb="${k}">${k}</button>`).join('')}
     <span class="mb-right">
       ${running ? `<button class="mb-chip live" id="mbTimer" title="Focus mode"><i></i><span data-mbclock>${mmss(elapsed())}</span><small>${esc(running.title.slice(0,22))}</small></button>` : ''}
       ${(() => { const L = runIds().filter(id => runOf(id).running); if (!L.length) return ''; const a = actOf(L[0]); return `<button class="mb-chip live" data-goview="today" title="See all timers"><i></i><span data-actclock="${L[0]}">${mmss(actElapsed(L[0]))}</span><small>${esc(a.name)}${L.length > 1 ? ' +' + (L.length - 1) : ''}</small></button>`; })()}
       ${mbGoalHTML()}
-      <button class="mb-chip" id="mbLevel" title="${esc(rankOf(lv).title)} · level ${lv}">${badgeSVG(lv, 20)}<span>${esc(rankOf(lv).title)}</span></button>
+      <button class="mb-chip" id="mbWallet" title="Reward wallet"><span>💰 ${money(walletBalance())}</span></button>
       <button class="mb-ic ${SY.busy ? 'busy' : ''} ${SY.error ? 'err' : ''}" id="mbSync" title="${esc(syncLabel())}">${MB_ICON.cloud}</button>
       <span class="mb-ic deco">${MB_ICON.wifi}</span><span class="mb-ic deco">${MB_ICON.battery}</span>
       <button class="mb-ic" id="mbSpot" title="Search everything (Ctrl K)">${MB_ICON.search}</button>
@@ -6445,7 +6056,7 @@ function macToast(msg){
   const s = String(msg);
   const money = s.match(/^[+−-]\s?(R\$|\$)\s?[\d.,]+/);
   if (money && /^\+/.test(s)) return macNotify({kind:'money', icon:'<span class="ni-money">$</span>', title:'Payment received', body:s.replace(money[0], '').replace(/^\s*·\s*/, '') || 'Added to Finances', amount:money[0].replace(/\s/g,' ')});
-  if (/^(Done|All|Top 3|Level|New rank|Achievement|Weekly challenge|Focus goal|You finished|English level)/.test(s)) return macNotify({kind:'win', icon:'<span class="ni-win">🏆</span>', title:s.split(/[·!]/)[0].trim(), body:s.includes('·') ? s.split('·').slice(1).join('·').trim() : ''});
+  if (/^(Done|All|Top 3|Week bonus|Focus goal|You finished|English level)/.test(s)) return macNotify({kind:'win', icon:'<span class="ni-win">🏆</span>', title:s.split(/[·!]/)[0].trim(), body:s.includes('·') ? s.split('·').slice(1).join('·').trim() : ''});
   // a long message: the first sentence is the title, the rest stays readable below it
   const cut = s.length > 70 ? s.search(/[.!?:]\s/) : -1;
   if (cut > 0 && cut < 90) return macNotify({title:s.slice(0, cut + 1), body:s.slice(cut + 2).trim()});
@@ -6696,7 +6307,7 @@ function macInit(){
   mb.addEventListener('click', e => {
     const m = e.target.closest('[data-mb]'); if (m){ e.stopPropagation(); if (MAC.menu === m.dataset.mb) return closePanels(); return openMbMenu(m.dataset.mb, m); }
     if (e.target.closest('#mbTimer')) return openFocusMode();
-    if (e.target.closest('#mbLevel')) return openLevel();
+    if (e.target.closest('#mbWallet')) return openWallet();
     if (e.target.closest('#mbGoal')){ if (!Number(F().incomeGoal)) return editIncomeGoal(); ui.view = 'finance'; if (MAC.win.min) restoreWin(); return render(); }
     if (e.target.closest('#mbSync')) return openSync();
     if (e.target.closest('#mbSpot')) return openSpot();
@@ -6783,7 +6394,7 @@ function spotItems(){
   const out = [];
   Object.keys(VIEW_NAMES).forEach(v => out.push({g:'Go to', t:VIEW_NAMES[v], s:'Open the tab', run:go(v), ic:'↗'}));
   [['Claudinho briefing', () => openClaudinho(true)], ['Olho de Gavião: world news globe', () => openHawk()], ['New card', () => editCard(null)], ['New event', () => editEvent(null, todayStr())], ['New document', () => editDoc(null)], ['Log income', () => editEntry('in')], ['Log expense', () => editEntry('out')],
-   ['Week review', weekReview], ['Monthly report', () => monthReport()], ['Close the day', dayClose], ['Messages', () => openMessages()], ['Quick quote', openQuote], ['Level and rewards', openLevel], ['English practice', () => logEnglish(false)]]
+   ['Week review', weekReview], ['Monthly report', () => monthReport()], ['Close the day', dayClose], ['Messages', () => openMessages()], ['Quick quote', openQuote], ['Reward wallet', openWallet], ['English practice', () => logEnglish(false)]]
     .forEach(([t, run]) => out.push({g:'Actions', t, s:'Command', run, ic:'⌘'}));
   state.cards.filter(c => !c.quick).forEach(c => out.push({g:'Tasks', t:c.title, s:`${tagOf(c.tagId).name}${c.due ? ' · ' + fmtDate(c.due) : ''}${c.status === 'done' ? ' · done' : ''}`, run:() => editCard(c.id), ic:'☑', c:tagOf(c.tagId).color, k:c.desc}));
   clients().forEach(c => out.push({g:'Clients', t:c.name, s:c.contact || 'Client', run:() => editClient(c.id), ic:'👤', k:c.notes}));
@@ -8655,7 +8266,7 @@ function openMenu(group){
     'tools': ['Tools', [back,
       it('msgs', 'Messages', 'Ready replies for clients, with Copy'),
       it('quote', 'Quick quote', 'Price a video from your real R$/h'),
-      it('level', 'Level, rewards and achievements', `Level ${levelOf(xpTotal())} · ${Object.keys(state.ach||{}).length} of ${ACH.length} achievements`),
+      it('level', 'Reward wallet', `${money(walletBalance())} to use on things you want`),
       it('report', 'Monthly report', 'Your month in numbers'),
       it('portfolio', 'Portfolio', 'Links of your delivered work, ready to copy'),
       it('tpl', 'Checklist templates', 'Create and edit your ready-made checklists'),
@@ -8682,7 +8293,7 @@ function openMenu(group){
       const k = b.dataset.mi; closeModal();
       if (k.startsWith('g:')) return setTimeout(() => openMenu(k.slice(2)), 180);
       if (k === 'bknow') return setTimeout(backupNow, 120);
-      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevel(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='app') installApp(); else if (k==='push') openPush(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openWallet(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='app') installApp(); else if (k==='push') openPush(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -8873,7 +8484,7 @@ function render(){
 
 /* ---------- modal ---------- */
 function openModal(html, onMount){
-  $('#modal').classList.remove('trophy');
+  
   $('#modal').innerHTML = html;
   $('#overlay').classList.add('open');
   onMount && onMount($('#modal'));
@@ -9179,7 +8790,7 @@ function askPayment(id){
 function toggleDone(id){
   const c = cardOf(id); if (!c) return;
   if (c.status==='done'){ setStatus(c,'todo'); sfx('undo'); toast('Moved back to To do'); }
-  else { const n = setStatus(c,'done'); toast(n ? `Done ✓ Next one: ${fmtDate(n.due)}` : 'Done ✓'); if (!c.quick) xpPop(c.priority === 'urgent' ? 15 : 10); }
+  else { const n = setStatus(c,'done'); toast(n ? `Done ✓ Next one: ${fmtDate(n.due)}` : 'Done ✓'); if (!c.quick) payPop(c.priority === 'urgent' ? pay().urgent : pay().task); }
   save(); render();
 }
 
@@ -9215,7 +8826,7 @@ $('#filters').addEventListener('click', e => {
 $('#view-today').addEventListener('click', e => {
   if (since('justSwiped') < 450 || since('justLong') < 800) return;
   if (e.target.closest('#ringsBtn')) return openRings();
-  if (e.target.closest('#lvlBtn')) return openLevel();
+  if (e.target.closest('#walletBtn')) return openWallet();
   const hb = e.target.closest('[data-hab]'); if (hb) return toggleHabit(hb.dataset.hab, hb);
   if (e.target.closest('#engQuick')) return logEnglish();
   if (e.target.closest('#habEdit')) return editHabits();
@@ -10449,7 +10060,7 @@ $('#helpBtn').onclick = () => openModal(`<h2>How Cavern Board works</h2>
     <p><b>Goals:</b> three tabs. Goals; Activity, with one table each for reading, prayer and English; Learning, with your English level, words and books.</p>
     <p><b>Documents:</b> notes with templates, References for edits you want to copy, and Hooks & ideas with a score.</p>
     <p><b>Finances:</b> income goal, forecast, budget by category, bills, earnings per hour, clients and funnel, quick quote and messages.</p>
-    <p><b>Level:</b> tasks, focus, habits and challenges give XP. Trade XP for big rewards in the level badge.</p>
+    <p><b>Reward wallet:</b> tasks, focus and habits add money to your wallet. Use it on things you want, at their real price. You choose how much each thing pays. It does not change Finances.</p>
     <p><b>Phone:</b> swipe a task right to finish, left to start the timer, hold for more. Pull down to sync. <b>PC keys:</b> N new · / quick add · S search · 1–6 tabs · F full screen · R rings · W week review · ? this guide.</p>
     <p><b>Safety:</b> everything syncs to your private GitHub, and ⋯ → Version history brings back any earlier copy.</p>
   </div>
