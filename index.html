@@ -2007,21 +2007,17 @@ body:has(#overlay.open) #cl *{animation-play-state:paused!important}
 .mb-menu .mb-h{padding:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 body.fm-on .vwin,body.cl-on .vwin,body.hk-on .vwin{display:none!important}
 
-/* ===================== v65: reward wallet ===================== */
-.pay-pop{position:fixed;z-index:450;pointer-events:none;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;font:700 13px var(--display);
-  color:var(--on-acc);background:rgb(var(--acc));animation:payUp 1.25s cubic-bezier(.2,.9,.3,1) forwards}
-@keyframes payUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+/* ===================== v66: money levels ===================== */
 .wl-chip{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:7px 13px;border:0;border-radius:999px;background:var(--fill2);color:#fff;cursor:pointer;font:inherit;white-space:nowrap}
 .wl-chip:hover{background:rgba(255,255,255,.12)}
 .wl-chip b{font:700 14px var(--display)}.wl-chip small{font-size:12px;color:var(--green)}
 .wl-top{margin-bottom:10px}.wl-top b{display:block;font:700 40px/1.1 var(--display)}.wl-top span{font-size:13px;color:var(--green)}
-.wl-h{display:flex;align-items:center;justify-content:space-between}
 .wl-rw{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .wl-ic{font-size:22px}.wl-tx{flex:1;min-width:0}.wl-tx b{display:block;font-size:14.5px;font-weight:600}.wl-tx small{font-size:12.5px;color:var(--muted)}
 .wl-tx .bar{height:4px;margin-top:6px}.wl-tx .bar i{background:var(--green)}
-.wl-more{margin-top:12px}.wl-more summary{cursor:pointer;font-weight:600;padding:6px 0}
-.wl-line{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px}.wl-line span{flex:1;min-width:0}.wl-line small{color:var(--muted)}.wl-line b{white-space:nowrap}
-.wl-pay{display:flex;align-items:center;justify-content:space-between;gap:12px}.wl-pay label{margin:0}.wl-pay input{width:110px!important;flex:none}
+.wl-rw.now{margin:0 -10px;padding:10px;border-radius:12px;background:rgba(48,209,88,.08)}
+.wl-rw.ok{opacity:.7}
+.wl-mini{width:54px;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.wl-mini i{display:block;height:100%;background:var(--green)}
 /* ===================== v43: Higgsfield-style look (black, one bright accent, bold type) ===================== */
 :root{--acc:190,226,92;--acc2:255,61,154;--on-acc:#0b0b0b;
   --accent:rgb(var(--acc));--grad:linear-gradient(135deg,rgb(var(--acc)),rgba(var(--acc),.72));
@@ -2356,7 +2352,7 @@ function renderToday(){
     reviewDue() ? '<button class="review-banner" id="openReview2"><b>🗓️ Week review</b><span>See what you did, earned and where your time went →</span></button>' : ''
   ].filter(Boolean).join('');
   $('#view-today').innerHTML = `
-    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button> · <button class="link-btn" id="todayEdit">Customize</button></p>${walletChip()}</div>
+    <div class="hello"><div><h1>${greeting()}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · <button class="link-btn" id="openReview">Week review</button> · <button class="link-btn" id="todayEdit">Customize</button></p>${levelChip()}</div>
       <button class="rings-btn ${rd.p.every(x => x >= 1) ? 'full' : ''}" id="ringsBtn" title="Today's rings" aria-label="${esc(ringsLabel(rd))}">${ringsSVG(rd.p, ui.ringPrev, 62)}</button></div>
     ${nudges ? `<div class="nudges">${nudges}</div>` : ''}
     ${nightOn() ? '' : dayStepsHTML()}
@@ -2664,7 +2660,10 @@ function renderFinance(){
     <div class="fin-tools"><button class="btn sm" id="quoteBtn">Quick quote</button><button class="btn sm" id="msgBtn">Messages</button></div>
     ${rateHTML()}
     <button class="review-banner" data-goview="clients"><b>👤 Clients moved to their own tab</b><span>${clients().length} client${clients().length === 1 ? '' : 's'} · funnel, timers and your activity graph →</span></button>
-    <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
+    <div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Levels · you are at level ${moneyLevel().n}</h2><button class="btn" id="addLevel">+ Level</button></div>
+    <p class="fin-help">You reach a level when your current balance reaches its amount.</p>
+    <div class="plan" style="margin-bottom:16px">${levelsHTML()}</div>
+    ${rewards.length ? `<div class="section-head" style="margin-top:8px"><h2 style="font-size:19px">Unlocks</h2><button class="btn" id="addReward">+ Unlock</button></div>
     <p class="fin-help">Things you earn when your balance reaches a level. An unlock can also require buying another unlock or finishing a goal first.</p>
     <div class="ladder">${rewards.map(r => {
       const st = rewardStatus(r), pr = prereqInfo(r), th = Number(r.threshold)||0;
@@ -2680,7 +2679,7 @@ function renderFinance(){
           ${url?`<a class="doc-link" href="${esc(url)}" target="_blank" rel="noopener">&#128279; ${esc(url.replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}</a>`:''}
         </div>
         ${st==='unlocked'?`<button class="btn primary sm" data-buy="${r.id}">Mark as bought</button>`:''}
-      </div>`; }).join('') || '<div class="empty">No unlocks yet. Add something you want to buy and the balance you need to reach first.</div>'}</div>
+      </div>`; }).join('') || '<div class="empty">No unlocks yet. Add something you want to buy and the balance you need to reach first.</div>'}</div>` : ''}
     <div class="section-head" style="margin-top:22px"><h2 style="font-size:19px">Transactions</h2></div>
     <div class="tx-list">${entries.map(e => `<div class="tx">
         <span class="tx-date">${e.date?parseDate(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</span>
@@ -2849,6 +2848,8 @@ $('#view-finance').addEventListener('click', e => {
   if (id==='addIn') return editEntry('in');
   if (id==='addOut') return editEntry('out');
   if (id==='addReward') return editReward(null);
+  if (id==='addLevel') return editLevel(null);
+  const lv = e.target.closest('[data-lvedit]'); if (lv) return editLevel(lv.dataset.lvedit);
   if (id==='finCur') return editCurrency();
   if (e.target.closest('a')) return;
   const del = e.target.closest('[data-deltx]');
@@ -4546,7 +4547,7 @@ function fxAfterToday(d){
   if (!prev) return;
   const all = d.p.every(x => x >= 1), wasAll = prev.every(x => x >= 1);
   if (all){ state.ringDays = state.ringDays || {}; if (!state.ringDays[todayStr()]){ state.ringDays[todayStr()] = 1; SY.applying = true; save(); SY.applying = false; } }
-  if (all && !wasAll && ui.allRings !== todayStr()){ ui.allRings = todayStr(); setTimeout(() => { celebrate(null, true); toast(`All 3 rings closed. You won the day! · +${money(PAY_RINGS)}`); }, 550); }
+  if (all && !wasAll && ui.allRings !== todayStr()){ ui.allRings = todayStr(); setTimeout(() => { celebrate(null, true); toast('All 3 rings closed. You won the day! 🏆'); }, 550); }
   else if (d.p[0] >= 1 && prev[0] < 1 && d.tasks.total){ setTimeout(() => { celebrate($('#ringsBtn')); toast('Everything due today is done ✓'); }, 450); }
 }
 function openRings(){
@@ -4800,7 +4801,7 @@ function afterRender(){
   const root = document.getElementById('view-' + ui.view); if (!root) return;
   animateCounts(root, entering);
   placeNavInd();
-  checkWallet();
+  checkLevel();
   document.querySelectorAll('.heat-scroll').forEach(el => { el.scrollLeft = el.scrollWidth; });
   if (entering) stagger(root);
   macRefresh();
@@ -5079,11 +5080,10 @@ function dayClose(){
   const fs = focusStats(sod, Date.now()), g = goalFor(t);
   const ent = F().entries.filter(e => e.date === t);
   const inT = ent.filter(e=>e.type==='in').reduce((a,e)=>a+Number(e.amount||0),0), outT = ent.filter(e=>e.type==='out').reduce((a,e)=>a+Number(e.amount||0),0);
-  const gain = walletToday();
   state.lastClose = t; SY.applying = true; save(); SY.applying = false;
   openModal(`<h2>Closing the day</h2>
     <p class="fin-help">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
-    <div class="wr-grid"><div><span>Done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div><div><span>Money</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>Reward money</span><b>+${money(gain)}</b></div></div>
+    <div class="wr-grid"><div><span>Done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div><div><span>Money</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>Level</span><b>${moneyLevel().n}</b></div></div>
     ${g ? `<p class="fin-help">${fs.total >= g*60000 ? '✓ You reached your work goal.' : `Work goal: ${fmtDur(fs.total)} of ${fmtDur(g*60000)}.`}</p>` : ''}
     ${done.length ? `<h3 class="wr-h">Finished today</h3><div class="sheet-list vh-cards">${done.slice(0,8).map(c => `<div class="sheet-item"><b>✓ ${esc(c.title)}</b><span>${esc(tagOf(c.tagId).name)}${spent(c.id) ? ' · ' + fmtDur(spent(c.id)) : ''}</span></div>`).join('')}</div>` : ''}
     ${left.length ? `<h3 class="wr-h">Still open (${left.length})</h3><div class="sheet-list" id="dc-left">${left.map(c => `<div class="sheet-item dc-row"><b>${esc(c.title)}</b><span>${c.due < t ? 'late since ' + esc(fmtDate(c.due)) : 'due today'}</span>
@@ -5100,158 +5100,73 @@ function dayClose(){
 const closeDue = () => new Date().getHours() >= 19 && state.lastClose !== todayStr();
 
 const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
-/* ---------- reward wallet: your work pays reward money, and you spend it on things you choose ---------- */
-// It is a plan for treating yourself; it never touches Finances.
-// Amounts saved before v65 (week bonuses, ring days, old medals) are in points: 10 points = 1.00
-const PT = .1;
-const PAY_DEF = {task:1, urgent:1.5, hour:1, client:2, habit:.5, habits:1};
-const PAY_NAMES = [['task', 'Task done'], ['urgent', 'Urgent task done'], ['hour', 'Hour of focus'], ['client', 'Paid client edit (extra)'], ['habit', 'Habit done'], ['habits', 'All habits in one day (extra)']];
-const PAY_GOAL = 5, PAY_RINGS = 3;
-// payLog: [{from, pay}], oldest first. Each change starts at 00:00 of its day, so earlier days keep the values they had
-const payLog = () => [{from:0, pay:PAY_DEF}, ...(state.payLog || [])];
-const pay = () => ({...PAY_DEF, ...payLog().pop().pay});
-const earnOf = (fromTs, toTs) => payLog().reduce((a, x, i, L) => {
-  const f = Math.max(fromTs, x.from), t = Math.min(toTs, i + 1 < L.length ? L[i + 1].from : Infinity);
-  return f < t ? a + earnAt(f, t, {...PAY_DEF, ...x.pay}) : a; }, 0);
-function earnAt(fromTs, toTs, P){
-  let v = 0;
-  state.cards.forEach(c => { if (c.status !== 'done' || !c.doneAt || c.doneAt < fromTs || c.doneAt >= toTs) return;
-    if (!c.quick) v += c.priority === 'urgent' ? P.urgent : P.task;
-    if (c.paidTx) v += P.client; });
-  return v + focusStats(fromTs, toTs).total / 3600000 * P.hour + habitPay(fromTs, toTs, P);
-}
-// what you earned before medals ended stays in your wallet
-const OLD_MEDALS = {bronze:[25], silver:[50], gold:[100], plat:[200], diamond:[400]};
-const oldMedalPts = () => Object.keys(state.ach || {}).reduce((a, k) => { const t = k.match(/:(\d)$/);
-  return a + (t ? Object.values(OLD_MEDALS)[+t[1]][0] : ['early', 'night', 'saver', 'collector', 'perfect'].includes(k) ? 75 : 0); }, 0);
-const sumPts = o => Object.values(o || {}).reduce((a, v) => a + (Number(v) || 0), 0);
-const walletEarned = () => earnOf(0, Date.now() + 1)
-  + state.goals.filter(g => goalProgress(g).pct >= 100).length * PAY_GOAL + (sumPts(state.chDone) + sumPts(state.loot) + oldMedalPts()) * PT;
-const walletSpent = () => (state.xpLog || []).reduce((a, x) => a + (Number(x.cost) || 0) * PT, 0) + (state.walletLog || []).reduce((a, x) => a + (Number(x.cost) || 0), 0);
-const walletBalance = () => Math.max(0, Math.round((walletEarned() - walletSpent()) * 100) / 100);
-const walletToday = () => earnOf(startOfDay(0), Date.now() + 1) + (Number((state.loot || {})[todayStr()]) || 0) * PT;
-function checkWallet(){
-  checkChallenges();
-  const td = todayStr();   // all 3 rings closed: one bonus a day
-  if ((state.ringDays || {})[td] && !(state.loot || {})[td]){ state.loot = {...(state.loot || {}), [td]: PAY_RINGS / PT}; SY.applying = true; save(); SY.applying = false; }
-}
-// "+R$ 1,00" floating up from where you clicked
-const PAYP = {x: innerWidth / 2, y: innerHeight / 2};
-document.addEventListener('pointerdown', e => { PAYP.x = e.clientX; PAYP.y = e.clientY; }, true);
-function payPop(n){
-  if (!n || reduceMotion()) return;
-  const el = document.createElement('div'); el.className = 'pay-pop'; el.textContent = '+' + money(n);
-  el.style.left = PAYP.x + 'px'; el.style.top = PAYP.y + 'px';
-  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
-}
-function walletChip(){
-  return `<button class="wl-chip" id="walletBtn" title="Reward wallet"><span>💰</span><b>${money(walletBalance())}</b><small>+${money(walletToday())} today</small></button>`;
-}
-
-/* ---------- weekly bonuses ---------- */
 const weekStartTs = () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
-const weekKey = () => ymd(new Date(weekStartTs()));
-const CHALLENGES = [
-  {id:'tasks', name:'Finish 25 tasks', pts:150, goal:25, val:(f) => state.cards.filter(c => c.status==='done' && c.doneAt >= f && !c.quick).length},
-  {id:'focus', name:'20 hours of focus', pts:200, goal:20, unit:'h', val:(f) => focusStats(f, Date.now()).total/3600000},
-  {id:'goal',  name:'Hit your work goal 5 days', pts:150, goal:5, val:(f) => { let n = 0; for (let i = 0; i < 7; i++){ const t0 = f + i*864e5; if (t0 > Date.now()) break; const g = goalFor(ymd(new Date(t0))); if (g && focusStats(t0, t0 + 864e5).total >= g*60000) n++; } return n; }},
-  {id:'follow',name:'Send 5 follow-ups', pts:100, goal:5, val:(f) => (state.followLog||[]).filter(t => t >= f).length},
-  {id:'money', name:'Earn R$ 1.000', pts:200, goal:1000, unit:'money', val:(f) => F().entries.filter(e => e.type==='in' && e.date >= ymd(new Date(f))).reduce((a,e)=>a+Number(e.amount||0),0)}
-];
-function challengeState(){
-  const f = weekStartTs(), wk = weekKey(), done = state.chDone || {};
-  return CHALLENGES.map(c => { const v = c.val(f); return {...c, v, pct: Math.min(100, Math.round(v / c.goal * 100)), won: !!done[wk + ':' + c.id]}; });
+/* ---------- money levels: you reach a level when your balance in Finances reaches its amount ---------- */
+const LEVEL_DEF = [100, 300, 600, 1000, 2500, 5000, 10000, 25000];
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+function moneyLevels(){
+  if (!Array.isArray(state.moneyLevels)){
+    const old = Array.isArray(state.walletRw) ? state.walletRw.map(r => ({...r, amount:r2(r.cost)}))
+      : Array.isArray(state.xpRewards) ? state.xpRewards.map(r => ({...r, amount:Math.max(1, Math.round((Number(r.cost) || 0) / 10))})) : null;
+    state.moneyLevels = (old && old.length ? old : LEVEL_DEF.map((amount, i) => ({id:'lv' + i, amount, name:'', icon:'⭐'}))).map(({id, name, icon, amount}) => ({id, name, icon, amount}));
+  }
+  return state.moneyLevels.slice().sort((a, b) => a.amount - b.amount);
 }
-function checkChallenges(){
-  const wk = weekKey(), list = challengeState().filter(c => c.pct >= 100 && !c.won);
-  if (!list.length) return;
-  state.chDone = state.chDone || {};
-  list.forEach(c => state.chDone[wk + ':' + c.id] = c.pts);
-  SY.applying = true; save(); SY.applying = false;
-  setTimeout(() => { celebrate(null, true); toast(`Week bonus: ${list[0].name} · +${money(list[0].pts * PT)}`); }, 900);
+function moneyLevel(){
+  const L = moneyLevels(), bal = r2(balance()), n = L.filter(x => bal >= x.amount).length, next = L[n] || null, from = n ? L[n - 1].amount : 0;
+  return {L, bal, n, next, pct: next ? Math.max(0, Math.min(100, Math.round((bal - from) / (next.amount - from) * 100))) : 100};
 }
-const fmtCh = (c, v) => c.unit === 'money' ? money(v) : c.unit === 'h' ? (Math.round(v*10)/10) + 'h' : Math.floor(v);
-
-/* ---------- rewards: things you choose, with a price ---------- */
-const REWARD_DEF = [
-  {id:'coffee', name:'Special coffee or açaí',  cost:25,   icon:'☕'},
-  {id:'pizza',  name:'Pizza night',             cost:80,   icon:'🍕'},
-  {id:'movie',  name:'Cinema with popcorn',     cost:70,   icon:'🎬'},
-  {id:'book',   name:'A new book',              cost:60,   icon:'📚'},
-  {id:'gear',   name:'Setup upgrade',           cost:600,  icon:'🎧'},
-  {id:'trip',   name:'Weekend trip',            cost:1200, icon:'🏖️'}
-];
-function walletRewards(){
-  if (!Array.isArray(state.walletRw)) state.walletRw = Array.isArray(state.xpRewards)
-    ? state.xpRewards.map(r => ({id:r.id, name:r.name, icon:r.icon, cost:Math.max(1, Math.round((Number(r.cost) || 0) * PT))}))   // your own list, 10 points = 1.00
-    : REWARD_DEF.map(r => ({...r}));
-  return state.walletRw;
+function checkLevel(){
+  const {L, n} = moneyLevel(), top = state.moneyTop;
+  if (top !== undefined && n <= top) return;
+  state.moneyTop = n; SY.applying = true; save(); SY.applying = false;
+  if (top === undefined) return;   // first time: start from where you are, with no party
+  const x = L[n - 1];
+  setTimeout(() => { sfx('big'); celebrate(null, true); toast(`Level ${n} reached · ${money(x.amount)} in your account${x.name ? ' · ' + x.name : ''}`); }, 700);
 }
-function editWalletReward(id){
-  const existing = id ? walletRewards().find(r => r.id === id) : null, r = existing ? {...existing} : {id:'r' + uid(), name:'', cost:'', icon:'🎁'};
-  openModal(`<h2>${existing ? 'Edit reward' : 'New reward'}</h2>
-    <div class="row"><div class="field"><label>Icon</label><input id="wr-icon" value="${esc(r.icon)}" maxlength="4"></div><div class="field"><label>Reward</label><input id="wr-name" value="${esc(r.name)}" autofocus placeholder="e.g. New headphones"></div></div>
-    <div class="field"><label>Price (${esc(F().currency)})</label><input id="wr-cost" type="number" min="1" step="0.01" inputmode="decimal" value="${esc(r.cost)}" placeholder="The real price"></div>
-    <div class="actions">${existing ? '<button class="btn danger left" id="wr-del">Delete</button>' : ''}<button class="btn" id="wr-cancel">Cancel</button><button class="btn primary" id="wr-save">Save</button></div>`, m => {
-    const back = () => { closeModal(); setTimeout(openWallet, 200); };
-    m.querySelector('#wr-cancel').onclick = back;
-    if (existing) m.querySelector('#wr-del').onclick = () => { state.walletRw = walletRewards().filter(x => x.id !== r.id); save(); back(); };
-    m.querySelector('#wr-save').onclick = () => {
-      r.name = m.querySelector('#wr-name').value.trim(); if (!r.name){ toast('Name the reward'); return; }
-      r.cost = Math.round((Number(m.querySelector('#wr-cost').value) || 0) * 100) / 100; if (r.cost <= 0){ toast('Type a price'); return; }
-      r.icon = m.querySelector('#wr-icon').value.trim() || '🎁';
-      if (existing) Object.assign(existing, r); else walletRewards().push(r);
-      save(); back();
-    };
-  });
+function levelChip(){
+  const V = moneyLevel();
+  return `<button class="wl-chip" id="lvlChip" title="Your money levels"><b>Level ${V.n}</b><span class="wl-mini"><i style="width:${V.pct}%"></i></span><small>${money(V.bal)}${V.next ? ` / ${money(V.next.amount)}` : ''}</small></button>`;
 }
-function editPay(){
-  const P = pay();
-  openModal(`<h2>How much each thing pays</h2>
-    ${PAY_NAMES.map(([k, n]) => `<div class="field wl-pay"><label for="wp-${k}">${n}</label><input id="wp-${k}" type="number" min="0" step="0.1" inputmode="decimal" value="${P[k]}"></div>`).join('')}
-    <p class="fin-help">New values count from today. What you earned before stays the same.</p>
-    <div class="actions"><button class="btn" id="wp-c">Cancel</button><button class="btn primary" id="wp-s">Save</button></div>`, m => {
-    const back = () => { closeModal(); setTimeout(openWallet, 200); };
-    m.querySelector('#wp-c').onclick = back;
-    m.querySelector('#wp-s').onclick = () => {
-      const next = {}; PAY_NAMES.forEach(([k]) => next[k] = Math.max(0, Number(m.querySelector('#wp-' + k).value) || 0));
-      const sod = startOfDay(0); state.payLog = [...(state.payLog || []).filter(x => x.from < sod), {from:sod, pay:next}];
-      save(); render(); back();
-    };
-  });
+function levelsHTML(){
+  const V = moneyLevel();
+  return V.L.map((x, i) => { const ok = V.bal >= x.amount, now = i === V.n;
+    return `<div class="wl-rw ${ok ? 'ok' : ''} ${now ? 'now' : ''}"><span class="wl-ic">${ok ? '✅' : esc(x.icon || '⭐')}</span><div class="wl-tx"><b>Level ${i + 1} · ${money(x.amount)}</b>
+      <small>${x.name ? esc(x.name) : ''}${x.name && now ? ' · ' : ''}${now ? `${money(x.amount - V.bal)} to go` : ''}</small>${now ? `<div class="bar"><i style="width:${V.pct}%"></i></div>` : ''}</div>
+      <button class="btn ghost sm" data-lvedit="${esc(x.id)}">Edit</button></div>`; }).join('');
 }
-function redeemReward(id){
-  const r = walletRewards().find(x => x.id === id); if (!r) return;
-  askConfirm(`Use ${money(r.cost)} of your reward wallet for “${r.name}”? Finances does not change: if you buy it, log the expense there.`, () => {
-    if (walletBalance() < r.cost) return;
-    state.walletLog = [...(state.walletLog || []), {id:uid(), reward:r.name, icon:r.icon, cost:r.cost, at:Date.now()}];
-    save(); closeModal(); celebrate(null, true); toast(`Enjoy: ${r.name} ${r.icon || ''}`); render();
-  }, 'Use it');
-}
-function openWallet(){
-  const bal = walletBalance(), P = pay(), log = (state.walletLog || []).slice(-5).reverse(), ch = challengeState();
-  const rw = walletRewards().slice().sort((a, b) => a.cost - b.cost);
-  openModal(`<h2>Reward wallet</h2>
-    <div class="wl-top"><b>${money(bal)}</b><span>+${money(walletToday())} today · +${money(earnOf(weekStartTs(), Date.now() + 1))} this week</span></div>
-    <p class="fin-help">Your work pays reward money. Use it to treat yourself. It is not your bank balance and it does not change Finances.</p>
-    <div class="wl-h"><h3 class="wr-h">Rewards</h3><button class="btn ghost sm" id="wlNew">+ New reward</button></div>
-    ${rw.length ? rw.map(r => { const ok = bal >= r.cost;
-      return `<div class="wl-rw ${ok ? 'ok' : ''}"><span class="wl-ic">${esc(r.icon || '🎁')}</span><div class="wl-tx"><b>${esc(r.name)}</b><small>${money(r.cost)}${ok ? '' : ` · ${money(r.cost - bal)} to go`}</small><div class="bar"><i style="width:${Math.min(100, Math.round(bal / r.cost * 100))}%"></i></div></div>
-        ${ok ? `<button class="btn primary sm" data-redeem="${r.id}">Use</button>` : ''}<button class="btn ghost sm" data-rwedit="${r.id}">Edit</button></div>`; }).join('') : '<p class="fin-help">Add something you want, with its price.</p>'}
-    <details class="wl-more"><summary>Week bonuses · ${ch.filter(c => c.won).length} of ${ch.length}</summary>
-      ${ch.map(c => `<div class="wl-line"><span>${c.won ? '✓ ' : ''}${esc(c.name)}</span><small>${fmtCh(c, c.v)} / ${fmtCh(c, c.goal)}</small><b>+${money(c.pts * PT)}</b></div>`).join('')}</details>
-    <details class="wl-more"><summary>How much each thing pays</summary>
-      ${PAY_NAMES.map(([k, n]) => `<div class="wl-line"><span>${n}</span><b>+${money(P[k])}</b></div>`).join('')}
-      <div class="wl-line"><span>Goal reached</span><b>+${money(PAY_GOAL)}</b></div><div class="wl-line"><span>All 3 rings in one day</span><b>+${money(PAY_RINGS)}</b></div>
-      <button class="btn sm" id="wlPay">Change values</button></details>
-    ${log.length ? `<details class="wl-more"><summary>Last used</summary>${log.map(x => `<div class="wl-line"><span>${esc(x.icon || '🎁')} ${esc(x.reward)}</span><small>${esc(fmtDate(ymd(new Date(x.at))))}</small><b>−${money(x.cost)}</b></div>`).join('')}</details>` : ''}
-    <div class="actions"><button class="btn primary" id="wlOk">Close</button></div>`, m => {
+function openLevels(){
+  const V = moneyLevel();
+  openModal(`<h2>Level ${V.n}</h2>
+    <div class="wl-top"><b>${money(V.bal)}</b><span>${V.next ? `${money(V.next.amount - V.bal)} to level ${V.n + 1}` : 'You reached every level. Add a new one.'}</span></div>
+    <p class="fin-help">This is your balance in Finances. You reach a level when the balance reaches its amount.</p>
+    ${levelsHTML()}
+    <div class="actions"><button class="btn left" id="lvNew">+ Level</button><button class="btn" id="lvFin">Open Finances</button><button class="btn primary" id="lvOk">Close</button></div>`, m => {
     const go = fn => { closeModal(); setTimeout(fn, 200); };
-    m.querySelector('#wlOk').onclick = closeModal;
-    m.querySelector('#wlNew').onclick = () => go(() => editWalletReward(null));
-    m.querySelector('#wlPay').onclick = () => go(editPay);
-    m.querySelectorAll('[data-rwedit]').forEach(b => b.onclick = () => go(() => editWalletReward(b.dataset.rwedit)));
-    m.querySelectorAll('[data-redeem]').forEach(b => b.onclick = () => redeemReward(b.dataset.redeem));
+    m.querySelector('#lvOk').onclick = closeModal;
+    m.querySelector('#lvNew').onclick = () => go(() => editLevel(null, openLevels));
+    m.querySelector('#lvFin').onclick = () => go(() => { ui.view = 'finance'; render(); });
+    m.querySelectorAll('[data-lvedit]').forEach(b => b.onclick = () => go(() => editLevel(b.dataset.lvedit, openLevels)));
+  });
+}
+function editLevel(id, after){
+  moneyLevels();
+  const existing = id ? state.moneyLevels.find(x => x.id === id) : null, x = existing ? {...existing} : {id:'lv' + uid(), amount:'', name:'', icon:'⭐'};
+  openModal(`<h2>${existing ? 'Edit level' : 'New level'}</h2>
+    <div class="field"><label>Balance to reach (${esc(F().currency)})</label><input id="lv-amt" type="number" min="1" step="0.01" inputmode="decimal" value="${esc(x.amount)}" autofocus placeholder="e.g. 1000"></div>
+    <div class="row"><div class="field"><label>Icon</label><input id="lv-icon" value="${esc(x.icon)}" maxlength="4"></div><div class="field"><label>Reward (optional)</label><input id="lv-name" value="${esc(x.name)}" placeholder="e.g. New headphones"></div></div>
+    <div class="actions">${existing && state.moneyLevels.length > 1 ? '<button class="btn danger left" id="lv-del">Delete</button>' : ''}<button class="btn" id="lv-c">Cancel</button><button class="btn primary" id="lv-s">Save</button></div>`, m => {
+    const back = () => { closeModal(); if (after) setTimeout(after, 200); };
+    const done = () => { state.moneyTop = moneyLevel().n; save(); render(); back(); };   // changing the list is not a win
+    m.querySelector('#lv-c').onclick = back;
+    const d = m.querySelector('#lv-del'); if (d) d.onclick = () => { state.moneyLevels = state.moneyLevels.filter(y => y.id !== x.id); done(); };
+    m.querySelector('#lv-s').onclick = () => {
+      x.amount = r2(m.querySelector('#lv-amt').value); if (x.amount <= 0){ toast('Type an amount'); return; }
+      if (state.moneyLevels.some(y => y.id !== x.id && y.amount === x.amount)){ toast('Another level has this amount'); return; }
+      x.name = m.querySelector('#lv-name').value.trim(); x.icon = m.querySelector('#lv-icon').value.trim() || '⭐';
+      if (existing) Object.assign(existing, x); else state.moneyLevels.push(x);
+      done();
+    };
   });
 }
 
@@ -5439,7 +5354,7 @@ function monthReport(ym){
       <div><span>Tasks done</span><b>${done.length}</b></div><div><span>Focus</span><b>${fmtDur(fs.total)}</b></div>
       <div><span>Earned</span><b class="ok">${money(inT)}</b></div><div><span>Spent</span><b>${money(outT)}</b></div>
       <div><span>Saved</span><b class="${inT-outT<0?'bad':'ok'}">${money(inT-outT)}</b></div><div><span>Per hour</span><b>${rs.n ? money(rs.rate) : '—'}</b></div>
-      <div><span>Reward money</span><b>+${money(earnOf(from, to))}</b></div><div><span>Active days</span><b>${days}</b></div>
+      <div><span>Balance at the end</span><b>${money(F().entries.filter(e => (e.date||'').slice(0,7) <= ym).reduce((a,e)=>a+(e.type==='in'?1:-1)*(Number(e.amount)||0),0))}</b></div><div><span>Active days</span><b>${days}</b></div>
     </div>
     <div class="rep-high">
       ${best ? `<p>🏆 Best client: <b>${esc(best[0])}</b> · ${money(best[1])}</p>` : ''}
@@ -5477,14 +5392,6 @@ function allHabitsStreak(){
   for (; i < 1000; i++){ if (full(addDays(-i))) n++; else break; }
   return n;
 }
-function habitPay(fromTs, toTs, P){
-  let v = 0;
-  Object.entries(hlog()).forEach(([d, m]) => {
-    const t = parseDate(d).getTime(); if (t + 86399999 < fromTs || t >= toTs) return;
-    const n = habits().filter(h => m[h.id]).length; v += n * P.habit + (n && n === habits().length ? P.habits : 0);
-  });
-  return v;
-}
 function habitsHTML(){
   const hs = habits(); if (!hs.length) return '';
   const t = todayStr(), doneN = hs.filter(h => habitDone(h.id, t)).length, all = allHabitsStreak();
@@ -5496,14 +5403,14 @@ function habitsHTML(){
 }
 function toggleHabit(id, el){
   const t = todayStr(), L = hlog(); L[t] = L[t] || {};
-  if (L[t][id]) delete L[t][id]; else { L[t][id] = Date.now(); sfx('done'); celebrate(el); payPop(pay().habit); }
+  if (L[t][id]) delete L[t][id]; else { L[t][id] = Date.now(); sfx('done'); celebrate(el); }
   save(); render();
-  if (habits().every(h => habitDone(h.id, t)) && L[t][id]) setTimeout(() => { celebrate(null, true); toast(`All habits done today · +${money(habits().length * pay().habit + pay().habits)}`); }, 300);
+  if (habits().every(h => habitDone(h.id, t)) && L[t][id]) setTimeout(() => { celebrate(null, true); toast('All habits done today'); }, 300);
 }
 function editHabits(){
   const list = habits().map(h => ({...h}));
   const draw = m => { m.querySelector('#hb-rows').innerHTML = list.map((h, i) => `<div class="bud-edit hb-e" data-i="${i}"><input data-k="icon" value="${esc(h.icon||'')}" maxlength="4" aria-label="Icon"><input data-k="name" value="${esc(h.name)}" placeholder="Habit" aria-label="Habit name"><button class="btn ghost sm" data-rm aria-label="Remove">✕</button></div>`).join(''); };
-  openModal(`<h2>Daily habits</h2><p class="fin-help">Each habit done adds money to your reward wallet, and all of them in one day add a bonus.</p><div id="hb-rows"></div>
+  openModal(`<h2>Daily habits</h2><div id="hb-rows"></div>
     <button class="btn sm" id="hb-add">+ Habit</button>
     <div class="actions"><button class="btn" id="hb-c">Cancel</button><button class="btn primary" id="hb-s">Save</button></div>`, m => {
     draw(m);
@@ -5931,7 +5838,7 @@ function dockAction(id, el){
   if (id === 't:spot') return openSpot();
   if (id === 't:msgs') return openMessages();
   if (id === 't:quote') return openQuote();
-  if (id === 't:level') return openWallet();
+  if (id === 't:level') return openLevels();
 }
 // dock magnification, like the real one
 function dockMagnify(e){
@@ -5946,7 +5853,7 @@ function dockMagnify(e){
 function menus(){
   const m = (label, act, kbd, check) => ({label, act, kbd, check});
   return {
-    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Back up now', backupNow), m('Reward wallet', openWallet), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', () => openMenu('set')), m('Wallpaper and colors…', openWall), '-', m('Install as app…', installApp), m('Phone notifications…', openPush), '-', m('Hide window', minimizeWin, 'M')],
+    Cavern:[m('About Cavern', () => $('#helpBtn').click()), m('Back up now', backupNow), m('Money levels', openLevels), m('Claudinho settings…', clSettings), m('Focus mode', () => openFocusMode()), m('Week summary (spoken)', () => weekSpeak()), m('Settings…', () => openMenu('set')), m('Wallpaper and colors…', openWall), '-', m('Install as app…', installApp), m('Phone notifications…', openPush), '-', m('Hide window', minimizeWin, 'M')],
     File:[m('New card', () => editCard(null), 'N'), m('New event', () => editEvent(null, todayStr())), m('New document', () => { ui.view = 'docs'; render(); editDoc(null); }), m('New goal', () => editGoal(null)), '-',
       m('Log income', () => editEntry('in')), m('Log expense', () => editEntry('out')), '-', m('Back up now', backupNow), m('Export data…', () => $('#exportBtn').click()), m('Import data…', () => $('#importBtn').click())],
     Edit:[m('Search everything', openSpot, 'Ctrl K'), m('Quick add', () => { ui.view = 'today'; render(); setTimeout(() => { const q = $('#quickIn'); if (q) q.focus(); }, 50); }, '/'), '-', m('Customize Today', editTodayLayout), m('Edit tags', editTags), m('Checklist templates', manageTemplates)],
@@ -5966,7 +5873,7 @@ function renderMenubar(){
       ${running ? `<button class="mb-chip live" id="mbTimer" title="Focus mode"><i></i><span data-mbclock>${mmss(elapsed())}</span><small>${esc(running.title.slice(0,22))}</small></button>` : ''}
       ${(() => { const L = runIds().filter(id => runOf(id).running); if (!L.length) return ''; const a = actOf(L[0]); return `<button class="mb-chip live" data-goview="today" title="See all timers"><i></i><span data-actclock="${L[0]}">${mmss(actElapsed(L[0]))}</span><small>${esc(a.name)}${L.length > 1 ? ' +' + (L.length - 1) : ''}</small></button>`; })()}
       ${mbGoalHTML()}
-      <button class="mb-chip" id="mbWallet" title="Reward wallet"><span>💰 ${money(walletBalance())}</span></button>
+      <button class="mb-chip" id="mbLevel" title="Your money levels"><span>Level ${moneyLevel().n}</span></button>
       <button class="mb-ic ${SY.busy ? 'busy' : ''} ${SY.error ? 'err' : ''}" id="mbSync" title="${esc(syncLabel())}">${MB_ICON.cloud}</button>
       <span class="mb-ic deco">${MB_ICON.wifi}</span><span class="mb-ic deco">${MB_ICON.battery}</span>
       <button class="mb-ic" id="mbSpot" title="Search everything (Ctrl K)">${MB_ICON.search}</button>
@@ -6056,7 +5963,7 @@ function macToast(msg){
   const s = String(msg);
   const money = s.match(/^[+−-]\s?(R\$|\$)\s?[\d.,]+/);
   if (money && /^\+/.test(s)) return macNotify({kind:'money', icon:'<span class="ni-money">$</span>', title:'Payment received', body:s.replace(money[0], '').replace(/^\s*·\s*/, '') || 'Added to Finances', amount:money[0].replace(/\s/g,' ')});
-  if (/^(Done|All|Top 3|Week bonus|Focus goal|You finished|English level)/.test(s)) return macNotify({kind:'win', icon:'<span class="ni-win">🏆</span>', title:s.split(/[·!]/)[0].trim(), body:s.includes('·') ? s.split('·').slice(1).join('·').trim() : ''});
+  if (/^(Done|All|Top 3|Level|Focus goal|You finished|English level)/.test(s)) return macNotify({kind:'win', icon:'<span class="ni-win">🏆</span>', title:s.split(/[·!]/)[0].trim(), body:s.includes('·') ? s.split('·').slice(1).join('·').trim() : ''});
   // a long message: the first sentence is the title, the rest stays readable below it
   const cut = s.length > 70 ? s.search(/[.!?:]\s/) : -1;
   if (cut > 0 && cut < 90) return macNotify({title:s.slice(0, cut + 1), body:s.slice(cut + 2).trim()});
@@ -6307,7 +6214,7 @@ function macInit(){
   mb.addEventListener('click', e => {
     const m = e.target.closest('[data-mb]'); if (m){ e.stopPropagation(); if (MAC.menu === m.dataset.mb) return closePanels(); return openMbMenu(m.dataset.mb, m); }
     if (e.target.closest('#mbTimer')) return openFocusMode();
-    if (e.target.closest('#mbWallet')) return openWallet();
+    if (e.target.closest('#mbLevel')) return openLevels();
     if (e.target.closest('#mbGoal')){ if (!Number(F().incomeGoal)) return editIncomeGoal(); ui.view = 'finance'; if (MAC.win.min) restoreWin(); return render(); }
     if (e.target.closest('#mbSync')) return openSync();
     if (e.target.closest('#mbSpot')) return openSpot();
@@ -6394,7 +6301,7 @@ function spotItems(){
   const out = [];
   Object.keys(VIEW_NAMES).forEach(v => out.push({g:'Go to', t:VIEW_NAMES[v], s:'Open the tab', run:go(v), ic:'↗'}));
   [['Claudinho briefing', () => openClaudinho(true)], ['Olho de Gavião: world news globe', () => openHawk()], ['New card', () => editCard(null)], ['New event', () => editEvent(null, todayStr())], ['New document', () => editDoc(null)], ['Log income', () => editEntry('in')], ['Log expense', () => editEntry('out')],
-   ['Week review', weekReview], ['Monthly report', () => monthReport()], ['Close the day', dayClose], ['Messages', () => openMessages()], ['Quick quote', openQuote], ['Reward wallet', openWallet], ['English practice', () => logEnglish(false)]]
+   ['Week review', weekReview], ['Monthly report', () => monthReport()], ['Close the day', dayClose], ['Messages', () => openMessages()], ['Quick quote', openQuote], ['Money levels', openLevels], ['English practice', () => logEnglish(false)]]
     .forEach(([t, run]) => out.push({g:'Actions', t, s:'Command', run, ic:'⌘'}));
   state.cards.filter(c => !c.quick).forEach(c => out.push({g:'Tasks', t:c.title, s:`${tagOf(c.tagId).name}${c.due ? ' · ' + fmtDate(c.due) : ''}${c.status === 'done' ? ' · done' : ''}`, run:() => editCard(c.id), ic:'☑', c:tagOf(c.tagId).color, k:c.desc}));
   clients().forEach(c => out.push({g:'Clients', t:c.name, s:c.contact || 'Client', run:() => editClient(c.id), ic:'👤', k:c.notes}));
@@ -8196,8 +8103,8 @@ function fabAction(){
       <button class="sheet-item" data-fa="out"><b>&minus; Expense</b><span>Something you paid</span></button>
       <button class="sheet-item" data-fa="bill"><b>Monthly bill</b><span>Rent, phone, subscriptions</span></button>
       <button class="sheet-item" data-fa="client"><b>Client</b><span>Someone you edit for</span></button>
-      <button class="sheet-item" data-fa="reward"><b>Unlock</b><span>A reward for a balance level</span></button></div>`, m => {
-      m.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const k=b.dataset.fa; closeModal(); setTimeout(()=> k==='bill'?editBill(null):k==='client'?editClient(null):k==='reward'?editReward(null):editEntry(k), 180); });
+      <button class="sheet-item" data-fa="reward"><b>Level</b><span>A balance to reach, with a reward if you want</span></button></div>`, m => {
+      m.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => { const k=b.dataset.fa; closeModal(); setTimeout(()=> k==='bill'?editBill(null):k==='client'?editClient(null):k==='reward'?editLevel(null):editEntry(k), 180); });
     });
   if (ui.view==='agenda') return window.open('https://calendar.google.com/calendar/r/eventedit','_blank','noopener');
   if (ui.view==='content'){ const st = ui.contentCol || 'idea'; return editCard(null, st==='posted'?'done':st==='idea'?'todo':'doing', {tagId:'t-own', stage:st}); }
@@ -8266,7 +8173,7 @@ function openMenu(group){
     'tools': ['Tools', [back,
       it('msgs', 'Messages', 'Ready replies for clients, with Copy'),
       it('quote', 'Quick quote', 'Price a video from your real R$/h'),
-      it('level', 'Reward wallet', `${money(walletBalance())} to use on things you want`),
+      it('level', 'Money levels', `Level ${moneyLevel().n} · your balance in Finances`),
       it('report', 'Monthly report', 'Your month in numbers'),
       it('portfolio', 'Portfolio', 'Links of your delivered work, ready to copy'),
       it('tpl', 'Checklist templates', 'Create and edit your ready-made checklists'),
@@ -8293,7 +8200,7 @@ function openMenu(group){
       const k = b.dataset.mi; closeModal();
       if (k.startsWith('g:')) return setTimeout(() => openMenu(k.slice(2)), 180);
       if (k === 'bknow') return setTimeout(backupNow, 120);
-      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openWallet(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='app') installApp(); else if (k==='push') openPush(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
+      setTimeout(() => { if (k==='cl') openClaudinho(true); else if (k==='hawk') openHawk(); else if (k==='spot') openSpot(); else if (k==='today') editTodayLayout(); else if (k==='report') monthReport(); else if (k==='portfolio') openPortfolio(); else if (k==='compact') toggleCompact(); else if (k==='msgs') openMessages(); else if (k==='quote') openQuote(); else if (k==='close') dayClose(); else if (k==='level') openLevels(); else if (k==='history') openHistory(); else if (k==='gcal') openBridgeSetup(); else if (k==='wall') openWall(); else if (k==='focus') openFocusMode(); else if (k==='pomo') editPomoSettings(); else if (k==='sound'){ setSound(!soundOn()); sndInit(); if (soundOn()) sfx('done'); toast(soundOn()?'Sounds on':'Sounds off'); } else if (k==='notify') enableNotify(); else if (k==='app') installApp(); else if (k==='push') openPush(); else if (k==='sync') openSync(); else if (k==='tags') editTags(); else if (k==='tpl') manageTemplates(); else $('#'+k+'Btn').click(); }, 180);
     });
   });
 }
@@ -8790,7 +8697,7 @@ function askPayment(id){
 function toggleDone(id){
   const c = cardOf(id); if (!c) return;
   if (c.status==='done'){ setStatus(c,'todo'); sfx('undo'); toast('Moved back to To do'); }
-  else { const n = setStatus(c,'done'); toast(n ? `Done ✓ Next one: ${fmtDate(n.due)}` : 'Done ✓'); if (!c.quick) payPop(c.priority === 'urgent' ? pay().urgent : pay().task); }
+  else { const n = setStatus(c,'done'); toast(n ? `Done ✓ Next one: ${fmtDate(n.due)}` : 'Done ✓'); }
   save(); render();
 }
 
@@ -8826,7 +8733,7 @@ $('#filters').addEventListener('click', e => {
 $('#view-today').addEventListener('click', e => {
   if (since('justSwiped') < 450 || since('justLong') < 800) return;
   if (e.target.closest('#ringsBtn')) return openRings();
-  if (e.target.closest('#walletBtn')) return openWallet();
+  if (e.target.closest('#lvlChip')) return openLevels();
   const hb = e.target.closest('[data-hab]'); if (hb) return toggleHabit(hb.dataset.hab, hb);
   if (e.target.closest('#engQuick')) return logEnglish();
   if (e.target.closest('#habEdit')) return editHabits();
@@ -10060,7 +9967,7 @@ $('#helpBtn').onclick = () => openModal(`<h2>How Cavern Board works</h2>
     <p><b>Goals:</b> three tabs. Goals; Activity, with one table each for reading, prayer and English; Learning, with your English level, words and books.</p>
     <p><b>Documents:</b> notes with templates, References for edits you want to copy, and Hooks & ideas with a score.</p>
     <p><b>Finances:</b> income goal, forecast, budget by category, bills, earnings per hour, clients and funnel, quick quote and messages.</p>
-    <p><b>Reward wallet:</b> tasks, focus and habits add money to your wallet. Use it on things you want, at their real price. You choose how much each thing pays. It does not change Finances.</p>
+    <p><b>Money levels:</b> you reach a level when your balance in Finances reaches its amount. You choose the amount of each level, and a reward for it if you want.</p>
     <p><b>Phone:</b> swipe a task right to finish, left to start the timer, hold for more. Pull down to sync. <b>PC keys:</b> N new · / quick add · S search · 1–6 tabs · F full screen · R rings · W week review · ? this guide.</p>
     <p><b>Safety:</b> everything syncs to your private GitHub, and ⋯ → Version history brings back any earlier copy.</p>
   </div>
